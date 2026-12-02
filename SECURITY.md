@@ -1,0 +1,2 @@
+# Sicherheitsmeldungen
+Melde Schwachstellen vertraulich über GitHubs private Schwachstellenmeldung, sofern im Repo aktiviert. Falls nicht verfügbar, bitte den Projektinhaber über einen privaten Kanal um einen Meldeweg; veröffentliche keine verwertbaren Details und keine personenbezogenen Daten im Issue. Der aktuelle Stand enthält noch keine ausgelieferte App. Siehe [Sicherheitsmodell](docs/04-security/SECURITY-MODEL.md).

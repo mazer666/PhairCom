@@ -1,0 +1,2 @@
+# Dokumentationspolitik
+Ein Thema hat genau eine führende Quelle. Verwende [die nummerierte Karte](../README.md); Links statt Kopien. Markiere Entwurf, Entscheidung, Plan und überprüften Befund ausdrücklich. Die generierten Ansichten nicht von Hand ändern. Doku und Tests im selben PR aktualisieren. Genehmigte oder ersetzte Versionen unverändert mit Manifest im [Archiv](../99-archive/README.md) aufheben. Keine realen Falldaten, Screenshots identifizierbarer Personen oder Zugangsdaten.

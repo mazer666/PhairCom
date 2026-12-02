@@ -1,0 +1,2 @@
+# Lizenz- und Herkunftsregister
+Noch keine Laufzeitabhängigkeiten oder ausgelieferten Grafikpakete. Vor Neuaufnahme je Codebibliothek, Schrift, Stimme, Datensatz und Symbolpaket: Name, Version, Quelle, Lizenz, erforderliche Hinweise, Weitergaberechte, Grund, Alternative und Prüfer:in. Unklare Rechte blockieren Veröffentlichung. Dokumentation CC BY 4.0; Repo-Werkzeuge AGPL-3.0-or-later; projekteeigene Grafiken sollen unter CC BY 4.0 erscheinen.

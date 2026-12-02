@@ -1,0 +1,2 @@
+# Teststrategie
+Domäne mit Unit- und Grenztests, Dateiformate mit kleinen synthetischen Fixtures, Nutzungsketten in Integrationstests. Reale Geräte separat prüfen; Emulator ersetzt keine Lautsprecher-, Bedienhilfe- oder Druckprüfung. Pro Pfad auch negativer Fall und Wiederanlauf. Tests bei Implementierung mit Requirement-IDs benennen und in der Traceability mit Artefaktpfad referenzieren. Für Offline-Audio: pro Gerät mit deaktiviertem Netz Kaltstart und 20 deutsche Äußerungen, p95 nach COM-04 dokumentieren. Kein Umtaufen eines geplanten Tests in einen beobachteten.

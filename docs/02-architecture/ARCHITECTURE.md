@@ -1,0 +1,4 @@
+# Architektur · Entwurf
+Domäne (Tafeln, Slotpositionen, Äußerung, Abläufe, Symbolidentität) ohne Plattformabhängigkeit. Editor und Kommunikationsansicht greifen über explizite Schnittstellen darauf zu; Adapter für lokale Persistenz, Audio, Druck, Austausch und optionale Plattform-Bedienhilfen. Kontextpakete liefern Daten, keine eigene Logik oder versteckte Personenkategorien. Einsatzmodus und Editor bleiben getrennt, Zugänglichkeit gilt für beide.
+ 
+Vorläufige Richtung: installierbare Web-App zuerst als Kandidat, native Adapter oder Alternativen bei Nichterfüllung. Keine Stack-Vorentscheidung aus PhairDLNA übernehmen. M0 misst Offline-Audio, stabilen lokalen Speicher, Druckausgabe und Fokus auf Zielhardware. Datenmodell und Migration inkl. Restore müssen dokumentiert und reproduzierbar bleiben. Details und Entscheidung im [ADR-Format](adr/ADR_TEMPLATE.md).

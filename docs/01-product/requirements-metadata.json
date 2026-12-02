@@ -1,0 +1,106 @@
+{
+  "ACC-01": {
+    "area": "Kommunikationsansicht",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Manueller Zugangstest"
+  },
+  "COM-01": {
+    "area": "Kommunikationsansicht",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "End-to-End"
+  },
+  "COM-02": {
+    "area": "Kommunikationsansicht",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Gerätetest und Regression"
+  },
+  "COM-03": {
+    "area": "Kommunikationsansicht",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "End-to-End"
+  },
+  "COM-04": {
+    "area": "Audio-Adapter",
+    "evidence": null,
+    "feature": "F-02-offline-voice.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Offline-Gerätetest und Benchmark"
+  },
+  "EDU-01": {
+    "area": "Editor und Druck",
+    "evidence": null,
+    "feature": "F-03-materials-and-print.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Aufgabentest und Benchmark"
+  },
+  "EDU-02": {
+    "area": "Editor und Druck",
+    "evidence": null,
+    "feature": "F-03-materials-and-print.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "End-to-End"
+  },
+  "EDU-03": {
+    "area": "Editor und Druck",
+    "evidence": null,
+    "feature": "F-03-materials-and-print.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Physischer Drucktest"
+  },
+  "GEN-01": {
+    "area": "Editor und Druck",
+    "evidence": null,
+    "feature": "F-03-materials-and-print.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Manueller Alltagstest"
+  },
+  "GEN-02": {
+    "area": "Kommunikationsansicht",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "End-to-End"
+  },
+  "INT-01": {
+    "area": "Austausch",
+    "evidence": null,
+    "feature": "F-06-interoperability.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Format-Rundlauf und Negativtest"
+  },
+  "LOC-01": {
+    "area": "Speicheradapter",
+    "evidence": null,
+    "feature": "F-05-local-data.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Offline- und Restore-Gerätetest"
+  },
+  "SYM-01": {
+    "area": "Symbolpaket",
+    "evidence": null,
+    "feature": "F-04-symbol-system.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Manifest- und Verständlichkeitstest"
+  }
+}

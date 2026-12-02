@@ -1,0 +1,21 @@
+name: Arbeitspaket
+description: Ein prüfbares PhairCom-Arbeitspaket
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Ziel, Meilenstein und betroffene Anforderungen
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Abhängigkeiten, Dateibesitz und Nicht-Umfang
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Lieferobjekte, Kriterien und Prüfnachweis
+    validations:
+      required: true
