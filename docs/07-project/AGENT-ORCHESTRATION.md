@@ -1,4 +1,6 @@
 # Orchestrierung mit MCode und GitHub
+[Zentrales Projekt-Issue mit Startpaketen und Abhängigkeiten](https://github.com/mazer666/PhairCom/issues/3).
+
 GitHub ist der gemeinsame Arbeitsstand, egal ob MCode im Browser oder Terminal läuft. Der Projektinhaber startet MCode dort, wo es gerade sinnvoll ist. Der Coordinator schreibt und priorisiert Issues, prüft Voraussetzungen und später die PRs; GitHub-Status ersetzt keinen Geräte- oder Bedientest.
 
 1. **Auftrag:** Issue mit Ausgangslage, Abhängigkeiten, Nicht-Umfang, Dateibesitz, Lieferobjekten und Abnahmekriterien.
