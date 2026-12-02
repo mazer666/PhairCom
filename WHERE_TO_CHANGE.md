@@ -4,6 +4,7 @@
 | den Einstieg suchst | [Doku-Navigation](docs/README.md) und [Projektstatus](docs/07-project/STATUS.md) |
 | einen Bedarf oder eine Abnahme änderst | [Produktanforderungen](docs/01-product/PRODUCT-REQUIREMENTS.md), [Methode](docs/00-governance/REQUIREMENTS-METHOD.md), [Feature-Spezifikation](docs/03-features/FEATURE-TEMPLATE.md) |
 | Oberfläche, visuelle Identität oder Bedienabläufe änderst | [UI/UX-Design](docs/01-product/UI-UX-DESIGN.md) |
+| App-Auslieferung oder Browser-Unterstützung prüfst | [Plattformen und Auslieferung](docs/03-features/F-07-platform-delivery.md) |
 | eine Plattform oder Schnittstelle entscheidest | [Architektur](docs/02-architecture/ARCHITECTURE.md) und [ADR-Vorlage](docs/02-architecture/adr/ADR_TEMPLATE.md) |
 | Symbole, Datentransfer oder Abhängigkeiten anfasst | [Sicherheitsmodell](docs/04-security/SECURITY-MODEL.md) und [Lizenzregister](docs/04-security/DEPENDENCY-LICENSE-REVIEW.md) |
 | prüfst, was fertig ist | [Quality Gates](docs/05-quality/QUALITY-GATES.md), [Traceability](docs/07-project/TRACEABILITY-MATRIX.md) |

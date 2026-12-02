@@ -95,6 +95,22 @@
     "status": "Entwurf",
     "verification": "Offline- und Restore-Gerätetest"
   },
+  "PLT-01": {
+    "area": "App-Paketierung und OS-Adapter",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M3",
+    "status": "Entwurf",
+    "verification": "Installations- und Offline-Gerätetest je Zielplattform"
+  },
+  "PLT-02": {
+    "area": "Web-Einstieg und Speicheradapter",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M3",
+    "status": "Entwurf",
+    "verification": "Browsermatrix, Offline- und Wiederanlauftest"
+  },
   "SYM-01": {
     "area": "Symbolpaket",
     "evidence": null,

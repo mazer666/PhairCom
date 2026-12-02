@@ -17,3 +17,5 @@ Generiert durch `scripts/generate_requirement_views.py`. Nicht manuell bearbeite
 | INT-01 | [F-06](../03-features/F-06-interoperability.md) | M1 | Austausch | Format-Rundlauf und Negativtest | NOT RUN · noch kein Produktcode | Entwurf |
 | GEN-01 | [F-03](../03-features/F-03-materials-and-print.md) | M1 | Editor und Druck | Manueller Alltagstest | NOT RUN · noch kein Produktcode | Entwurf |
 | GEN-02 | [F-01](../03-features/F-01-communication-board.md) | M1 | Kommunikationsansicht | End-to-End | NOT RUN · noch kein Produktcode | Entwurf |
+| PLT-01 | [F-07](../03-features/F-07-platform-delivery.md) | M3 | App-Paketierung und OS-Adapter | Installations- und Offline-Gerätetest je Zielplattform | NOT RUN · noch kein Produktcode | Entwurf |
+| PLT-02 | [F-07](../03-features/F-07-platform-delivery.md) | M3 | Web-Einstieg und Speicheradapter | Browsermatrix, Offline- und Wiederanlauftest | NOT RUN · noch kein Produktcode | Entwurf |

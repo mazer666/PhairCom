@@ -2,6 +2,8 @@
 
 Offene Unterstützte Kommunikation (UK) für Menschen jeden Alters, in Schule, Familie, Betreuung und Alltag. PhairCom soll vertraute Bilder, einfache Kommunikationstafeln und druckbare Abläufe in einem Werkzeug verbinden und auch ohne Internet funktionieren. Der erste Unterrichtspilot ist ein Erprobungskontext; die Kern-App bleibt alters-, diagnose- und kontextunabhängig.
 
+**Zielplattformen:** Installierbare Apps für macOS, Windows, Linux, Android und iOS/iPadOS. Zusätzlich im [Browser](docs/03-features/F-07-platform-delivery.md), ohne App-Installation.
+
 **Projektstand:** Spezifikation v0.1. Noch keine einsatzfähige App.
 
 - [Anforderungen und Abnahmekriterien](docs/01-product/PRODUCT-REQUIREMENTS.md)

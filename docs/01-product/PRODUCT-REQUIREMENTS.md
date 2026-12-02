@@ -27,6 +27,8 @@ Leitfall: Die Lehrkraft bereitet am Computer eine Tafel vor, verwendet sie am Ta
 | INT-01 | MUSS: Dokumentiertes, versioniertes lokales Austauschformat; Layout, Verweise und Herkunft bleiben im Rundlauf erhalten. Open Board Format (.obf/.obz) als eigener Meilenstein, nicht als vorgetäuschte Kompatibilität. | Testtafel exportieren/importieren, vergleichen; beschädigte oder unbekannte Pakete mit klarer Fehlermeldung ablehnen, ohne bestehende Tafeln zu ändern. Keine Remote-Assets im Pilotimport. |
 | GEN-01 | MUSS: Kern-App und Kernwortschatz sind unabhängig von Alter, Diagnose und Setting. Schule ist ein Vorlagenpaket. Starttafel und Beschriftung können ohne Schulbegriffe verwendet werden; die Oberfläche wirkt nicht kindlich. | Aus der allgemeinen Vorlage eine Tafel für eine erwachsene Person für «unterwegs / Arztbesuch» erstellen, Aussagen wie «Ich möchte etwas fragen», «Bitte langsamer» und «Ich entscheide selbst» verwenden und die Tafel ohne Schulbezug drucken. Zweiter Test: dieselbe allgemeine Vorlage für Familie/zu Hause verwenden. |
 | GEN-02 | MUSS: Selbstständige Nutzer:innen können eigene Tafeln und Einstellungen bearbeiten; Begleitpersonen können bei Bedarf den Editor gegen versehentliche Änderungen abschirmen. | Dieselbe Installation einmal mit selbstverwaltetem Editor und einmal mit geschütztem Einsatzmodus testen. Der Schutz darf Kommunikation und Wechsel zur Starttafel nicht behindern. |
+| PLT-01 | MUSS: PhairCom als eigenständig startbare App für macOS, Windows, Linux, Android und iOS/iPadOS bereitstellen, ohne dass für den Start eine Browser-Website geöffnet werden muss. | Auf jeder freigegebenen Plattform mit vorgesehenem Verfahren installieren, starten, Tafel offline öffnen und die angebotenen Systemintegrationen, Datenmigration und unterstützten Bedienhilfen nachweisen. |
+| PLT-02 | MUSS: PhairCom zusätzlich als eigenständige Web-Version ohne Installations- oder Kontozwang anbieten. | Im unterstützten Browser über eine URL öffnen; Tafel nutzen und exportieren. Nach dokumentiertem Offline-Setup ohne Netz erneut öffnen, soweit für das freizugebende Browserprofil vorgesehen. Grenzen, lokales Backup und fehlende Stimme sind sichtbar; kein stiller Cloud-Fallback. |
 
 ## 3. Symbole und Offenheit
 
@@ -38,7 +40,7 @@ Beginnen mit abstrahierten, kontrastreichen Vektorgrafiken. Verben als Handlung,
 
 ## 4. Architektur und Projektgrenzen
 
-Eine lokal arbeitende installierbare Web-App ist der erste Kandidat. Die Architektur trennt Kern-App und freiwillige Einsatzpakete: gemeinsames Datenmodell und ein Release für Tablet und Lehrkräfte-Rechner. Die Entscheidung fällt erst nach einem Spike mit Offline-Start, Speicherung, deutscher Sprachausgabe und A4-Export auf der tatsächlichen Geräteklasse. Wenn der Browser die Anforderungen an Offline-Sprache, Schulverwaltung oder Speicherzuverlässigkeit nicht erfüllt, gezielt eine native Plattformschicht vorsehen. Keine fortgeschrittenen Funktionen in die Haupttafel drängen.
+Ziel sind installierbare Apps für fünf Betriebssysteme plus eine separat geprüfte Web-Version. Gemeinsame Fachlogik, Formate, Symbole und Designregeln; plattformspezifische Adapter wo nötig. Die Wahl der Anwendungsform und Toolchain erfolgt nach dem Machbarkeitsvergleich in [F-07](../03-features/F-07-platform-delivery.md).
 
 Domänenmodell: `Symbol` (ID und Metadaten), `SymbolPack` (Version, Herkunft), `Board` (Raster und Slots), `Tile` (Symbolreferenz, Beschriftung, Sprechtext, optional Zieltafel), `Routine` (geordnete Schritte), `Preferences` (lokal). Vorlagen, Editor, Laufzeitansicht, Sprache, Druck und Austausch bleiben getrennt. Layoutänderungen verändern nicht nachträglich eine bereits im Unterricht verwendete Tafel. Migrationen und Wiederherstellung mit Testdaten absichern.
 
@@ -49,7 +51,7 @@ Domänenmodell: `Symbol` (ID und Metadaten), `SymbolPack` (Version, Herkunft), `
 1. **M0 · Technik- und Unterrichts-Spike:** 4×4-Tafel mit synthetischen Testdaten, stabile Positionen, Offline-Audio und A4 auf den Zielgeräten. Ergebnis: verifizierte Geräte- und Funktionsmatrix, erste Bedienprobe, dokumentierter Architekturentscheid und Nachweis einer alltagstauglichen Tafel ohne Schulbezug.
 2. **M1 · Unterrichts-MVP:** Editor, vier Vorlagen, lokale Daten, Druck, Starterset und Prüfnachweise zu COM/EDU/SYM/ACC/LOC/INT. Freigabe erst nach Review des [Pilotablaufs](SCHOOL-PILOT.md).
 3. **M2 · Offener Austausch:** .obf/.obz mit unabhängiger Testanwendung abgleichen, Rundlauf samt Warnung bei nicht abbildbaren Feldern. Benchmark für Materialvorbereitung und Offline-Betrieb gegen eine vorhandene UK-App und den bisherigen Schulworkflow.
-4. **M3 · Ausbau nach Bedarf:** zusätzliche regionale Sprachen/Symbolpakete, weitere Zugangswege und gegebenenfalls native Verteilung. Kein Feature nur für die Vergleichstabelle.
+4. **M3 · Ausbau nach Bedarf:** App- und Browser-Rollout abschließen, zusätzliche regionale Sprachen/Symbolpakete und weitere Zugangswege. Kein Feature nur für die Vergleichstabelle.
 
 **Engineering-Standard:** Kleine, nachvollziehbare Module. Pro Anforderung ein Test oder manuelles Prüfprotokoll. CI prüft Schema, Lizenzen und die wichtigsten Bedienpfade. README, Architekturentscheide und Hinweise «Wo ändere ich was?» sind Teil des Releases.
 

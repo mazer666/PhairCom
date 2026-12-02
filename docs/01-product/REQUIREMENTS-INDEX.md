@@ -17,3 +17,5 @@ Generiert durch `scripts/generate_requirement_views.py`. Nicht manuell bearbeite
 | INT-01 | MUSS | [F-06](../03-features/F-06-interoperability.md) | M1 | Entwurf |
 | GEN-01 | MUSS | [F-03](../03-features/F-03-materials-and-print.md) | M1 | Entwurf |
 | GEN-02 | MUSS | [F-01](../03-features/F-01-communication-board.md) | M1 | Entwurf |
+| PLT-01 | MUSS | [F-07](../03-features/F-07-platform-delivery.md) | M3 | Entwurf |
+| PLT-02 | MUSS | [F-07](../03-features/F-07-platform-delivery.md) | M3 | Entwurf |
