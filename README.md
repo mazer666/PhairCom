@@ -1,6 +1,6 @@
 # PhairCom
 
-Offene Unterstützte Kommunikation (UK) für Menschen jeden Alters, in Schule, Familie, Betreuung und Alltag. PhairCom soll vertraute Bilder, einfache Kommunikationstafeln und druckbare Abläufe in einem Werkzeug verbinden und auch ohne Internet funktionieren. Eine österreichische Sonderschule ist der erste Erprobungskontext. Die App ist nicht auf Schule, Autismus oder Kinder beschränkt.
+Offene Unterstützte Kommunikation (UK) für Menschen jeden Alters, in Schule, Familie, Betreuung und Alltag. PhairCom soll vertraute Bilder, einfache Kommunikationstafeln und druckbare Abläufe in einem Werkzeug verbinden und auch ohne Internet funktionieren. Der erste Unterrichtspilot ist ein Erprobungskontext; die Kern-App bleibt alters-, diagnose- und kontextunabhängig.
 
 **Projektstand:** Spezifikation v0.1. Noch keine einsatzfähige App.
 
@@ -9,4 +9,4 @@ Offene Unterstützte Kommunikation (UK) für Menschen jeden Alters, in Schule, F
 - [Dokumentation](docs/README.md) und [Projektplan für MCode](docs/07-project/AGENT-ORCHESTRATION.md)
 - [Mitwirken](CONTRIBUTING.md) · [Vorgaben für Agenten](AGENTS.md) · [Wo ändere ich was?](WHERE_TO_CHANGE.md)
 
-Der Projektstart enthält keine Angaben über Kinder, keine Fotos und keine METACOM-Grafiken. Beiträge mit echten Falldaten, Fotos oder Gesprächsprotokollen gehören nicht in dieses Repository. Diese Projektdokumentation steht unter [CC BY 4.0](LICENSE-DOCS), Namensnennung: PhairCom contributors. Repo-Werkzeuge stehen unter [AGPL-3.0-or-later](LICENSE), dieselbe Lizenz ist für App-Code vorgesehen. Für eigene Piktogramme ist CC BY 4.0 vorgesehen; Drittmaterial wird getrennt ausgewiesen.
+Der Projektstart enthält keine Angaben über Kinder, keine Fotos und keine proprietären Fremdgrafiken. Beiträge mit echten Falldaten, Fotos oder Gesprächsprotokollen gehören nicht in dieses Repository. Diese Projektdokumentation steht unter [CC BY 4.0](LICENSE-DOCS), Namensnennung: PhairCom contributors. Repo-Werkzeuge stehen unter [AGPL-3.0-or-later](LICENSE), dieselbe Lizenz ist für App-Code vorgesehen. Für eigene Piktogramme ist CC BY 4.0 vorgesehen; Drittmaterial wird getrennt ausgewiesen.

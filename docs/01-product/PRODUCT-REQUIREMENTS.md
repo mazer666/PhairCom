@@ -30,7 +30,7 @@ Leitfall: Die Lehrkraft bereitet am Computer eine Tafel vor, verwendet sie am Ta
 
 ## 3. Symbole und Offenheit
 
-Eigene Ausdrucksweise, keine nachgezeichneten METACOM-Symbole, kein übernommener Katalog und keine METACOM-Grafiken in Design-, Trainings- oder Testmaterialien. Funktionale Referenz bleibt zulässig innerhalb dieser Projektgrenze; keine Behauptung einer Partnerschaft oder Kompatibilität. Siehe die [METACOM-Nutzungsbedingungen](https://metacom.shop/nutzungsbedingungen/).
+Eigene Ausdrucksweise. Keine nachgezeichneten Fremdsymbole, kein übernommener Katalog und keine unberechtigt genutzten Grafiken in Design-, Trainings- oder Testmaterialien.
 
 Beginnen mit abstrahierten, kontrastreichen Vektorgrafiken. Verben als Handlung, Nomen als unterscheidbare Gegenstände. Abstrakte oder leicht verwechselbare Begriffe in der Situation testen; bei Bedarf alternative Symbole oder Text anbieten. Eigene Symbole sind langfristiges Ziel. Ein klar getrenntes, passendes Drittanbieter-Paket kann den Start beschleunigen, wenn Lizenz, Weitergabe und Namensnennung je Asset geklärt sind. Beispiel für die Prüfung: [Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/README.md).
 
