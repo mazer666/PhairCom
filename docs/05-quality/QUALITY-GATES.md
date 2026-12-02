@@ -8,6 +8,9 @@ Ein Gate braucht einen positiven Nachweis und einen Negativfall, der wirklich fe
 | QG-03 Offline/Recovery | Kaltstart, Audio, Export, Restore und Speicherfehler auf Pilotgerät geprüft | fehlende Stimme oder abgebrochener Schreibvorgang |
 | QG-04 Herkunft/Datenschutz | Lizenzregister vollständig, synthetische Fixtures, keine ungewollte Übertragung | Asset ohne Lizenz; Audio versucht Netzverbindung |
 | QG-05 Performance/Druck | geplante COM-04/EDU-01-Ziele gemessen, tatsächliche A4-Ausgabe verglichen | Netz aus, lange Labels, Graustufen |
+| QG-07 Design und Nutzerführung | klickbarer Entwurf samt Designregeln vor Implementierung freigegeben; Hauptwege auf realen Geräten vor M1/Pilot geprüft | Kommunikation erfordert Editor, Kernfelder rücken um oder Fehler blockieren die Tafel |
 | QG-06 Release | unabhängige Freigabeempfehlung, erfüllte MUST-Anforderungen, keine offenen Blocker | fehlender Nachweis verhindert Freigabe |
 
-QG-01 ist als Repo-Prüfung vorhanden; QG-02 bis QG-06 sind Abnahmeanforderungen, derzeit nicht ausgeführt. Messprotokoll: Commit, App/OS/Gerät, Testfall, Rahmenbedingungen, erwartetes und beobachtetes Ergebnis, reproduzierbarer Nachweis. Keine personenbezogenen Nachweise im Repo.
+QG-01 ist als Repo-Prüfung vorhanden; QG-02 bis QG-07 sind Abnahmeanforderungen, derzeit nicht ausgeführt. Messprotokoll: Commit, App/OS/Gerät, Testfall, Rahmenbedingungen, erwartetes und beobachtetes Ergebnis, reproduzierbarer Nachweis. Keine personenbezogenen Nachweise im Repo.
+
+Prüffälle und visuelle Leitplanken: [UI/UX-Design](../01-product/UI-UX-DESIGN.md).
