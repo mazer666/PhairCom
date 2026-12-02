@@ -1,5 +1,5 @@
 # F-06 · Offene Austauschformate
-Status: Entwurf. Anforderungen: INT-01.
+Status: Entwurf. Anforderungen: INT-01, INT-02.
 
 ## Zweck und Grenze
 Versioniertes Projektpaket für M1; unabhängiger .obf/.obz-Rundlauf in M2.

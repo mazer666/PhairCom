@@ -7,6 +7,7 @@
 | App-Auslieferung oder Browser-Unterstützung prüfst | [Plattformen und Auslieferung](docs/03-features/F-07-platform-delivery.md) |
 | eine Plattform oder Schnittstelle entscheidest | [Architektur](docs/02-architecture/ARCHITECTURE.md) und [ADR-Vorlage](docs/02-architecture/adr/ADR_TEMPLATE.md) |
 | Symbole, Datentransfer oder Abhängigkeiten anfasst | [Sicherheitsmodell](docs/04-security/SECURITY-MODEL.md) und [Lizenzregister](docs/04-security/DEPENDENCY-LICENSE-REVIEW.md) |
+| Best-in-Class-Ziele oder Vergleiche prüfst | [Produktspezifikation](docs/05-quality/BEST-IN-CLASS-SPECIFICATION.md) · [Benchmark-Plan](docs/05-quality/COMPETITIVE-BENCHMARK-PLAN.md) |
 | prüfst, was fertig ist | [Quality Gates](docs/05-quality/QUALITY-GATES.md), [Traceability](docs/07-project/TRACEABILITY-MATRIX.md) |
 | Agentenarbeit oder Reihenfolge klärst | [Roadmap](docs/07-project/ROADMAP.md), [Orchestrierung](docs/07-project/AGENT-ORCHESTRATION.md) |
 | eine Baseline historisch nachvollziehst | [Archiv](docs/99-archive/README.md) |

@@ -1,2 +1,4 @@
 # Bewertungs- und Übernahmepolitik
 Vergleich beginnt mit einem Nutzerproblem. Pro Kandidat dokumentieren: Aufgabe, Referenz, beobachtete Stärke/Lücke, Mehrwert, Barrierefreiheit, Datenschutz, Offline-Fähigkeit, Wartungskosten, Lizenz und Empfehlung (übernehmen, optional, zurückstellen, verwerfen). Ohne reproduzierbaren Vorteil keine Priorisierung aus Wettbewerbsdruck. Kernfunktionen bleiben sichtbar und zuverlässig; optionale Funktionen verdienen Kosten- und Fehlertests. Kein Kopieren von Code, Assets oder Oberflächen ohne geklärte Herkunft. Ergebnisse in [Research](../09-research/README.md), Entscheidungen im [Log](DECISION-LOG.md).
+
+Der [Benchmark-Plan](../05-quality/COMPETITIVE-BENCHMARK-PLAN.md) definiert die Vergleichs- und Publikationsregeln. Featureanzahl, Anbietertexte und ungetestete Plattformen zählen nicht als gewonnener Vergleich.

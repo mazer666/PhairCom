@@ -39,6 +39,14 @@
     "status": "Entwurf",
     "verification": "Offline-Gerätetest und Benchmark"
   },
+  "COM-05": {
+    "area": "Ausdruck und Wortschatz",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Aufgabenprobe und Slot-Regression"
+  },
   "EDU-01": {
     "area": "Editor und Druck",
     "evidence": null,
@@ -87,6 +95,14 @@
     "status": "Entwurf",
     "verification": "Format-Rundlauf und Negativtest"
   },
+  "INT-02": {
+    "area": "Unabhängiger Formataustausch",
+    "evidence": null,
+    "feature": "F-06-interoperability.md",
+    "milestone": "M2",
+    "status": "Entwurf",
+    "verification": "Fremdtool-Rundlauf OBF/OBZ und Negativtest"
+  },
   "LOC-01": {
     "area": "Speicheradapter",
     "evidence": null,
@@ -118,5 +134,13 @@
     "milestone": "M1",
     "status": "Entwurf",
     "verification": "Manifest- und Verständlichkeitstest"
+  },
+  "SYM-02": {
+    "area": "Verständlichkeit der Symbole",
+    "evidence": null,
+    "feature": "F-04-symbol-system.md",
+    "milestone": "M1",
+    "status": "Entwurf",
+    "verification": "Moderierte Aufgabenprobe und Darstellungsprüfung"
   }
 }

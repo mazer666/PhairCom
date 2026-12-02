@@ -1,5 +1,5 @@
 # F-01 · Kommunikationstafel
-Status: Entwurf. Anforderungen: COM-01, COM-02, COM-03, ACC-01, GEN-02.
+Status: Entwurf. Anforderungen: COM-01, COM-02, COM-03, ACC-01, GEN-02, COM-05.
 
 ## Zweck und Grenze
 Tafel, Satzleiste und eigener oder abgesicherter Editorzugang; keine Verwendungshistorie.

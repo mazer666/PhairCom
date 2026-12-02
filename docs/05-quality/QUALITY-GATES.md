@@ -15,3 +15,5 @@ Ein Gate braucht einen positiven Nachweis und einen Negativfall, der wirklich fe
 QG-01 ist als Repo-Prüfung vorhanden; QG-02 bis QG-08 sind Abnahmeanforderungen, derzeit nicht ausgeführt. Messprotokoll: Commit, App/OS/Gerät, Testfall, Rahmenbedingungen, erwartetes und beobachtetes Ergebnis, reproduzierbarer Nachweis. Keine personenbezogenen Nachweise im Repo.
 
 Prüffälle und visuelle Leitplanken: [UI/UX-Design](../01-product/UI-UX-DESIGN.md).
+
+Das [Best-in-Class-Abnahmeprofil](BEST-IN-CLASS-SPECIFICATION.md) konkretisiert die Qualitätsziele je Aufgabe. Für einen veröffentlichten Vergleich gilt der [Benchmark-Plan](COMPETITIVE-BENCHMARK-PLAN.md). Ein ungeprüfter Plattformpfad oder Anbieterbefund ist kein PASS.

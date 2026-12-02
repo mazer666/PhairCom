@@ -6,7 +6,7 @@
 | 02 · Architektur | [Architektur](02-architecture/ARCHITECTURE.md) |
 | 03 · Features | [Feature-Katalog](03-features/FEATURE-CATALOG.md) |
 | 04 · Sicherheit | [Sicherheitsmodell](04-security/SECURITY-MODEL.md) |
-| 05 · Qualität | [Quality Gates](05-quality/QUALITY-GATES.md) |
+| 05 · Qualität | [Quality Gates](05-quality/QUALITY-GATES.md), [Best-in-Class-Profil](05-quality/BEST-IN-CLASS-SPECIFICATION.md), [Vergleichsplan](05-quality/COMPETITIVE-BENCHMARK-PLAN.md) |
 | 06 · Entwicklung | [Erste Schritte](06-development/GETTING-STARTED.md) |
 | 07 · Projekt | [Status](07-project/STATUS.md), [Roadmap](07-project/ROADMAP.md), [Traceability](07-project/TRACEABILITY-MATRIX.md), [Agent-Orchestrierung](07-project/AGENT-ORCHESTRATION.md) |
 | 08 · Releases | [Release-Policy](08-releases/RELEASE-POLICY.md) |

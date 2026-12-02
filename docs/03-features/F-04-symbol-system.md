@@ -1,5 +1,5 @@
 # F-04 · Symbolsystem
-Status: Entwurf. Anforderungen: SYM-01.
+Status: Entwurf. Anforderungen: SYM-01, SYM-02.
 
 ## Zweck und Grenze
 Versionierte Begriffe und eigenständig gestaltete Symbole. Herkunft und Lizenz je Asset; de-AT-Suche.
