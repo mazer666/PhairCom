@@ -8,7 +8,7 @@ Project documentation is written in English. Older active documents are being tr
 | 01 · Product | [Requirements](01-product/PRODUCT-REQUIREMENTS.md), [index](01-product/REQUIREMENTS-INDEX.md), [coverage](01-product/REQUIREMENTS-COVERAGE.md), [user journeys](01-product/USER-JOURNEYS.md), [UI/UX design](01-product/UI-UX-DESIGN.md), [pilot plan](01-product/SCHOOL-PILOT.md) |
 | 02 · Architecture | [Architecture](02-architecture/ARCHITECTURE.md) |
 | 03 · Features | [Feature catalog](03-features/FEATURE-CATALOG.md), [visual routines and languages](03-features/F-03-visual-routines-and-locales.md) |
-| 04 · Security | [Security model](04-security/SECURITY-MODEL.md) |
+| 04 · Security | [Security model](04-security/SECURITY-MODEL.md), [privacy release gate](04-security/PRIVACY-RELEASE-GATE.md) |
 | 05 · Quality | [Quality gates](05-quality/QUALITY-GATES.md), [product quality specification](05-quality/BEST-IN-CLASS-SPECIFICATION.md), [benchmark plan](05-quality/COMPETITIVE-BENCHMARK-PLAN.md) |
 | 06 · Development | [Getting started](06-development/GETTING-STARTED.md) |
 | 07 · Project | [Status](07-project/STATUS.md), [roadmap](07-project/ROADMAP.md), [traceability](07-project/TRACEABILITY-MATRIX.md), [agent coordination](07-project/AGENT-ORCHESTRATION.md) |
