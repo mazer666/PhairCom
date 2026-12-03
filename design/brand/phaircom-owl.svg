@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="owl-title">
+  <title id="owl-title">PhairCom-Eule</title>
+  <path fill="none" stroke="#145A53" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M10 15l11 6a20 20 0 0 1 22 0l11-6v17a22 22 0 0 1-44 0V15Z"/>
+  <g fill="#145A53">
+    <circle cx="23" cy="33" r="4"/>
+    <circle cx="41" cy="33" r="4"/>
+    <path d="M27 41h10l-5 6z"/>
+  </g>
+</svg>
