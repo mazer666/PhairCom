@@ -1,9 +1,10 @@
-# Entscheidungslog
-| ID | Stand | Inhalt |
+# Decision log
+
+| ID | Status | Decision |
 | --- | --- | --- |
-| D-001 | Entschieden | Öffentlichkeit des Repos und offener Projektansatz. |
-| D-002 | Entschieden | Alters- und diagnoseunabhängiger Kern. Unterricht als erster Pilot und optionales Einsatzpaket. |
-| D-003 | Entschieden | Eigenständige Symbolsprache und separat dokumentierte Drittlizenzen. Keine unberechtigte Übernahme von Fremdgrafiken. |
-| D-004 | Offen | Plattformform nach Offline-Audio-, Speicher- und Druckprüfung auf realen Geräten. |
-| D-005 | Offen | Produktbaseline und Umfang des Piloten nach unabhängiger Prüfung. |
-| D-006 | Entschieden | Änderungen für PhairCom direkt auf `main`; keine neuen Arbeitsbranches oder PRs. Abnahme per unabhängiger Prüfung des verlinkten Commit-Diffs. |
+| D-001 | Decided | Public repository and open project approach. |
+| D-002 | Decided | Core independent of age and diagnosis. Classroom use is the first pilot and an optional template pack. |
+| D-003 | Decided | Original visual symbol language and separately documented third-party licenses. Do not use third-party artwork without permission. |
+| D-004 | Open | Choose the app delivery model after offline audio, storage, and printing checks on real devices. |
+| D-005 | Open | Product baseline and pilot scope after independent review. |
+| D-006 | Decided | Commit PhairCom changes directly to `main`, with no new work branches or pull requests. Acceptance is through independent review of the linked commit diff. |

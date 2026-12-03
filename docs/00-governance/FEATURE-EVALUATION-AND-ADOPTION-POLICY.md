@@ -1,4 +1,5 @@
-# Bewertungs- und Übernahmepolitik
-Vergleich beginnt mit einem Nutzerproblem. Pro Kandidat dokumentieren: Aufgabe, Referenz, beobachtete Stärke/Lücke, Mehrwert, Barrierefreiheit, Datenschutz, Offline-Fähigkeit, Wartungskosten, Lizenz und Empfehlung (übernehmen, optional, zurückstellen, verwerfen). Ohne reproduzierbaren Vorteil keine Priorisierung aus Wettbewerbsdruck. Kernfunktionen bleiben sichtbar und zuverlässig; optionale Funktionen verdienen Kosten- und Fehlertests. Kein Kopieren von Code, Assets oder Oberflächen ohne geklärte Herkunft. Ergebnisse in [Research](../09-research/README.md), Entscheidungen im [Log](DECISION-LOG.md).
+# Feature evaluation and adoption policy
 
-Der [Benchmark-Plan](../05-quality/COMPETITIVE-BENCHMARK-PLAN.md) definiert die Vergleichs- und Publikationsregeln. Featureanzahl, Anbietertexte und ungetestete Plattformen zählen nicht als gewonnener Vergleich.
+Start each comparison with a user problem. For each candidate, record the task, reference, observed strength or gap, user benefit, accessibility, privacy, offline behavior, maintenance cost, license, and recommendation: adopt, make optional, defer, or reject. Do not prioritize due to competitor pressure without a reproducible benefit. Keep core features visible and dependable; assess optional features for cost and failure modes. Do not copy code, assets, or interfaces without establishing their provenance. Record findings in [research](../09-research/README.md) and decisions in the [log](DECISION-LOG.md).
+
+The [benchmark plan](../05-quality/COMPETITIVE-BENCHMARK-PLAN.md) defines comparison and publication rules. Feature counts, marketing claims, and untested platforms do not count as a comparison win.

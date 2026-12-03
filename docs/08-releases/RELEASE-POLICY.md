@@ -1,4 +1,5 @@
-# Release-Policy
-Kein öffentliches Release, kein Tag und keine Pilotfreigabe ohne Owner-Entscheidung. Prüfe MUST- und Sicherheitsblocker, Lizenztexte je Artefakt, Hashes/Provenienz, getestete Plattformen und Wiederherstellbarkeit. Dokumentiere nicht unterstützte Geräte ehrlich. CI nur als manuell ausgelöste Prüfung; kein Deploy und kein Release-Token in Doku-Checks. Ein öffentliches Repo ist kein App-Release.
+# Release policy
 
-App und Web-Version werden getrennt qualifiziert. Der F-07-Nachweis umfasst Paket- und Installationsweg, Wiederanlauf, Datenmigration und die freigegebenen Betriebssystem-/Browserprofile. Fehlende Plattformnachweise nicht auf andere Builds übertragen.
+Do not publish a release or tag or approve a pilot without a project-owner decision. Check MUST and security blockers, license texts for each artifact, hashes and provenance, tested platforms, and recoverability. Report unsupported devices honestly. CI is manually triggered verification only; no deployment or release token in documentation checks. A public repository is not an app release.
+
+Qualify apps and the web version separately. F-07 evidence covers packaging and installation, restarting, data migration, and the OS and browser profiles approved for release. Do not generalize evidence from one build to another or substitute it for missing platform proof.

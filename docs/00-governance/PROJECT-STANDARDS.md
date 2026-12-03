@@ -1,10 +1,10 @@
-# Projektstandards
-**Geltung:** Beiträge, Entwürfe, Reviews und Releases. Projektspezifische Anpassung des PhairDLNA-Standards.
+# Project standards
 
-- **Best-in-class** bedeutet einen messbaren Vorteil bei Vorbereiten, Kommunizieren, Offline-Nutzung und Druck. Kein Feature allein wegen Konkurrenzparität. Einfache Standardansicht, erweiterte Funktionen optional.
-- Klare englische Namen, kleine fachliche Module und Beispiele für Einsteiger:innen. Kommentare erklären Warum, Randfälle und Invarianten statt Syntax. Ziel: ≤300 Zeilen je Quelltextdatei, ≤40 je Funktion, Komplexität ≤10, Verschachtelung ≤3. Über 500/60 Zeilen nur nach dokumentiertem Review. Messwerkzeug nach Plattformwahl festlegen; bis dahin Review.
-- Zentralisierte, typisierte, versionierte Einstellungen mit sicheren Standardwerten. Keine stummen Fehler oder Ausweichpfade, die Offline-Zusagen brechen. Abhängigkeiten fachlich, sicherheitlich und lizenzrechtlich prüfen. Grenz-, Negativ- und Recovery-Fälle mitliefern.
-- Anwendung lokal zuerst. Kommunikationsoberfläche ohne Konto, Werbung oder Telemetrie. Nutzungszusagen gelten pro tatsächlich geprüftem Gerät; nicht geprüfte Plattformen offen ausweisen.
-- Doku ist Teil der Lieferung. Keine Platzhalter als fertig markieren. Owner-Entscheide und befristete Ausnahmen im [Entscheidungslog](DECISION-LOG.md) nachvollziehbar halten.
+**Scope:** Contributions, drafts, reviews, and releases. Adapted from the PhairDLNA project standard.
 
-- **Direkt auf main, mit Nachweisen.** Änderungen vor Veröffentlichung prüfen und klein halten; keinen veralteten Stand überschreiben, keine Schutzregeln umgehen. Unabhängige Abnahme bleibt getrennt vom Zeitpunkt des Speicherns.
+- **Best-in-class** means a measurable benefit in preparation, communication, offline use, and printing. Do not add a feature solely for competitor parity. Keep the default view simple and advanced features optional.
+- Use clear English names, small domain modules, and examples for beginners. Comments explain the reason, edge cases, and invariants rather than syntax. Targets: ≤300 lines per source file, ≤40 per function, complexity ≤10, nesting ≤3. Exceeding 500 lines per file or 60 per function requires documented review. Choose measurement tools after selecting the platform; until then, review manually.
+- Centralize typed, versioned settings with safe defaults. Do not fail silently or use fallbacks that break offline promises. Review dependencies for fit, security, and licensing. Cover boundary, negative, and recovery cases.
+- Design for local use first. No accounts, ads, or telemetry in the communication interface. Usage claims apply only to devices actually tested; identify untested platforms.
+- Documentation is part of the deliverable. Do not mark placeholders complete. Track owner decisions and time-limited exceptions in the [decision log](DECISION-LOG.md).
+- **Commit directly to main, with evidence.** Verify changes before publishing and keep them small. Do not overwrite newer work or bypass protections. Independent acceptance remains separate from committing changes.
