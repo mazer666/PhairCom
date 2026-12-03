@@ -3,7 +3,7 @@
 **Quelle (alle öffentlich):** Issue #2 „M0A · Nutzungsabläufe und Anforderungen zur Freigabe ausarbeiten" (offen, Backlog, keine Kommentare), `AGENTS.md`, `docs/01-product/REQUIREMENTS-COVERAGE.md`, `docs/01-product/PRODUCT-REQUIREMENTS.md`, ergänzend zur Verankerung gelesen: `docs/05-quality/QUALITY-GATES.md`, `docs/05-quality/BEST-IN-CLASS-SPECIFICATION.md`, `docs/01-product/REQUIREMENTS-INDEX.md`, `docs/01-product/requirements-metadata.json`, Issues #15 und #16.
 **Umfang:** 21 Bereiche der Abdeckungskarte gegen die 18 kanonischen IDs (COM-01…05, EDU-01…03, SYM-01/02, ACC-01, LOC-01, INT-01/02, GEN-01/02, PLT-01/02).
 **Methode:** fokussierter Durchlauf, reine Dokumentausarbeitung, keine Implementierung. Veröffentlicht am 2026-12-03 direkt auf main (Owner-Anweisung: immer auf main, keine anderen Branches). Kein Issue-Kommentar, kein Anwendungscode.
-**Teststatus:** alle Prüfungen sind **geplant und NOT RUN** — alle 18 IDs stehen in `requirements-metadata.json` auf `"status": "Entwurf"` mit `"evidence": null`. Es existiert kein einziger Abnahmenachweis.
+**Teststatus:** alle 18 IDs stehen in `requirements-metadata.json` auf `"status": "Entwurf"` mit `"evidence": null` — es existiert kein einziger Abnahmenachweis, alle Produktprüfungen sind **NOT RUN**. Die *Repository*-Prüfungen wurden ausgeführt: `python3 scripts/generate_requirement_views.py --check` → `Requirement views: OK` (Exit 0); `python3 -m unittest discover -s tests -v` → 4 Tests, 0 Fehler (Exit 0), Stand `main` = `5d227fb`.
 
 ---
 
@@ -105,8 +105,9 @@ Testspalte = **geplant, NOT RUN**. Bestehende IDs tragen die Verifikationsart au
 
 - **Gelesen:** Issue #2 (offen, Backlog, **0 Kommentare**), AGENTS.md, REQUIREMENTS-COVERAGE.md, PRODUCT-REQUIREMENTS.md; ergänzend QUALITY-GATES.md, BEST-IN-CLASS-SPECIFICATION.md, REQUIREMENTS-INDEX.md, requirements-metadata.json, Issues #15 und #16. Alles öffentlich.
 - **Nicht gelesen:** `docs/00-governance/*` (PROJECT-STANDARDS, REQUIREMENTS-METHOD, AGENT-ROLES), `docs/03-features/*` (F-01…F-07), `docs/01-product/SCHOOL-PILOT.md`, `docs/01-product/UI-UX-DESIGN.md`, `docs/01-product/USER-JOURNEYS.md`, `docs/05-quality/COMPETITIVE-BENCHMARK-PLAN.md`, Repo-Code, PRs, übrige Issues.
-- **Nicht ausgeführt:** Generator `scripts/generate_requirement_views.py` und Tests (aus dem Issue gefordert) — repo-lokal nicht geklont, daher **NOT RUN** mit diesem Grund. Ebenso alle Geräte-, Nutzungs- und Abnahmeprüfungen.
+- **Ausgeführt (Repo-Ebene):** Repo geklont; Generator-Check und Unit-Tests lokal grün (siehe Teststatus oben), konform mit `.github/workflows/docs-check.yml`.
+- **Nicht ausgeführt (Produktebene):** alle Geräte-, Nutzungs- und Abnahmeprüfungen der 18 IDs sowie QG-02 bis QG-08 — kein Produktcode, keine Geräte, keine moderierten Nutzungsaufgaben. Diese bleiben NOT RUN mit diesem Grund.
 - **Veröffentlicht:** dieses Dokument liegt als `docs/01-product/COVERAGE-REVIEW.md` auf `main` (Commit direkt auf `main`, Owner-Anweisung: immer gleich auf main, keine andere Branches). Kein PR, kein Branch, kein Issue-Kommentar, kein Anwendungscode. `REQUIREMENTS-COVERAGE.md`, `REQUIREMENTS-INDEX.md` und `requirements-metadata.json` wurden **nicht** angefasst - die Karte vergibt keine IDs, die Vorschläge sind Empfehlung.
-- **Abgrenzung:** Das Issue verlangt einen PR; der Owner hat stattdessen die direkte Ablage auf `main` vorgegeben. Generator `scripts/generate_requirement_views.py` und Tests blieben NOT RUN (Grund oben) - nach Aufnahme der Empfehlungen sind Karte, Index und `requirements-metadata.json` neu zu erzeugen.
+- **Abgrenzung:** Das Issue verlangt einen PR; der Owner hat stattdessen die direkte Ablage auf `main` vorgegeben (Commit `5d227fb` „Align PhairCom orchestration with direct main delivery" bildet das ab). Nach Aufnahme der Empfehlungen sind `REQUIREMENTS-COVERAGE.md`, `requirements-metadata.json` und die generierten Ansichten neu zu erzeugen — der Generator bricht ab, sobald eine ID ohne Metadaten- und Feature-Eintrag steht.
 
 *Entwurf im Rahmen von Issue #2; Priorisierung, ID-Vergabe und Baseline-Freigabe liegen bei der Projektleitung (#6).*
