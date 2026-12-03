@@ -48,3 +48,11 @@ Ein separat gebriefter, nur lesender MiniMax-Review bestätigte die Lücken bei 
 ## Übergabe
 
 [#15](https://github.com/mazer666/PhairCom/issues/15) validiert die Designpfade, [#16](https://github.com/mazer666/PhairCom/issues/16) und [F-07](../../03-features/F-07-platform-delivery.md) konkretisieren die Profilprüfungen. Nacharbeit und Beschlussreihenfolge stehen in [Offene Entscheidungen](../../07-project/OPEN-DECISIONS.md). Referenzprofilwahl ist ein Planungsschritt; der konkrete Machbarkeitsnachweis folgt erst in #7. Keine Änderung der kanonischen Requirements durch dieses Review.
+
+## Nachprüfung vor Freigabevorlage
+
+- **U-01 · Design-Klickbeleg:** [UX-01–04](../../../design/ux/CLICK-DEMO-EVIDENCE.md) am Entwurf in Chrome bestätigt, bei Desktop-Breite und in drei simulierten Handy-/Tablet-Größen. Kein Android-Hardware-, Audio-, Druck-, Screenreader- oder Nutzertest, keine visuelle Freigabe durch den Projektinhaber.
+- **P-01 · PLT-Testdefinitionen:** [F-07](../../03-features/F-07-platform-delivery.md) enthält F07-AC-01 bis F07-AC-05. Zusammen mit den 26 übrigen ACs hat jede der 18 kanonischen IDs eine zuordenbare Prüfspezifikation. Die fünf neuen IDs und Klartextzuordnung zu beiden PLT-IDs wurden statisch geprüft und auf `main` bestätigt. Alle fünf sind NOT RUN.
+- **P-02 / R-01 / R-02 / Q-01:** Konkrete Empfehlung zu Geräte-Gates, Kandidaten und Messwerten im [Entscheidungspaket](../../07-project/OPEN-DECISIONS.md). Keine Behauptung zur Eignung realer Geräte, kein Architekturentscheid und keine neuen normativen IDs. Belegstände: Klickdemo `8ce908fa4c9b9abce0297021f16e69ff8585d29e`, F-07 `8913756a43279c167d5ae6e4770de7555e96f7d0`.
+
+**Aktuelle Empfehlung:** Die drei Entscheidungen D-01 bis D-03 können vorgelegt werden. Wenn der Projektinhaber D-03 freigibt, beginnt #7 mit Geräte-Vorprüfung; nur bestätigte Referenzprofile werden getestet. Die erste Review-Empfehlung oben dokumentiert den historischen Quellstand.
