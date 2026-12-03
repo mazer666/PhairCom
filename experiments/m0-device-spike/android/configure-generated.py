@@ -1,5 +1,7 @@
 """Apply the M0 Android SDK and transport settings to Tauri CLI 2.13.0 output."""
 from pathlib import Path
+import subprocess
+import sys
 
 project = Path(__file__).resolve().parent / "src-tauri/gen/android"
 gradle = project / "app/build.gradle.kts"
@@ -46,5 +48,12 @@ native = Path(__file__).resolve().parent / "native"
 package_path = project / "app/src/main/java/org/phaircom/m0spike"
 if not (package_path / "MainActivity.kt").is_file():
     raise SystemExit("Unexpected Android app package; abort native staging.")
-for name in ("SpeechPolicy.java", "SpeechPlugin.kt"):
+for name in ("SpeechPolicy.java", "SpeechPlugin.kt", "PrintPlugin.kt"):
     (package_path / name).write_bytes((native / name).read_bytes())
+
+app_assets = project / "app/src/main/assets"
+subprocess.run(
+    [sys.executable, str(native / "make-print-fixture.py"), str(native.parent.parent / "index.html"),
+     str(app_assets / "phaircom-m0-board-a4.pdf")],
+    check=True,
+)

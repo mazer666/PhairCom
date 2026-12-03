@@ -22,8 +22,10 @@ public final class SpeechPolicyCheck {
         require(SpeechPolicy.slotText(-1) == null && SpeechPolicy.slotText(16) == null, "bounds");
 
         String html = Files.readString(Path.of(args[0]));
+        var board = Pattern.compile("<div class=\"board\"[^>]*>(.*?)</div>", Pattern.DOTALL).matcher(html);
+        require(board.find(), "synthetic board region");
         List<String> shown = Pattern.compile("<button[^>]*>([^<]*)</button>")
-            .matcher(html).results().map(v -> v.group(1)).toList();
+            .matcher(board.group(1)).results().map(v -> v.group(1)).toList();
         List<String> expected = new ArrayList<>();
         for (int i = 0; i < 16; ++i) expected.add(SpeechPolicy.slotText(i));
         require(expected.equals(shown), "exact visual and spoken fixture order");

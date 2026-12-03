@@ -11,6 +11,7 @@ const files = {
   "/app.js": ["app.js", "text/javascript"],
   "/style.css": ["style.css", "text/css"],
   "/speech.js": ["speech.js", "text/javascript"],
+  "/print.js": ["print.js", "text/javascript"],
 };
 
 async function run() {

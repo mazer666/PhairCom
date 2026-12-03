@@ -5,6 +5,18 @@ use tauri::{plugin::PluginHandle, AppHandle, Manager, Wry};
 struct AndroidSpeech(PluginHandle<Wry>);
 
 #[cfg(target_os = "android")]
+struct AndroidPrint(PluginHandle<Wry>);
+
+#[cfg(target_os = "android")]
+#[tauri::command]
+async fn open_a4_print(app: AppHandle) -> Result<String, String> {
+    let Some(print) = app.try_state::<AndroidPrint>() else {
+        return Ok("unavailable".into());
+    };
+    print.0.run_mobile_plugin_async("openA4", ()).await.map_err(|_| "unavailable".into())
+}
+
+#[cfg(target_os = "android")]
 async fn speech_call(app: AppHandle, method: &str, slot: u8) -> Result<String, String> {
     let Some(speech) = app.try_state::<AndroidSpeech>() else {
         return Ok("unavailable".into());
@@ -43,7 +55,13 @@ pub fn run() {
             }
             Ok(())
         }).build())
-        .invoke_handler(tauri::generate_handler![speech_prepare, speak_slot, speech_stop]);
+        .plugin(tauri::plugin::Builder::<Wry>::new("phaircom-print").setup(|app, api| {
+            if let Ok(plugin) = api.register_android_plugin("org.phaircom.m0spike", "PrintPlugin") {
+                app.manage(AndroidPrint(plugin));
+            }
+            Ok(())
+        }).build())
+        .invoke_handler(tauri::generate_handler![speech_prepare, speak_slot, speech_stop, open_a4_print]);
 
     builder.run(tauri::generate_context!())
         .expect("PhairCom test application could not start");
