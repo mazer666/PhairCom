@@ -1,0 +1,27 @@
+name: Idea or improvement
+description: Suggest a feature, an accessibility improvement, or a simpler way to do something.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve PhairCom. Describe the need in your own words.
+        Please use fictional examples and leave out names, photos, and real communication records.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Who would benefit, and what is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would make it easier?
+      description: Describe the outcome you want. A design or technical solution is not required.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else? (optional)
+      description: For example, offline use, paper/PDF, language, or an access need such as large targets or keyboard control.

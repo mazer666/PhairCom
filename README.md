@@ -13,6 +13,15 @@ PhairCom is an open augmentative and alternative communication (AAC) project for
 - [Documentation](docs/README.md) and [agent work plan](docs/07-project/AGENT-ORCHESTRATION.md)
 - [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Where to make changes](WHERE_TO_CHANGE.md)
 
+## Share an idea or report a bug
+
+Ideas, improvement requests, and bug reports are welcome. [Check existing issues](https://github.com/mazer666/PhairCom/issues) first, then choose the form that fits:
+
+- [Suggest an idea or improvement](https://github.com/mazer666/PhairCom/issues/new?template=feature-request.yml). Tell us what you want to do and what's difficult today. No technical proposal needed.
+- [Report a bug](https://github.com/mazer666/PhairCom/issues/new?template=bug-report.yml). Tell us what you expected, what happened, and how to reproduce it.
+
+Keep personal data and real communication boards out of public issues. Report potential security vulnerabilities [privately](SECURITY.md).
+
 English is the source language for project documentation. [Older active documents are being translated](https://github.com/mazer666/PhairCom/issues/19). Contributions use synthetic examples only. Do not include real case data, personal photos or communication logs, or proprietary artwork.
 
 Documentation is licensed under [CC BY 4.0](LICENSE-DOCS), with attribution to PhairCom contributors. Repository tools use [AGPL-3.0-or-later](LICENSE), also the intended app-code license. CC BY 4.0 is planned for original pictograms; third-party assets are documented separately.

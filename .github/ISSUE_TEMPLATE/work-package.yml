@@ -1,21 +1,21 @@
-name: Arbeitspaket
-description: Ein prüfbares PhairCom-Arbeitspaket
+name: Implementation work package
+description: Define a scoped PhairCom implementation task with acceptance evidence.
 body:
   - type: textarea
     id: outcome
     attributes:
-      label: Ziel, Meilenstein und betroffene Anforderungen
+      label: Goal, milestone, and affected requirements
     validations:
       required: true
   - type: textarea
     id: boundaries
     attributes:
-      label: Abhängigkeiten, Dateibesitz und Nicht-Umfang
+      label: Dependencies, file ownership, and non-goals
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Lieferobjekte, Kriterien und Prüfnachweis
+      label: Deliverables, acceptance criteria, and evidence
     validations:
       required: true

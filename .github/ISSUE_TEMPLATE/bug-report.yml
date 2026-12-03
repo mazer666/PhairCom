@@ -1,0 +1,43 @@
+name: Bug report
+description: Report something that did not work as expected in PhairCom.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use fictional examples. Do not include names, personal photos, private boards, logs with personal data, or credentials.
+        Report potential security vulnerabilities privately, as described in [SECURITY.md](https://github.com/mazer666/PhairCom/blob/main/SECURITY.md).
+  - type: input
+    id: environment
+    attributes:
+      label: App or browser version and device
+      description: Include the PhairCom version or test build, and the OS or browser version if known.
+      placeholder: "Example: Android test build on Android 16"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps from opening the app or page. If it happened only once, say so.
+      placeholder: "1. Open a sample board …"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Share any exact error message after removing private details.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra context (optional)
+      description: App language, offline state, screen reader or input method, frequency, or an example that contains no personal information.

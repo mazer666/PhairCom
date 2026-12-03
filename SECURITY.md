@@ -1,2 +1,5 @@
-# Sicherheitsmeldungen
-Melde Schwachstellen vertraulich über GitHubs private Schwachstellenmeldung, sofern im Repo aktiviert. Falls nicht verfügbar, bitte den Projektinhaber über einen privaten Kanal um einen Meldeweg; veröffentliche keine verwertbaren Details und keine personenbezogenen Daten im Issue. Der aktuelle Stand enthält noch keine ausgelieferte App. Siehe [Sicherheitsmodell](docs/04-security/SECURITY-MODEL.md).
+# Reporting a security vulnerability
+
+Report vulnerabilities confidentially through GitHub's private vulnerability reporting if it is enabled for this repository. If it is unavailable, contact the project owner privately to arrange a reporting channel. Do not publish actionable vulnerability details or personal data in an issue.
+
+PhairCom has not released an app. See the [security model](docs/04-security/SECURITY-MODEL.md) for the current design.
