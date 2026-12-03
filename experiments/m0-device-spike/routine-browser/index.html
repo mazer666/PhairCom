@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PhairCom M0B – Händewaschen</title>
+<style>
+  :root {
+    --linen: #f4efe6;
+    --papier: #fffdf9;
+    --petrol: #174c50;
+    --petrol-hell: #dcebed;
+    --text: #202b2c;
+    --rand: #b9b3a8;
+    --fokus: #b84d24;
+    --schatten: 0 14px 38px rgba(23, 76, 80, .09);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--linen);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  button, input { font: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 3px solid var(--fokus);
+    outline-offset: 3px;
+  }
+  .topbar {
+    background: var(--petrol);
+    color: white;
+    padding: 18px 20px;
+  }
+  .topbar-inner, main, .footer-inner {
+    width: min(100% - 32px, 1080px);
+    margin-inline: auto;
+  }
+  .topbar-inner { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+  .brand { font-size: 1.15rem; font-weight: 750; letter-spacing: .01em; }
+  .badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 700;
+  }
+  main { padding: 28px 0 48px; }
+  .pfad {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: #4e5c5d;
+    margin-bottom: 18px;
+    font-size: .92rem;
+  }
+  .pfad a { color: var(--petrol); font-weight: 700; }
+  .hero {
+    background: var(--papier);
+    border: 1px solid var(--rand);
+    border-radius: 18px;
+    padding: clamp(20px, 5vw, 40px);
+    box-shadow: var(--schatten);
+  }
+  .eyebrow {
+    margin: 0 0 8px;
+    color: var(--petrol);
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+  h1, h2, h3 { line-height: 1.2; }
+  h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 3rem); }
+  h2 { margin: 0 0 10px; font-size: 1.35rem; }
+  h3 { margin: 0; font-size: 1rem; }
+  .intro { max-width: 68ch; color: #4b5757; }
+  .notice {
+    margin: 20px 0 0;
+    padding: 13px 15px;
+    border-left: 4px solid var(--petrol);
+    background: var(--petrol-hell);
+    border-radius: 0 10px 10px 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 20px;
+    margin-top: 22px;
+  }
+  .panel {
+    min-width: 0;
+    background: var(--papier);
+    border: 1px solid var(--rand);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .tag {
+    color: #586262;
+    font-size: .78rem;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .routine-title { margin: 0 0 14px; color: var(--petrol); font-size: 1.45rem; }
+  .steps { margin: 0; padding-left: 1.55rem; }
+  .steps li { padding: 7px 0 7px 5px; overflow-wrap: anywhere; }
+  .button {
+    min-height: 44px;
+    border: 1px solid var(--petrol);
+    border-radius: 10px;
+    padding: 10px 15px;
+    background: var(--petrol);
+    color: white;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .button:hover { background: #103f42; }
+  .button.secondary { background: transparent; color: var(--petrol); }
+  .button.secondary:hover { background: var(--petrol-hell); }
+  .button.print { width: 100%; min-height: 50px; }
+  .editor { margin-top: 22px; }
+  .editor[hidden], .copy-area[hidden] { display: none; }
+  .field { display: grid; gap: 7px; margin-bottom: 18px; }
+  .field label { font-weight: 750; }
+  .field small, .help { color: #596464; font-size: .88rem; }
+  input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    border: 1px solid #8c9695;
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: white;
+    color: var(--text);
+  }
+  .step-editor {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 10px 12px;
+    align-items: start;
+    padding: 14px 0;
+    border-top: 1px solid #ded9d0;
+  }
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--petrol);
+    color: white;
+    font-weight: 800;
+  }
+  .step-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .move-button { min-width: 118px; }
+  .preview {
+    margin-top: 20px;
+    padding: 22px;
+    background: #ece7de;
+    border-radius: 12px;
+  }
+  .paper-preview {
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 28px;
+    background: white;
+    border: 1px solid #d4cec4;
+    box-shadow: 0 8px 22px rgba(0,0,0,.08);
+  }
+  .paper-preview h3 { margin-bottom: 18px; color: #111; font-size: 1.6rem; }
+  .paper-preview ol { margin: 0; padding-left: 1.7rem; color: #111; }
+  .paper-preview li { margin: 10px 0; padding-left: 4px; }
+  .status { min-height: 28px; margin: 12px 0 0; color: var(--petrol); font-weight: 700; }
+  .print-sheet { display: none; }
+  footer { border-top: 1px solid var(--rand); padding: 22px 0; color: #566161; }
+  .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  @media (max-width: 430px) {
+    .topbar-inner, main, .footer-inner { width: min(100% - 20px, 1080px); }
+    .hero, .panel { padding: 16px; }
+    .step-editor { grid-template-columns: 36px minmax(0, 1fr); gap: 8px; }
+    .move-button { min-width: 104px; flex: 1 1 104px; }
+    .paper-preview { padding: 18px; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 18mm; }
+    body { margin: 0; background: white; color: black; }
+    #app, footer { display: none !important; }
+    .print-sheet:not([hidden]) {
+      display: block !important;
+      width: auto;
+      color: black;
+      background: white;
+      font: 18pt/1.35 Arial, Helvetica, sans-serif;
+    }
+    .print-sheet h1 { margin: 0 0 11mm; font-size: 25pt; line-height: 1.15; overflow-wrap: anywhere; }
+    .print-sheet ol { margin: 0; padding-left: 11mm; }
+    .print-sheet li { margin: 0 0 9mm; padding-left: 3mm; break-inside: avoid; overflow-wrap: anywhere; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">PhairCom · Browser-M0B</div>
+      <span class="badge">Prototyp mit synthetischen Beispielinhalten</span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="pfad" aria-label="Navigation"><a href="#vorlage">Zur Vorlage</a></nav>
+
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Browser-Prototyp</p>
+      <h1 id="page-title">Hände waschen</h1>
+      <p class="intro">Eine kleine, rein lokale Browserversion zum Ausprobieren einer Vorlage und ihrer druckbaren Kopie. Ohne Anmeldung oder Internetverbindung.</p>
+      <p class="notice"><strong>Entwurf wird nicht gespeichert.</strong> Beim Neuladen der Seite ist die bearbeitete Kopie wieder weg. Die eingebaute Vorlage bleibt unverändert.</p>
+    </section>
+
+    <div class="grid">
+      <section class="panel" id="vorlage" aria-labelledby="original-heading">
+        <div class="panel-header">
+          <div>
+            <p class="tag">Original · schreibgeschützt</p>
+            <h2 id="original-heading">Eingebaute Vorlage</h2>
+          </div>
+        </div>
+        <h3 class="routine-title" id="original-title">Hände waschen</h3>
+        <ol class="steps" id="original-steps"></ol>
+        <button class="button" id="copy-button" type="button">Vorlage kopieren</button>
+      </section>
+
+      <section class="panel copy-area" id="copy-area" hidden aria-labelledby="copy-heading">
+        <div class="panel-header">
+          <div>
+            <p class="tag">Eigene Kopie · veränderbar</p>
+            <h2 id="copy-heading">Routine bearbeiten</h2>
+          </div>
+        </div>
+        <p class="help">Fünf feste Schritte. Titel und kurze Beschriftungen sind direkt bearbeitbar.</p>
+        <div class="field">
+          <label for="copy-title">Titel</label>
+          <input id="copy-title" type="text" maxlength="60" autocomplete="off" aria-describedby="copy-title-help">
+          <small id="copy-title-help">Maximal 60 Zeichen. Der Titel wird auf A4 ausgegeben.</small>
+        </div>
+        <div id="step-editors"></div>
+      </section>
+    </div>
+
+    <section class="panel editor" id="editor" hidden aria-labelledby="print-heading">
+      <div class="panel-header">
+        <div>
+          <p class="tag">Druckvorschau</p>
+          <h2 id="print-heading">A4 · Hochformat · Graustufen</h2>
+        </div>
+      </div>
+      <p class="help">Auf dem Papier stehen nur der bearbeitete Titel und die fünf geordneten, nummerierten Schritte.</p>
+      <div class="preview">
+        <div class="paper-preview" aria-label="Vorschau des Druckergebnisses">
+          <h3 id="preview-title">Hände waschen</h3>
+          <ol id="preview-steps"></ol>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <button class="button print" id="print-button" type="button">A4 drucken / PDF</button>
+      <p class="help">Öffnet den Systemdialog zum Drucken oder Speichern als PDF. Ein physischer Drucker ist in diesem Prototyp nicht geprüft.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>PhairCom M0B · synthetische Beispielinhalte</span>
+      <span>Offline · ohne Telemetrie · ohne externe Ressourcen</span>
+    </div>
+  </footer>
+</div>
+
+<section class="print-sheet" id="print-sheet" hidden>
+  <h1 id="print-title">Hände waschen</h1>
+  <ol id="print-steps"></ol>
+</section>
+
+<script>
+"use strict";
+
+const ORIGINAL = Object.freeze({
+  title: "Hände waschen",
+  steps: Object.freeze([
+    "Hände nass machen",
+    "Seife nehmen",
+    "Hände einseifen",
+    "Abspülen",
+    "Abtrocknen"
+  ])
+});
+
+const state = { copy: null };
+
+function setStatus(message) {
+  document.getElementById("status").textContent = message;
+}
+
+function createTextElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+function renderOriginal() {
+  document.getElementById("original-title").textContent = ORIGINAL.title;
+  const list = document.getElementById("original-steps");
+  ORIGINAL.steps.forEach((step) => {
+    const item = document.createElement("li");
+    item.textContent = step;
+    list.appendChild(item);
+  });
+}
+
+function renderPreview() {
+  const title = state.copy.title.trim() || "Ohne Titel";
+  const previewTitle = document.getElementById("preview-title");
+  const printTitle = document.getElementById("print-title");
+  previewTitle.textContent = title;
+  printTitle.textContent = title;
+
+  [document.getElementById("preview-steps"), document.getElementById("print-steps")].forEach((list) => {
+    list.replaceChildren();
+    state.copy.steps.forEach((step) => {
+      const item = document.createElement("li");
+      item.textContent = step.trim() || "Ohne Beschriftung";
+      list.appendChild(item);
+    });
+  });
+}
+
+function makeMoveButton(label, action, index) {
+  const button = createTextElement("button", "button secondary move-button", label);
+  button.type = "button";
+  button.dataset.action = action;
+  button.dataset.step = String(index);
+  button.setAttribute("aria-label", `Schritt ${index + 1}: ${label}`);
+  button.addEventListener("click", () => moveStep(index, action));
+  return button;
+}
+
+function renderStepEditors() {
+  const container = document.getElementById("step-editors");
+  container.replaceChildren();
+
+  state.copy.steps.forEach((step, index) => {
+    const row = createTextElement("div", "step-editor");
+    const number = createTextElement("span", "step-number", String(index + 1));
+    number.setAttribute("aria-hidden", "true");
+
+    const field = createTextElement("div", "field");
+    const label = document.createElement("label");
+    label.htmlFor = `step-${index}`;
+    label.textContent = `Schritt ${index + 1}`;
+    const input = document.createElement("input");
+    input.id = `step-${index}`;
+    input.type = "text";
+    input.maxLength = 90;
+    input.value = step;
+    input.autocomplete = "off";
+    input.setAttribute("aria-describedby", "step-length-help");
+    input.addEventListener("input", () => {
+      state.copy.steps[index] = input.value;
+      renderPreview();
+    });
+    field.append(label, input);
+    row.append(number, field);
+
+    const controls = createTextElement("div", "step-controls");
+    controls.append(
+      makeMoveButton("Nach oben", "up", index),
+      makeMoveButton("Nach unten", "down", index)
+    );
+    row.appendChild(controls);
+    container.appendChild(row);
+  });
+
+  const help = createTextElement("p", "help", "Jede Schrittbeschreibung ist auf 90 Zeichen begrenzt.");
+  help.id = "step-length-help";
+  container.appendChild(help);
+}
+
+function moveStep(index, direction) {
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (target < 0 || target >= state.copy.steps.length) {
+    const edge = direction === "up" ? "oben" : "unten";
+    setStatus(`Schritt ${index + 1} steht bereits ganz ${edge}.`);
+    return;
+  }
+
+  const moved = state.copy.steps.splice(index, 1)[0];
+  state.copy.steps.splice(target, 0, moved);
+  renderStepEditors();
+  renderPreview();
+
+  const focusButton = document.querySelector(`[data-action="${direction}"][data-step="${target}"]`);
+  if (focusButton) focusButton.focus();
+  setStatus(`Schritt „${moved.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
+}
+
+function copyTemplate() {
+  const titleInput = document.getElementById("copy-title");
+  if (state.copy) {
+    titleInput.focus();
+    return;
+  }
+  state.copy = {
+    title: ORIGINAL.title,
+    steps: ORIGINAL.steps.slice()
+  };
+
+  document.getElementById("copy-area").hidden = false;
+  document.getElementById("editor").hidden = false;
+
+  document.getElementById("print-sheet").hidden = false;
+  document.getElementById("copy-button").textContent = "Zur bearbeiteten Kopie";
+  titleInput.value = state.copy.title;
+  titleInput.addEventListener("input", () => {
+    state.copy.title = titleInput.value;
+    renderPreview();
+  });
+
+  renderStepEditors();
+  renderPreview();
+  setStatus("Eine bearbeitbare Kopie wurde erstellt. Die Originalvorlage ist unverändert.");
+  titleInput.focus();
+}
+
+function requestPrint() {
+  if (!state.copy) {
+    setStatus("Bitte zuerst eine Vorlage kopieren.");
+    return;
+  }
+  renderPreview();
+  window.print();
+}
+
+document.getElementById("copy-button").addEventListener("click", copyTemplate);
+document.getElementById("print-button").addEventListener("click", requestPrint);
+renderOriginal();
+</script>
+</body>
+</html>
