@@ -1,8 +1,8 @@
-# ADR-NNNN · Entscheidungstitel
-Status: vorgeschlagen / beschlossen / ersetzt · Datum · verantwortliche Rolle.
+# ADR-NNNN · Decision Title
+Status: proposed / accepted / superseded · Date · Responsible role.
 
-1. Kontext und betroffene Anforderungen.
-2. Optionen inklusive Nichtstun, Risiken und Interoperabilität.
-3. Messungen und offene Evidenz: Geräte, Methoden, reproduzierbare Ergebnisse.
-4. Entscheidung und begründete Konsequenzen.
-5. Rückbaupfad und Bedingung für erneute Prüfung.
+1. Context and affected requirements.
+2. Options, including doing nothing, risks, and interoperability.
+3. Measurements and outstanding evidence: devices, methods, reproducible results.
+4. Decision and reasoned consequences.
+5. Rollback path and condition for renewed review.
