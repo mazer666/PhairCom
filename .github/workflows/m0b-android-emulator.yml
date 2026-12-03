@@ -34,10 +34,13 @@ jobs:
           export NDK_HOME="$ANDROID_HOME/ndk/27.3.13750724"
           export CARGO_PROFILE_DEV_DEBUG=0
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-linux-android
+          cli="$RUNNER_TEMP/phaircom-tauri-cli"
+          npm install --prefix "$cli" --no-audit --no-fund @tauri-apps/cli@2.13.0
+          tauri="$cli/node_modules/.bin/tauri"
           bash prepare.sh
-          npm exec --yes --package=@tauri-apps/cli@2.13.0 -- tauri android init --ci --skip-targets-install
+          "$tauri" android init --ci --skip-targets-install
           python3 configure-generated.py
-          npm exec --yes --package=@tauri-apps/cli@2.13.0 -- tauri android build --debug --apk --target x86_64
+          "$tauri" android build --debug --apk --target x86_64
           mapfile -t apks < <(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk')
           test "${#apks[@]}" -eq 1
           apk="$PWD/${apks[0]}"
