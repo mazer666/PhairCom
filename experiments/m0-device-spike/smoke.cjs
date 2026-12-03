@@ -1,0 +1,159 @@
+"use strict";
+
+// Test-only dependency; launch with Playwright available on Node's module path.
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const http = require("node:http");
+const os = require("node:os");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const files = {
+  "/": ["index.html", "text/html"],
+  "/index.html": ["index.html", "text/html"],
+  "/style.css": ["style.css", "text/css"],
+  "/app.js": ["app.js", "text/javascript"],
+  "/sw.js": ["sw.js", "text/javascript"],
+};
+const key = "phaircom.m0.theme.v1";
+
+function applicationServer() {
+  return http.createServer(async (req, res) => {
+    const file = Object.hasOwn(files, req.url) && files[req.url];
+    if (!file) return res.writeHead(404).end();
+    res.writeHead(200, {"Content-Type":file[1], "Cache-Control":"no-store"});
+    res.end(await fs.readFile(path.join(__dirname, file[0])));
+  });
+}
+
+function luminance(text) {
+  const values = text.match(/\d+/g).slice(0, 3).map(n => {
+    const c = n / 255;
+    return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+  });
+  return .2126 * values[0] + .7152 * values[1] + .0722 * values[2];
+}
+
+function contrast(a, b) {
+  const levels = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (levels[0] + .05) / (levels[1] + .05);
+}
+
+async function checkThemes(page) {
+  const theme = page.getByLabel("Design");
+  assert.equal(await theme.inputValue(), "linen");
+  const board = page.locator(".board button");
+  const slots = () => board.evaluateAll(nodes => nodes.map(node => {
+    const {x,y,width,height} = node.getBoundingClientRect();
+    return [node.textContent,x,y,width,height];
+  }));
+  const original = await slots();
+  assert.equal(original.length, 16);
+  assert.deepEqual(original.slice(0, 4).map(s => s[0]), ["Nein","Stopp","Hilfe","Pause"]);
+  assert(original.every(s => s[3] >= 44 && s[4] >= 44));
+  await theme.focus();
+  for (const id of ["light", "dark", "linen", "graphite", "contrast"]) {
+    await theme.selectOption(id);
+    assert.equal(await page.locator("html").getAttribute("data-theme"), id);
+    assert(await theme.evaluate(node => node === document.activeElement));
+    assert.deepEqual(await slots(), original);
+    const pairs = await page.evaluate(() => {
+      const tile = getComputedStyle(document.querySelector(".board button:not(.core)"));
+      const core = getComputedStyle(document.querySelector(".board .core"));
+      const canvas = getComputedStyle(document.body);
+      const select = getComputedStyle(document.querySelector("#theme"));
+      return [
+        [tile.color, tile.backgroundColor, 4.5],
+        [core.color, core.backgroundColor, 4.5],
+        [canvas.color, canvas.backgroundColor, 4.5],
+        [tile.borderTopColor, canvas.backgroundColor, 3],
+        [core.backgroundColor, canvas.backgroundColor, 3],
+        [select.outlineColor, canvas.backgroundColor, 3],
+      ];
+    });
+    for (const [a,b,min] of pairs) assert(contrast(a,b) >= min, `${id}: ${a} vs ${b}`);
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+}
+
+async function checkVisualOutput(page) {
+  const help = page.getByRole("button", {name:"Hilfe", exact:true});
+  await help.focus();
+  await help.press("Enter");
+  const status = page.locator("#utterance");
+  assert.equal(await status.textContent(), "Hilfe");
+  const firstText = await status.evaluateHandle(node => node.firstChild);
+  await help.press("Space");
+  assert.equal(await status.textContent(), "Hilfe");
+  assert(await firstText.evaluate(node => !node.isConnected));
+  await firstText.dispose();
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [key]);
+}
+
+async function checkPrint(page) {
+  await page.emulateMedia({media:"print"});
+  assert(!(await page.getByLabel("Design").isVisible()));
+  assert(!(await page.locator("#utterance").isVisible()));
+  assert.equal(await page.locator(".board .core").first().evaluate(n => getComputedStyle(n).color), "rgb(0, 0, 0)");
+  if (process.env.PHAIRCOM_PRINT_PDF) await page.pdf({path:process.env.PHAIRCOM_PRINT_PDF, preferCSSPageSize:true});
+  await page.emulateMedia({media:"screen"});
+}
+
+async function run() {
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), "phaircom-smoke-"));
+  const server = applicationServer();
+  const options = {executablePath:process.env.CHROMIUM_EXECUTABLE || undefined, viewport:{width:390,height:844}, headless:true};
+  let context;
+  try {
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${server.address().port}/`;
+    context = await chromium.launchPersistentContext(profile, options);
+    let page = context.pages()[0];
+    console.log("Chromium", await page.evaluate(() => navigator.userAgent));
+    await page.goto(url);
+    await page.locator("#offline-state").filter({hasText:"Für den Offline-Start"}).waitFor();
+    await checkThemes(page);
+    console.log("PASS: 5 themes, fixed 4×4 slots, 44 px, focus and selected static contrast pairs");
+    await checkVisualOutput(page);
+    console.log("PASS: keyboard visual output, deliberate repeat, no saved utterance");
+    await checkPrint(page);
+    console.log("PASS: grayscale print CSS with settings and utterance hidden");
+    await context.close();
+    context = undefined;
+    await new Promise(resolve => server.close(resolve));
+    context = await chromium.launchPersistentContext(profile, options);
+    await context.setOffline(true);
+    page = context.pages()[0];
+    await page.goto(url);
+    assert.equal(await page.getByLabel("Design").inputValue(), "contrast");
+    assert.equal(await page.locator("#utterance").textContent(), "");
+    await page.getByRole("button", {name:"Nein", exact:true}).click();
+    assert.equal(await page.locator("#utterance").textContent(), "Nein");
+    console.log("PASS: prepared offline cold start after Chromium restart with server stopped");
+    await page.evaluate(k => localStorage.setItem(k, "invalid"), key);
+    await page.reload();
+    assert.equal(await page.getByLabel("Design").inputValue(), "linen");
+    await context.close();
+    context = undefined;
+    context = await chromium.launchPersistentContext(profile, { ...options, viewport:{width:320,height:740} });
+    await context.addInitScript(() => Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Test", "SecurityError"); },
+    }));
+    await context.setOffline(true);
+    page = context.pages()[0];
+    await page.goto(url);
+    await page.getByLabel("Design").selectOption("light");
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+    assert(await page.locator("#theme-state").isVisible());
+    await page.getByRole("button", {name:"Stopp", exact:true}).click();
+    assert.equal(await page.locator("#utterance").textContent(), "Stopp");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    console.log("PASS: safe theme fallback; blocked storage leaves design & communication usable at 320 px");
+  } finally {
+    if (context) await context.close();
+    if (server.listening) server.close();
+    await fs.rm(profile, {recursive:true, force:true});
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });

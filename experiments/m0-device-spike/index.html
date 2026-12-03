@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de-AT" data-theme="linen">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <title>PhairCom · Technikprototyp</title>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M10 15l11 6a20 20 0 0 1 22 0l11-6v17a22 22 0 0 1-44 0V15Z"/>
+        <g fill="currentColor"><circle cx="23" cy="33" r="4"/><circle cx="41" cy="33" r="4"/><path d="M27 41h10l-5 6z"/></g>
+      </svg>
+      <span>PhairCom</span>
+    </div>
+    <div class="theme">
+      <label for="theme">Design</label>
+      <select id="theme">
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+        <option value="linen" selected>Leinen &amp; Petrol</option>
+        <option value="graphite">Graphit &amp; Kobalt</option>
+        <option value="contrast">Kontrast+</option>
+      </select>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">4 × 4 · Technikprototyp</p>
+      <h1>Meine Tafel</h1>
+      <p class="notes">Nur visuelle Ausgabe. In diesem Prototyp ist keine Stimme eingebunden.</p>
+    </div>
+    <p class="utterance" role="status" aria-atomic="true" id="utterance"></p>
+    <div class="board" aria-label="Kommunikationstafel" role="group">
+      <button type="button" class="core">Nein</button><button type="button" class="core">Stopp</button>
+      <button type="button" class="core">Hilfe</button><button type="button" class="core">Pause</button>
+      <button type="button">Ja</button><button type="button">Mehr</button>
+      <button type="button">Fertig</button><button type="button">Warten</button>
+      <button type="button">Trinken</button><button type="button">Essen</button>
+      <button type="button">Lesen</button><button type="button">Musik</button>
+      <button type="button">Leise</button><button type="button">Laut</button>
+      <button type="button">Raus</button><button type="button">Rein</button>
+    </div>
+    <p class="notes" id="offline-state">Offline-Vorbereitung wird geprüft.</p>
+    <p class="notes" id="theme-state" role="status"></p>
+  </main>
+</body>
+</html>
