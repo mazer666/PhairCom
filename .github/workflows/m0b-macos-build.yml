@@ -1,0 +1,21 @@
+name: PhairCom M0B macOS package check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos-arm64:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          uname -m
+          sw_vers
+          xcodebuild -version
+          rustup toolchain install 1.100.1 --profile minimal --target aarch64-apple-darwin
+      - run: |
+          export RUSTUP_TOOLCHAIN=1.100.1
+          bash experiments/m0-device-spike/desktop/package-macos.sh

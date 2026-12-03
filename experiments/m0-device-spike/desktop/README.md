@@ -1,0 +1,24 @@
+# PhairCom · M0B-Desktop-Experiment
+
+Isolierte Tauri-Hülle für dieselbe synthetische 4×4-Tafel. Separater App-Identifier, eingebettete Oberfläche, kein Entwicklungsserver, kein Service Worker, keine Tauri-Kommandos, kein Nutzerkonto. Fünf Designs und visuelle Äußerung; kein Desktop-Adapter für Stimme, Export oder Druck. Keine Produkt- oder Plattformfreigabe.
+
+## Auf Apple Silicon bauen
+
+Voraussetzungen: Apple-Silicon-Mac, Xcode und installierte Kommandozeilenwerkzeuge, Python 3, Rust 1.100.1 für `aarch64-apple-darwin`. Im Repo:
+
+```bash
+rustup toolchain install 1.100.1 --profile minimal --target aarch64-apple-darwin
+RUSTUP_TOOLCHAIN=1.100.1 bash experiments/m0-device-spike/desktop/package-macos.sh
+```
+
+Der Befehl erzeugt und prüft auf dem Mac ein lokales `.app`-Paket unter `desktop/src-tauri/target/macos-bundle/` relativ zum Experiment. Der Build übernimmt den gepinnten Tauri-Abhängigkeitsbaum des Android-Spikes mit eigenem Paketnamen und baut mit `--locked`. Die minimale Bündelung dient nur der Technikprüfung. Keine Entwickleridentität, keine Notarisierung; lokale Ad-hoc-Signatur, keine öffentliche Distribution.
+
+## Getrennte Belege
+
+- **PASS am Linux-Testhost, 3. Dezember 2026:** Desktop-Ressourcen in Chromium 158 geprüft. Fünf Designs, 16 feste Zellen, Tastaturausgabe, Theme nach Reload, keine gespeicherte Äußerung, keine externen Requests oder Service Worker. Reproduzierbar mit Playwright/Chromium: im Desktop-Unterordner `bash prepare.sh && node smoke.cjs`. Kein nativer App-Start.
+- **PASS für Konfiguration:** `cargo metadata --locked --filter-platform aarch64-apple-darwin` auf Linux löst den gepinnten Abhängigkeitsbaum auf. Bundle-Metadaten und Workflow statisch geprüft; Build-Skript weist Linux explizit ab.
+- **macOS-Build: NOT RUN** zur ersten Ablage. Eine spätere erfolgreiche Runner-Prüfung belegt Build, ARM64-Mach-O und Paketsignatur, nicht App-Start oder VoiceOver.
+- Physisches Gerät: Erststart ohne Netz aus dem Finder, 16 feste Zellen, alle fünf Designs, Tastatur und VoiceOver. App beenden und neu öffnen: gewähltes Design bleibt, letzte Äußerung nicht. macOS-/WebKit-Version, Gerätekategorie und Ergebnisse ohne Kennungen erfassen.
+- Lokale Stimme, Dateioperationen, Druck und Update-Recovery bleiben getrennte Aufgaben. Der Desktop-Spike erfüllt diese Kriterien nicht.
+
+Der optionale GitHub-Workflow ist ausschließlich manuell, auf dem Standard-Runner `macos-15` für das öffentliche Repository. Er prüft nur den Build und überträgt keine App-Artefakte. Ein Lauf dort ersetzt keinen echten Gerätetest.
