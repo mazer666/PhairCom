@@ -1,6 +1,7 @@
-# Requirements-Methode
-Die [Produktanforderungen](../01-product/PRODUCT-REQUIREMENTS.md) sind die normative Textquelle. Bestehende IDs bleiben unverändert. Domänen: COM (Kommunikation), EDU (Vorbereitung und Vorlagen), SYM (Symbole), ACC (Zugang), LOC (lokale Daten), INT (Austausch), GEN (kontextübergreifende Nutzung), PLT (Plattformen und Auslieferung). IDs nie neu verwenden oder still umdeuten. Bei Aufspaltung alte ID mit Nachfolgern dokumentieren.
+# Requirements method
 
-Neue Anforderungen einzeln und beobachtbar schreiben. Pro ID: Priorität, ein Feature, Meilenstein, Verifikation, Status und Beleg. MUST blockiert den beanspruchten Meilenstein; SHOULD und COULD ausdrücklich kennzeichnen. Von Entwurf über freigegeben und implementiert zu verifiziert: nur beobachtete Nachweise rechtfertigen den letzten Status.
+The [product requirements](../01-product/PRODUCT-REQUIREMENTS.md) are the normative text. Keep existing IDs stable. Domains: COM (communication), EDU (preparation and templates), SYM (symbols), ACC (access), LOC (local data), INT (exchange), GEN (cross-context use), and PLT (platforms and delivery). Never reuse an ID or silently change its meaning. When splitting a requirement, record the old ID and its successors.
 
-Pflege die Zuordnung in [requirements-metadata.json](../01-product/requirements-metadata.json). Generiere Index und Matrix mit `python3 scripts/generate_requirement_views.py`. Feature-Spezifikationen referenzieren IDs, übernehmen aber keine zweite normative Definition. Tests referenzieren die IDs; bei Abnahme dokumentiere Gerät, Version, Bedingungen und Ergebnis.
+Write each new requirement separately and make it observable. Record a priority, feature, milestone, verification method, status, and evidence for each ID. MUST blocks the stated milestone; mark SHOULD and COULD explicitly. Track the progression from draft through approved and implemented to verified. Only observed evidence justifies marking a requirement verified.
+
+Maintain the mapping in [requirements-metadata.json](../01-product/requirements-metadata.json). Generate the index and matrix with `python3 scripts/generate_requirement_views.py`. Feature specs refer to IDs rather than duplicating the normative requirements. Tests refer to the IDs; document the device, version, conditions, and result at acceptance.

@@ -34,9 +34,11 @@ class RequirementsViewsTest(unittest.TestCase):
             tool.render_views(self.root)
 
     def test_fabricated_verified_claim_fails(self):
-        self.change_metadata(lambda data: data["COM-01"].update(status="Verifiziert"))
-        with self.assertRaisesRegex(ValueError, "without evidence"):
-            tool.render_views(self.root)
+        for status in ("Verified", "Verifiziert"):
+            with self.subTest(status=status):
+                self.change_metadata(lambda data: data["COM-01"].update(status=status))
+                with self.assertRaisesRegex(ValueError, "without evidence"):
+                    tool.render_views(self.root)
 
     def test_duplicate_id_fails(self):
         file = self.root / tool.SOURCE

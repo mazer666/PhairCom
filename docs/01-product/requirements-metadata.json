@@ -1,146 +1,146 @@
 {
   "ACC-01": {
-    "area": "Kommunikationsansicht",
+    "area": "Communication view",
     "evidence": null,
     "feature": "F-01-communication-board.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Manueller Zugangstest"
+    "status": "Draft",
+    "verification": "Manual accessibility test"
   },
   "COM-01": {
-    "area": "Kommunikationsansicht",
+    "area": "Communication view",
     "evidence": null,
     "feature": "F-01-communication-board.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "End-to-End"
+    "status": "Draft",
+    "verification": "End-to-end"
   },
   "COM-02": {
-    "area": "Kommunikationsansicht",
+    "area": "Communication view",
     "evidence": null,
     "feature": "F-01-communication-board.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Gerätetest und Regression"
+    "status": "Draft",
+    "verification": "Device test and regression"
   },
   "COM-03": {
-    "area": "Kommunikationsansicht",
+    "area": "Communication view",
     "evidence": null,
     "feature": "F-01-communication-board.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "End-to-End"
+    "status": "Draft",
+    "verification": "End-to-end"
   },
   "COM-04": {
-    "area": "Audio-Adapter",
+    "area": "Audio adapter",
     "evidence": null,
     "feature": "F-02-offline-voice.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Offline-Gerätetest und Benchmark"
+    "status": "Draft",
+    "verification": "Offline device test and benchmark"
   },
   "COM-05": {
-    "area": "Ausdruck und Wortschatz",
+    "area": "Expression and vocabulary",
     "evidence": null,
     "feature": "F-01-communication-board.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Aufgabenprobe und Slot-Regression"
+    "status": "Draft",
+    "verification": "Task trial and slot regression"
   },
   "EDU-01": {
-    "area": "Editor und Druck",
+    "area": "Editor and print",
     "evidence": null,
     "feature": "F-03-materials-and-print.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Aufgabentest und Benchmark"
+    "status": "Draft",
+    "verification": "Task test and benchmark"
   },
   "EDU-02": {
-    "area": "Editor und Druck",
+    "area": "Editor and print",
     "evidence": null,
     "feature": "F-03-materials-and-print.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "End-to-End"
+    "status": "Draft",
+    "verification": "End-to-end"
   },
   "EDU-03": {
-    "area": "Editor und Druck",
+    "area": "Editor and print",
     "evidence": null,
     "feature": "F-03-materials-and-print.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Physischer Drucktest"
+    "status": "Draft",
+    "verification": "Physical print test"
   },
   "GEN-01": {
-    "area": "Editor und Druck",
+    "area": "Editor and print",
     "evidence": null,
     "feature": "F-03-materials-and-print.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Manueller Alltagstest"
+    "status": "Draft",
+    "verification": "Manual everyday-use test"
   },
   "GEN-02": {
-    "area": "Kommunikationsansicht",
+    "area": "Communication view",
     "evidence": null,
     "feature": "F-01-communication-board.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "End-to-End"
+    "status": "Draft",
+    "verification": "End-to-end"
   },
   "INT-01": {
-    "area": "Austausch",
+    "area": "Exchange",
     "evidence": null,
     "feature": "F-06-interoperability.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Format-Rundlauf und Negativtest"
+    "status": "Draft",
+    "verification": "Format round-trip and negative test"
   },
   "INT-02": {
-    "area": "Unabhängiger Formataustausch",
+    "area": "Independent format exchange",
     "evidence": null,
     "feature": "F-06-interoperability.md",
     "milestone": "M2",
-    "status": "Entwurf",
-    "verification": "Fremdtool-Rundlauf OBF/OBZ und Negativtest"
+    "status": "Draft",
+    "verification": "Independent-tool OBF/OBZ round-trip and negative test"
   },
   "LOC-01": {
-    "area": "Speicheradapter",
+    "area": "Storage adapter",
     "evidence": null,
     "feature": "F-05-local-data.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Offline- und Restore-Gerätetest"
+    "status": "Draft",
+    "verification": "Offline and restore device test"
   },
   "PLT-01": {
-    "area": "App-Paketierung und OS-Adapter",
+    "area": "App packaging and OS adapters",
     "evidence": null,
     "feature": "F-07-platform-delivery.md",
     "milestone": "M3",
-    "status": "Entwurf",
-    "verification": "Installations- und Offline-Gerätetest je Zielplattform"
+    "status": "Draft",
+    "verification": "Installation and offline device test per target platform"
   },
   "PLT-02": {
-    "area": "Web-Einstieg und Speicheradapter",
+    "area": "Web entry point and storage adapter",
     "evidence": null,
     "feature": "F-07-platform-delivery.md",
     "milestone": "M3",
-    "status": "Entwurf",
-    "verification": "Browsermatrix, Offline- und Wiederanlauftest"
+    "status": "Draft",
+    "verification": "Browser matrix, offline and restart test"
   },
   "SYM-01": {
-    "area": "Symbolpaket",
+    "area": "Symbol pack",
     "evidence": null,
     "feature": "F-04-symbol-system.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Manifest- und Verständlichkeitstest"
+    "status": "Draft",
+    "verification": "Manifest and comprehension test"
   },
   "SYM-02": {
-    "area": "Verständlichkeit der Symbole",
+    "area": "Symbol comprehension",
     "evidence": null,
     "feature": "F-04-symbol-system.md",
     "milestone": "M1",
-    "status": "Entwurf",
-    "verification": "Moderierte Aufgabenprobe und Darstellungsprüfung"
+    "status": "Draft",
+    "verification": "Moderated task trial and rendering check"
   }
 }

@@ -1,3 +1,3 @@
-# Verschoben
+# Moved
 
-Aktive Fassung: [01-product/PRODUCT-REQUIREMENTS.md](01-product/PRODUCT-REQUIREMENTS.md).
+Active version: [01-product/PRODUCT-REQUIREMENTS.md](01-product/PRODUCT-REQUIREMENTS.md).
