@@ -1,3 +1,5 @@
+> PhairCom liefert die beauftragten Arbeiten direkt auf `main`; für neue Arbeitspakete keinen PR eröffnen. Die folgende Checkliste gilt zur Einordnung bereits vorhandener PRs.
+
 ## Ziel und Issue
 Refs #
  

@@ -8,6 +8,6 @@
 | Sicherheit/Datenschutz | 04-security | Datenflüsse, Schutzmaßnahmen, Lizenzprüfung |
 | QA, Accessibility und Interop | 05-quality, Prüfprotokolle | positive, negative, Recovery- und reale Gerätetests |
 | Doku/Beginner Review | 06-development, Navigation | Einstieg, Beispiele, zum Stand passende Dokumentation |
-| Unabhängiges Review | Review in PR, nicht die geprüften Quelldateien | Abweichungen, Befunde und Freigabeempfehlung |
+| Unabhängiges Review | Review des Commits und seiner Nachweise, nicht die geprüften Quelldateien | Abweichungen, Befunde und Freigabeempfehlung |
 
 Rollen können kombiniert werden; verschleiere fehlende unabhängige Prüfung nicht. Pro Issue klarer Dateibesitz, keine parallelen Änderungen an denselben Pfaden. Agenten werden am Ziel und an Nachweisen gemessen, nicht an vorgegebenen Einzelschritten.

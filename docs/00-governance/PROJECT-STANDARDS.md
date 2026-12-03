@@ -6,3 +6,5 @@
 - Zentralisierte, typisierte, versionierte Einstellungen mit sicheren Standardwerten. Keine stummen Fehler oder Ausweichpfade, die Offline-Zusagen brechen. Abhängigkeiten fachlich, sicherheitlich und lizenzrechtlich prüfen. Grenz-, Negativ- und Recovery-Fälle mitliefern.
 - Anwendung lokal zuerst. Kommunikationsoberfläche ohne Konto, Werbung oder Telemetrie. Nutzungszusagen gelten pro tatsächlich geprüftem Gerät; nicht geprüfte Plattformen offen ausweisen.
 - Doku ist Teil der Lieferung. Keine Platzhalter als fertig markieren. Owner-Entscheide und befristete Ausnahmen im [Entscheidungslog](DECISION-LOG.md) nachvollziehbar halten.
+
+- **Direkt auf main, mit Nachweisen.** Änderungen vor Veröffentlichung prüfen und klein halten; keinen veralteten Stand überschreiben, keine Schutzregeln umgehen. Unabhängige Abnahme bleibt getrennt vom Zeitpunkt des Speicherns.
