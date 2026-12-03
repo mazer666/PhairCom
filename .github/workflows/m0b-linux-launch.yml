@@ -1,0 +1,22 @@
+name: PhairCom M0B Linux native start check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          uname -m
+          grep -E '^PRETTY_NAME=' /etc/os-release
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev xvfb xauth xdotool dbus-x11
+          rustup toolchain install 1.100.1 --profile minimal
+      - run: |
+          export RUSTUP_TOOLCHAIN=1.100.1
+          bash experiments/m0-device-spike/desktop/launch-linux.sh

@@ -22,3 +22,13 @@ Der Befehl erzeugt und prüft auf dem Mac ein lokales `.app`-Paket unter `deskto
 - Lokale Stimme, Dateioperationen, Druck und Update-Recovery bleiben getrennte Aufgaben. Der Desktop-Spike erfüllt diese Kriterien nicht.
 
 Der optionale GitHub-Workflow ist ausschließlich manuell, auf dem Standard-Runner `macos-15` für das öffentliche Repository. Er prüft nur den Build und überträgt keine App-Artefakte. Ein Lauf dort ersetzt keinen echten Gerätetest.
+
+## Linux-Starttest (getrennter Beleg)
+
+Auf Ubuntu 24.04 mit den [Tauri-Systempaketen](https://v2.tauri.app/start/prerequisites/), Rust 1.100.1, Python 3, Xvfb, xauth, xdotool und dbus-run-session:
+
+```bash
+RUSTUP_TOOLCHAIN=1.100.1 bash experiments/m0-device-spike/desktop/launch-linux.sh
+```
+
+Der ausschließlich manuelle Linux-Workflow baut auf dem Ubuntu-Standardrunner. Er startet das kompilierte Programm auf einem frisch erzeugten virtuellen X11-Display, ohne Webserver und ohne Abschalten von Sandbox-Funktionen. PASS setzt einen lebenden Prozess, ein sichtbares Fenster und das WebKit-Ladeereignis für die eingebettete App-Seite voraus. Das Ladeereignis beweist keine visuelle Prüfung der Zeichnung, Offline-Isolation, Orca oder Persistenz. Keine öffentlichen Binärartefakte.
