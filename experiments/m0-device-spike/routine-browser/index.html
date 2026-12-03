@@ -131,7 +131,7 @@
   .button.secondary { background: transparent; color: var(--petrol); }
   .button.secondary:hover { background: var(--petrol-hell); }
   .button.print { width: 100%; min-height: 50px; }
-  #docx-button { margin-top: 8px; }
+  #docx-button, #forget-button { margin-top: 8px; }
   .editor { margin-top: 22px; }
   .editor[hidden], .copy-area[hidden] { display: none; }
   .field { display: grid; gap: 7px; margin-bottom: 18px; }
@@ -228,7 +228,7 @@
       <p class="eyebrow">Browser-Prototyp</p>
       <h1 id="page-title">Hände waschen</h1>
       <p class="intro">Eine kleine, rein lokale Browserversion zum Ausprobieren einer Vorlage und ihrer druckbaren Kopie. Ohne Anmeldung oder Internetverbindung.</p>
-      <p class="notice"><strong>Entwurf wird nicht gespeichert.</strong> Beim Neuladen der Seite ist die bearbeitete Kopie wieder weg. Die eingebaute Vorlage bleibt unverändert.</p>
+      <p class="notice"><strong>Nur auf diesem Gerät.</strong> Speichern übernimmt eine Kopie in dieses Browserprofil, wenn der Browser es zulässt. Nicht gespeicherte Änderungen gehen beim Schließen verloren. Die Vorlage bleibt unverändert.</p>
     </section>
 
     <div class="grid">
@@ -242,6 +242,8 @@
         <h3 class="routine-title" id="original-title">Hände waschen</h3>
         <ol class="steps" id="original-steps"></ol>
         <button class="button" id="copy-button" type="button">Vorlage kopieren</button>
+        <button class="button secondary" id="forget-button" type="button" hidden>Gespeicherte Kopie entfernen</button>
+        <p id="storage-note" class="help" role="status"></p>
       </section>
 
       <section class="panel copy-area" id="copy-area" hidden aria-labelledby="copy-heading">
@@ -258,6 +260,8 @@
           <small id="copy-title-help">Maximal 60 Zeichen. Der Titel wird auf A4 ausgegeben.</small>
         </div>
         <div id="step-editors"></div>
+        <button class="button" id="save-button" type="button">Kopie lokal speichern</button>
+        <p id="save-status" class="status" role="status"></p>
       </section>
     </div>
 
@@ -388,6 +392,7 @@ function renderStepEditors() {
     input.setAttribute("aria-describedby", "step-length-help");
     input.addEventListener("input", () => {
       state.copy.steps[index] = input.value;
+      document.getElementById("save-status").textContent = "";
       renderPreview();
     });
     field.append(label, input);
@@ -415,6 +420,7 @@ function moveStep(index, direction) {
     return;
   }
 
+  document.getElementById("save-status").textContent = "";
   const moved = state.copy.steps.splice(index, 1)[0];
   state.copy.steps.splice(target, 0, moved);
   renderStepEditors();
@@ -425,32 +431,135 @@ function moveStep(index, direction) {
   setStatus(`Schritt „${moved.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
 }
 
-function copyTemplate() {
-  const titleInput = document.getElementById("copy-title");
-  if (state.copy) {
-    titleInput.focus();
-    return;
-  }
-  state.copy = {
-    title: ORIGINAL.title,
-    steps: ORIGINAL.steps.slice()
-  };
+function createRoutineStorage(getStore) {
+  "use strict";
 
+  const KEY = "phaircom.m0.routine.wash-hands.v1";
+  const TEMPLATE_ID = "wash-hands";
+  const SCHEMA_VERSION = 1;
+  const MAX_RAW_LENGTH = 4096;
+  const STORED_KEYS = ["schemaVersion", "templateId", "title", "steps"];
+
+  function validateCopy(copy) {
+    if (!copy || typeof copy.title !== "string" || copy.title.length > 60 ||
+        !Array.isArray(copy.steps) || copy.steps.length !== 5) return null;
+    const steps = Array.from(copy.steps);
+    if (!steps.every(step => typeof step === "string" && step.length <= 90)) return null;
+    return { title: copy.title, steps };
+  }
+
+  function parseStoredRecord(raw) {
+    if (typeof raw !== "string" || raw.length > MAX_RAW_LENGTH) return null;
+    try {
+      const record = JSON.parse(raw);
+      if (!record || typeof record !== "object" || Array.isArray(record) ||
+          Object.keys(record).length !== STORED_KEYS.length ||
+          !STORED_KEYS.every(key => Object.hasOwn(record, key)) ||
+          record.schemaVersion !== SCHEMA_VERSION || record.templateId !== TEMPLATE_ID) return null;
+      return validateCopy(record);
+    } catch {
+      return null;
+    }
+  }
+
+  return {
+    read() {
+      try {
+        const raw = getStore().getItem(KEY);
+        if (raw === null) return { status: "empty" };
+        const copy = parseStoredRecord(raw);
+        return copy ? { status: "ok", copy } : { status: "invalid" };
+      } catch {
+        return { status: "unavailable" };
+      }
+    },
+    save(copy) {
+      const valid = validateCopy(copy);
+      if (!valid) return { status: "invalid" };
+      try {
+        const store = getStore();
+        const raw = store.getItem(KEY);
+        if (raw !== null && !parseStoredRecord(raw)) return { status: "conflict" };
+        const serialized = JSON.stringify({ schemaVersion: SCHEMA_VERSION, templateId: TEMPLATE_ID, ...valid });
+        if (serialized.length > MAX_RAW_LENGTH) return { status: "invalid" };
+        store.setItem(KEY, serialized);
+        return { status: "ok" };
+      } catch {
+        return { status: "unavailable" };
+      }
+    },
+    clear() {
+      try {
+        getStore().removeItem(KEY);
+        return { status: "ok" };
+      } catch {
+        return { status: "unavailable" };
+      }
+    }
+  };
+}
+
+function openCopy(copy, focusTitle) {
+  state.copy = { title: copy.title, steps: copy.steps.slice() };
   document.getElementById("copy-area").hidden = false;
   document.getElementById("editor").hidden = false;
-
   document.getElementById("print-sheet").hidden = false;
   document.getElementById("copy-button").textContent = "Zur bearbeiteten Kopie";
+  const titleInput = document.getElementById("copy-title");
   titleInput.value = state.copy.title;
-  titleInput.addEventListener("input", () => {
-    state.copy.title = titleInput.value;
-    renderPreview();
-  });
-
   renderStepEditors();
   renderPreview();
-  setStatus("Eine bearbeitbare Kopie wurde erstellt. Die Originalvorlage ist unverändert.");
-  titleInput.focus();
+  if (focusTitle) titleInput.focus();
+}
+
+function copyTemplate() {
+  if (state.copy) {
+    document.getElementById("copy-title").focus();
+    return;
+  }
+  openCopy(ORIGINAL, true);
+}
+
+function showStoredCopy() {
+  const result = localRoutineStorage.read();
+  const note = document.getElementById("storage-note");
+  document.getElementById("forget-button").hidden = result.status !== "ok" && result.status !== "invalid";
+  if (result.status === "ok") {
+    openCopy(result.copy, false);
+    note.textContent = "Lokal gespeicherte Kopie wurde geöffnet.";
+  } else if (result.status === "invalid") {
+    note.textContent = "Die gespeicherte Kopie ist nicht lesbar. Sie wurde nicht verändert.";
+  } else if (result.status === "unavailable") {
+    note.textContent = "Lokales Speichern ist in diesem Browser nicht verfügbar. PDF und DOCX bleiben möglich.";
+  }
+}
+
+function saveCopy() {
+  if (!state.copy) return;
+  const result = localRoutineStorage.save(state.copy);
+  const status = document.getElementById("save-status");
+  if (result.status === "ok") {
+    status.textContent = "Kopie lokal gespeichert.";
+    document.getElementById("forget-button").hidden = false;
+  } else if (result.status === "conflict") {
+    status.textContent = "Die nicht lesbare gespeicherte Kopie wurde nicht überschrieben.";
+  } else {
+    status.textContent = "Speichern hat nicht geklappt. Deine Bearbeitung bleibt offen; PDF und DOCX sind weiter möglich.";
+  }
+}
+
+function forgetCopy() {
+  if (!window.confirm("Gespeicherte Kopie aus diesem Browserprofil entfernen? Eine geöffnete Bearbeitung bleibt bestehen.")) return;
+  const result = localRoutineStorage.clear();
+  const note = document.getElementById("storage-note");
+  if (result.status !== "ok") {
+    note.textContent = "Die gespeicherte Kopie konnte nicht entfernt werden.";
+    return;
+  }
+  document.getElementById("copy-button").focus();
+  document.getElementById("forget-button").hidden = true;
+  document.getElementById("save-status").textContent = "";
+  note.textContent = "Gespeicherte Kopie entfernt.";
 }
 
 function requestPrint() {
@@ -654,7 +763,16 @@ function downloadDocx() {
 document.getElementById("copy-button").addEventListener("click", copyTemplate);
 document.getElementById("print-button").addEventListener("click", requestPrint);
 document.getElementById("docx-button").addEventListener("click", downloadDocx);
+const localRoutineStorage = createRoutineStorage(() => window.localStorage);
+document.getElementById("copy-title").addEventListener("input", (event) => {
+  state.copy.title = event.target.value;
+  document.getElementById("save-status").textContent = "";
+  renderPreview();
+});
+document.getElementById("save-button").addEventListener("click", saveCopy);
+document.getElementById("forget-button").addEventListener("click", forgetCopy);
 renderOriginal();
+showStoredCopy();
 </script>
 </body>
 </html>

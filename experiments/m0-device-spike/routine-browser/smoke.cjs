@@ -33,7 +33,7 @@ async function smoke() {
     const firstUp = page.getByRole("button", { name: "Schritt 1: Nach oben" });
     assert(await firstUp.evaluate((node) => node === document.activeElement));
     await page.keyboard.press("Enter");
-    assert.match(await page.getByRole("status").innerText(), /bereits ganz oben/);
+    assert.match(await page.locator("#status").innerText(), /bereits ganz oben/);
     const expected = ["Seife vom Spender nehmen", original[0], ...original.slice(2)];
     assert.deepEqual(await page.locator("#preview-steps li").allTextContents(), expected);
     assert.deepEqual(await page.locator("#original-steps li").allTextContents(), original);
