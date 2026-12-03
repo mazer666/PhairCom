@@ -1,0 +1,93 @@
+name: PhairCom Android x86_64 smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check KVM and prepare official Android 36 image without accepting agreements
+        run: |
+          test -c /dev/kvm
+          if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          image='system-images;android-36;google_apis;x86_64'
+          # Only use agreements already recognized by the runner SDK. No interactive input.
+          timeout 300 "$sdkmanager" --install emulator "$image" </dev/null
+          test -x "$ANDROID_HOME/emulator/emulator"
+          test -f "$ANDROID_HOME/system-images/android-36/google_apis/x86_64/package.xml"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+      - name: Build and verify ephemeral x86_64 APK
+        working-directory: experiments/m0-device-spike/android
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.1
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export NDK_HOME="$ANDROID_HOME/ndk/27.3.13750724"
+          export CARGO_PROFILE_DEV_DEBUG=0
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-linux-android
+          bash prepare.sh
+          npm exec --yes --package=@tauri-apps/cli@2.13.0 -- tauri android init --ci --skip-targets-install
+          python3 configure-generated.py
+          npm exec --yes --package=@tauri-apps/cli@2.13.0 -- tauri android build --debug --apk --target x86_64
+          mapfile -t apks < <(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          apk="$PWD/${apks[0]}"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/phaircom-badging.txt"
+          grep -F "native-code: 'x86_64'" "$RUNNER_TEMP/phaircom-badging.txt"
+          grep -F "package: name='org.phaircom.m0spike'" "$RUNNER_TEMP/phaircom-badging.txt"
+          printf 'PHAIRCOM_TEST_APK=%s\n' "$apk" >> "$GITHUB_ENV"
+      - name: Verify launcher and board in airplane mode
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          emulator="$ANDROID_HOME/emulator/emulator"
+          avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/phaircom-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          # Decline custom hardware profile (not a license prompt).
+          printf 'no\n' | "$avdmanager" create avd --name phaircom-smoke --package 'system-images;android-36;google_apis;x86_64'
+          "$emulator" -avd phaircom-smoke -port 5554 -accel on -gpu swiftshader_indirect -no-window -no-audio -no-snapshot -no-boot-anim >"$RUNNER_TEMP/phaircom-emulator.log" 2>&1 &
+          emu_pid=$!
+          trap 'kill "$emu_pid" 2>/dev/null || true' EXIT
+          device=("$adb" -s emulator-5554)
+          if ! timeout 150 "${device[@]}" wait-for-device; then tail -n 25 "$RUNNER_TEMP/phaircom-emulator.log"; exit 1; fi
+          for _ in {1..35}; do
+            boot=$("${device[@]}" shell getprop sys.boot_completed | tr -d '\r')
+            [[ "$boot" == 1 ]] && break
+            sleep 3
+          done
+          test "$boot" = 1
+          "${device[@]}" shell input keyevent 82
+          "${device[@]}" install "$PHAIRCOM_TEST_APK"
+          "${device[@]}" shell cmd connectivity airplane-mode enable
+          "${device[@]}" shell svc wifi disable
+          test "$("${device[@]}" shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          test "$("${device[@]}" shell settings get global wifi_on | tr -d '\r')" = 0
+          "${device[@]}" shell am force-stop org.phaircom.m0spike
+          component=$("${device[@]}" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER org.phaircom.m0spike | tr -d '\r' | tail -n 1)
+          [[ "$component" == org.phaircom.m0spike/* ]]
+          "${device[@]}" shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$component" | tee "$RUNNER_TEMP/phaircom-android-launch.txt"
+          grep -F 'Status: ok' "$RUNNER_TEMP/phaircom-android-launch.txt"
+          for _ in {1..6}; do
+            "${device[@]}" shell uiautomator dump /sdcard/phaircom-test-layout.xml
+            "${device[@]}" exec-out cat /sdcard/phaircom-test-layout.xml > "$RUNNER_TEMP/phaircom-test-layout.xml"
+            if grep -Fq 'package="org.phaircom.m0spike"' "$RUNNER_TEMP/phaircom-test-layout.xml" &&
+               grep -Fq 'text="Meine Tafel"' "$RUNNER_TEMP/phaircom-test-layout.xml" &&
+               grep -Fq 'text="Hilfe"' "$RUNNER_TEMP/phaircom-test-layout.xml"; then
+              echo 'PASS: fresh x86_64 emulator launcher, Meine Tafel and Hilfe in Android UI tree; airplane mode on, Wi-Fi off'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'FAIL: expected board text not observed in the Android UI tree'
+          exit 1
