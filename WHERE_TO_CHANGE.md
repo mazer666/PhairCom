@@ -1,15 +1,17 @@
-# WHERE_TO_CHANGE · Orientierung für Einsteiger:innen
-| Wenn du … | Geh zu … |
-| --- | --- |
-| den Einstieg suchst | [Doku-Navigation](docs/README.md) und [Projektstatus](docs/07-project/STATUS.md) |
-| einen Bedarf oder eine Abnahme änderst | [Produktanforderungen](docs/01-product/PRODUCT-REQUIREMENTS.md), [Methode](docs/00-governance/REQUIREMENTS-METHOD.md), [Feature-Spezifikation](docs/03-features/FEATURE-TEMPLATE.md) |
-| Oberfläche, visuelle Identität oder Bedienabläufe änderst | [UI/UX-Design](docs/01-product/UI-UX-DESIGN.md) |
-| App-Auslieferung oder Browser-Unterstützung prüfst | [Plattformen und Auslieferung](docs/03-features/F-07-platform-delivery.md) |
-| eine Plattform oder Schnittstelle entscheidest | [Architektur](docs/02-architecture/ARCHITECTURE.md) und [ADR-Vorlage](docs/02-architecture/adr/ADR_TEMPLATE.md) |
-| Symbole, Datentransfer oder Abhängigkeiten anfasst | [Sicherheitsmodell](docs/04-security/SECURITY-MODEL.md) und [Lizenzregister](docs/04-security/DEPENDENCY-LICENSE-REVIEW.md) |
-| Best-in-Class-Ziele oder Vergleiche prüfst | [Produktspezifikation](docs/05-quality/BEST-IN-CLASS-SPECIFICATION.md) · [Benchmark-Plan](docs/05-quality/COMPETITIVE-BENCHMARK-PLAN.md) |
-| prüfst, was fertig ist | [Quality Gates](docs/05-quality/QUALITY-GATES.md), [Traceability](docs/07-project/TRACEABILITY-MATRIX.md) |
-| Agentenarbeit oder Reihenfolge klärst | [Roadmap](docs/07-project/ROADMAP.md), [Orchestrierung](docs/07-project/AGENT-ORCHESTRATION.md) |
-| eine Baseline historisch nachvollziehst | [Archiv](docs/99-archive/README.md) |
+# Where to make changes
 
-Derzeit existieren Dokumentation und Prüfwerkzeuge, aber kein App-Code. Aktualisiere diese Karte beim Hinzufügen oder Umbenennen von fachlichen Einstiegspfaden.
+| To work on… | Start here |
+| --- | --- |
+| Project orientation | [Documentation map](docs/README.md) and [project status](docs/07-project/STATUS.md) |
+| A requirement or acceptance criterion | [Product requirements](docs/01-product/PRODUCT-REQUIREMENTS.md), [requirements method](docs/00-governance/REQUIREMENTS-METHOD.md), [feature template](docs/03-features/FEATURE-TEMPLATE.md) |
+| Interface, visual identity, or user flows | [UI/UX design](docs/01-product/UI-UX-DESIGN.md) |
+| Printable routines, templates, or language packs | [Visual routines and languages](docs/03-features/F-03-visual-routines-and-locales.md) |
+| App delivery or browser support | [Platform delivery](docs/03-features/F-07-platform-delivery.md) |
+| A platform or interface decision | [Architecture](docs/02-architecture/ARCHITECTURE.md) and [ADR template](docs/02-architecture/adr/ADR_TEMPLATE.md) |
+| Symbols, data transfer, or dependencies | [Security model](docs/04-security/SECURITY-MODEL.md) and [license review](docs/04-security/DEPENDENCY-LICENSE-REVIEW.md) |
+| Quality targets or research comparisons | [Product quality specification](docs/05-quality/BEST-IN-CLASS-SPECIFICATION.md) and [benchmark plan](docs/05-quality/COMPETITIVE-BENCHMARK-PLAN.md) |
+| Verification or acceptance | [Quality gates](docs/05-quality/QUALITY-GATES.md) and [traceability](docs/07-project/TRACEABILITY-MATRIX.md) |
+| Agent work or sequencing | [Roadmap](docs/07-project/ROADMAP.md) and [agent coordination](docs/07-project/AGENT-ORCHESTRATION.md) |
+| A previous baseline | [Archive](docs/99-archive/README.md) |
+
+The repository contains specifications, quality tooling, and isolated technology experiments. It is not a pilot-ready app. Update this map when an entry point changes.

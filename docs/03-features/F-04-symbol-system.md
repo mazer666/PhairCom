@@ -6,8 +6,6 @@
 
 F04 definiert das de-AT-Lieferziel für das Symbolsystem, die Nachvollziehbarkeit seiner Herkunft und die Prüfung kritischer Symbole. Nicht-Umfang sind automatisch in der App erzeugte Symbole, Übersetzung in weitere Sprachen und die endgültige rechtliche Freigabe der Symbolgestaltung. Der Kernwortschatz ist unabhängig von Alter, Diagnose und Setting nutzbar.
 
-Mehrsprachige Inhalts- und Sprachpakete sind als [separater Erweiterungsentwurf](F-03-visual-routines-and-locales.md#ausbaufähige-sprachen-und-pakete) beschrieben; der de-AT-Symbolbestand und seine Abnahme bleiben davon unabhängig.
-
 ## Verhalten und technische Grenzen
 
 Das Lieferziel umfasst 48 Begriffe: ungefähr 24 kontextübergreifende und 24 situative Begriffe, zunächst für den Schulpilot. Jeder Begriff besitzt eine stabile ID, eine sichtbare Beschriftung, einen Sprechtext, Suchvarianten sowie nachvollziehbare Herkunft. Die Suche muss „Jause“, „Toilette/Klo“ und „Pause“ zu den vereinbarten Treffern führen. Die exakte Zuordnung dieser Begriffe zu den Zieltreffern bleibt offen und darf nicht angenommen werden.

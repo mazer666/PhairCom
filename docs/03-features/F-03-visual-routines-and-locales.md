@@ -1,55 +1,57 @@
-# F-03 · Visuelle Schrittfolgen, Vorlagen und Sprachen
+# F-03 · Visual routines, printable templates, and languages
 
-**Status:** M1-Ergänzungsentwurf; keine Produktimplementierung oder Abnahme.  
-**Bezug:** [Editor/Druck](F-03-materials-and-print.md) (EDU-01 bis 03, ACC-01, GEN-01), [Symbole](F-04-symbol-system.md) (SYM-01/02), [lokale Daten](F-05-local-data.md) (LOC-01) und [Austausch](F-06-interoperability.md) (INT-01/02). #12 ist das Umsetzungspaket für Editor und Druck. Mehrsprachigkeit und nachinstallierbare Pakete sind ein eigener Umfangsvorschlag; neue normative IDs und Prioritäten vor der M1-Implementierung in den Produktanforderungen registrieren, nicht bestehende IDs umdeuten.
+**Status:** M1 extension draft. Not implemented or accepted.  
+**Related specifications:** [Editor and print](F-03-materials-and-print.md) (EDU-01–03, ACC-01, GEN-01), [symbols](F-04-symbol-system.md) (SYM-01/02), [local data](F-05-local-data.md) (LOC-01), and [exchange](F-06-interoperability.md) (INT-01/02). #12 owns the editor and print implementation; #18 tracks localization and offline packs. Register new normative IDs and priorities for localization and installable content before M1 implementation rather than repurposing existing IDs.
 
-## Was die Person tun kann
+## What people can do
 
-- Eine Routine in der Vorlagenbibliothek finden, als eigene Kopie öffnen und Titel, Texte, Symbole, Reihenfolge und Schrittzahl frei ändern. Hinzufügen, Ausblenden, Löschen, Verschieben per Tasten oder Touch und Rückgängig funktionieren ohne Drag-and-drop. Alternativ mit einer leeren Vorlage beginnen.
-- Eine eigene Kopie lokal speichern und bei Bedarf mehrfach verwenden. Mitgelieferte Beispiele bleiben unverändert. Eine Aktualisierung der Vorlagenbibliothek überschreibt keine Kopien; keine stillen Änderungen von Text, Symbolen oder Reihenfolge.
-- Die fertige Schrittfolge als A4 drucken oder als PDF speichern. Der Ausdruck funktioniert ohne Gerät, QR-Code oder Internet. Die Kommunikationsansicht und erreichbare Hilfe bleiben unabhängig; ein Schritt muss nicht abgehakt werden, um kommunizieren zu dürfen.
-- Oberflächensprache, Sprache der Anleitung und – soweit vorhanden – Ausgabestimme getrennt wählen. Ein Sprachwechsel verschiebt keine Kacheln, ändert keine Reihenfolge und überschreibt keine eigenen Texte.
+- Open a routine from the library as a personal copy, or start with a blank one. Edit the title, text, symbols, and order; add, hide, delete, or move steps and undo changes. Both touch and keyboard work without drag and drop.
+- Save and reuse copies locally. Built-in examples stay unchanged. Library updates never silently overwrite a copy or change its text, symbols, or order.
+- Print the routine on A4 or save it as a PDF that can be used without a device, internet access, or a QR code. Communication and access to help never depend on marking a step complete.
+- Choose interface language, routine language, and available speech voice separately. Changing language does not move tiles, reorder steps, or overwrite personal text.
 
-## Bearbeitbare Startvorlagen
+## Editable starter routines
 
-Dies sind Beispiele, keine verbindlichen Anweisungen. Eine kurze Aktion pro Zeile, optional mit eigenem Symbol. Erwachsene oder Kinder können Schritte gemeinsam mit einer Person ihres Vertrauens auswählen, streichen oder ergänzen. Keine Diagnoseabfrage, Leistungsüberwachung oder Wertung der Person. Texte und Grafiken altersneutral; eigene Symbole oder geprüfte offen lizenzierte Assets. Die Schritte bleiben auch ohne Symbol verständlich.
+These are examples, not mandatory instructions. Each step uses one short action, optionally with a symbol. Choose, remove, or add steps to match the person's own routine. Use age-neutral language and illustrations. No diagnosis questions, progress monitoring, or scoring. Use original artwork or verified openly licensed assets. Each step remains understandable without its symbol.
 
-| Vorlage | Schritte als editierbarer Ausgangspunkt (de-AT) | Schritte als zweiter Sprachentwurf (en) |
+| Routine | Austrian German (de-AT), the primary app locale | English (en), the second proposed locale |
 | --- | --- | --- |
-| Toilette benutzen | 1. Zur Toilette gehen. 2. Kleidung richten. 3. Die Toilette benutzen. 4. Sich sauber machen. 5. Kleidung wieder richten. 6. Spülen. 7. Hände waschen. | 1. Go to the toilet. 2. Adjust your clothes. 3. Use the toilet. 4. Clean yourself. 5. Adjust your clothes again. 6. Flush. 7. Wash your hands. |
-| Hände waschen | 1. Hände nass machen. 2. Seife nehmen. 3. Hände einseifen. 4. Abspülen. 5. Abtrocknen. | 1. Wet your hands. 2. Get some soap. 3. Rub soap over your hands. 4. Rinse. 5. Dry your hands. |
-| Zähne putzen | 1. Bürste und Zahnpasta nehmen. 2. Zahnpasta auftragen. 3. Zähne putzen. 4. Ausspucken. 5. Bürste wegräumen. | 1. Get your toothbrush and toothpaste. 2. Put toothpaste on your brush. 3. Brush your teeth. 4. Spit out. 5. Put your brush away. |
-| Das Haus verlassen | 1. Sachen einpacken. 2. Schuhe anziehen. 3. Jacke anziehen, falls nötig. 4. Schlüssel mitnehmen, falls nötig. 5. Losgehen. | 1. Pack your things. 2. Put on your shoes. 3. Put on your jacket if needed. 4. Take your keys if needed. 5. Leave. |
-| Jause vorbereiten | 1. Hände waschen. 2. Essen und Getränk auswählen. 3. Einen Teller oder eine Dose holen. 4. Die Jause vorbereiten. 5. Den Platz aufräumen. | 1. Wash your hands. 2. Choose a snack and a drink. 3. Get a plate or container. 4. Get your snack ready. 5. Tidy up. |
-| Heimkommen | 1. Hereinkommen. 2. Schlüssel ablegen. 3. Schuhe und Jacke wegräumen. 4. Tasche abstellen. | 1. Come inside. 2. Put your keys down. 3. Put away your shoes and jacket. 4. Put your bag down. |
+| Using the toilet | 1. Zur Toilette gehen. 2. Kleidung richten. 3. Die Toilette benutzen. 4. Sich sauber machen. 5. Kleidung wieder richten. 6. Spülen. 7. Hände waschen. | 1. Go to the toilet. 2. Adjust your clothes. 3. Use the toilet. 4. Clean yourself. 5. Adjust your clothes again. 6. Flush. 7. Wash your hands. |
+| Washing hands | 1. Hände nass machen. 2. Seife nehmen. 3. Hände einseifen. 4. Abspülen. 5. Abtrocknen. | 1. Wet your hands. 2. Get some soap. 3. Rub soap over your hands. 4. Rinse. 5. Dry your hands. |
+| Brushing teeth | 1. Bürste und Zahnpasta nehmen. 2. Zahnpasta auftragen. 3. Zähne putzen. 4. Ausspucken. 5. Bürste wegräumen. | 1. Get your toothbrush and toothpaste. 2. Put toothpaste on your brush. 3. Brush your teeth. 4. Spit out. 5. Put your brush away. |
+| Leaving home | 1. Sachen einpacken. 2. Schuhe anziehen. 3. Jacke anziehen, falls nötig. 4. Schlüssel mitnehmen, falls nötig. 5. Losgehen. | 1. Pack your things. 2. Put on your shoes. 3. Put on your jacket if needed. 4. Take your keys if needed. 5. Leave. |
+| Getting a snack ready | 1. Hände waschen. 2. Essen und Getränk auswählen. 3. Einen Teller oder eine Dose holen. 4. Die Jause vorbereiten. 5. Den Platz aufräumen. | 1. Wash your hands. 2. Choose a snack and a drink. 3. Get a plate or container. 4. Get your snack ready. 5. Tidy up. |
+| Coming home | 1. Hereinkommen. 2. Schlüssel ablegen. 3. Schuhe und Jacke wegräumen. 4. Tasche abstellen. | 1. Come inside. 2. Put your keys down. 3. Put away your shoes and jacket. 4. Put your bag down. |
 
-Für „Toilette benutzen“ kann man beispielsweise „Türe schließen“ oder „Hilfe holen“ ergänzen und je nach eigener Routine andere Schritte streichen. Der gedruckte Titel ist frei wählbar. Kein Personenname, Foto oder Fortschrittsstand im Standardausdruck.
+For the toilet routine, a person could add “Close the door” or “Ask for help” and remove steps that do not fit. The print title is editable. By default, the printout contains no names, photos, or progress state.
 
-## Papier ist eine eigene Oberfläche
+The French, Italian, and Spanish starter text is drafted in [localized routine examples](F-03-routine-examples-fr-it-es.md). Content examples in their target language are intentionally not translated to English in GitHub documentation.
 
-- Standard: A4 Hochformat, nummerierte Schritte von oben nach unten, Symbol und kurzer Text zusammen, großzügige Ränder und keine Bedeutung nur durch Farbe. Schwarze Schrift auf weißem Grund bleibt unabhängig vom gewählten App-Design. Kästchen zum Abhaken sind optional; der Ausdruck ist keine Fortschrittsaufzeichnung der App.
-- Vor der Ausgabe sieht man exakt die Reihenfolge, Drucksprache, Seitenumbrüche und das Seitenformat. Farb- und Graustufenvorschau; PDF lokal, Drucken über den Systemdialog. Optionale zweisprachige Ausgabe ist ein späteres Ziel, erst nach einem Lesbarkeitstest; nicht ungefragt beide Sprachen drucken.
-- Lange Schrittfolgen werden auf Folgeseiten verteilt, mit Titel und Seitennummer; keine geteilten Schritte, verdoppelten Schritte oder still abgeschnittenen Zeilen. Wenn selbst ein einzelner Schritt nicht lesbar passt, den betroffenen Schritt benennen und Verkürzen/Umbruch anbieten. Nicht bis zur Unlesbarkeit verkleinern.
-- Eine Druckfassung wird aus einer festen Version der bearbeiteten Kopie erzeugt, nicht aus einem Screenshot. Fortschritt, Verlauf und nicht ausgewählte private Inhalte werden nicht übernommen. Ein Abbruch ändert weder die Kopie noch die aktive Kommunikationstafel.
+## Design for paper, not as a screenshot
 
-## Ausbaufähige Sprachen und Pakete
+- A4 portrait by default, with numbered steps from top to bottom. Keep each symbol beside its text. Use generous margins and a readable monochrome option regardless of the app theme. Optional checkboxes are for paper only.
+- Preview the final order, content language, page breaks, and paper size. Save PDF locally or open the system print dialog. Offer color and grayscale. A bilingual layout can come later if readability testing supports it.
+- Continue long routines onto additional pages with a title and page number. Do not split, clip, or repeat a step. If one step cannot fit at a readable size, identify it and offer changes instead of silently shrinking it.
+- Render from a specific revision of the edited copy. Exclude progress, history, and unrelated private data. Cancelling leaves the document and communication board unchanged.
 
-**Empfohlener Startumfang:** de-AT und en vollständig, sowohl in der Oberfläche als auch in allen sechs Beispielvorlagen. Das ist der Nachweis, dass eine zweite Sprache tatsächlich durch Editor, Suchbegriffe, Vorschau und Druck funktioniert; keine automatische Übersetzung privater Inhalte. Danach können weitere Sprachvarianten, Übersetzungen, Vorlagen und Symbolpakete ergänzt werden. Für Rechts-nach-links-Sprachen von Beginn an Textrichtung und Layout vorsehen; erst nach eigenen Anzeige- und Drucktests als unterstützt ausweisen.
+## Languages and extensions
 
-- Stabile IDs für Vorlage, Schritt und Symbol halten Inhalte und Positionen zusammen. Pro Sprache separate Beschriftung, Drucktext, optionale Sprechtexte und Suchvarianten. App-Sprache und Inhaltssprache sind unabhängige Einstellungen; PDF verwendet die gewählte Inhaltssprache. Regionsvarianten wie de-AT und de-DE können eigenen Wortschatz tragen.
-- Fehlende Übersetzung: zuerst eine passende Basisvariante der gewählten Sprache, sonst die ausdrücklich angezeigte Originalsprache. Vorschau kennzeichnet die betroffenen Schritte vor dem Druck. Keine stillen Mischsprachen im Druck und keine unbeabsichtigte Ausgabe mit einer anderssprachigen oder Online-Stimme. Visuelle Nutzung bleibt verfügbar.
-- Oberflächentexte sind im Repository als getrennte, prüfbare Übersetzungskataloge pflegbar. Inhalts- und Symbolpakete sind deklarative Daten, keine Plugins mit ausführbarem Code. Vorgeschlagener Mindestvertrag: Schema- und Paketversion, stabile Paket-ID, Typ, Sprachen, Inhaltsreferenzen, Herkunft, Lizenz und Kompatibilitätsangabe. Kein Netzwerkzwang, Konto, Remote-Skript oder Nachladen benötigter Ressourcen.
-- Zusätzliche Pakete lokal installieren, vorab Inhalt und Herkunft anzeigen, Versionen und IDs prüfen, bei Konflikten keine stillen Überschreibungen. Ungültige, zu große, inkompatible oder nicht auflösbare Pakete ohne Teiländerung ablehnen. Nach Entfernen eines Pakets bleiben bereits gespeicherte Kopien, die benötigte Daten rechtmäßig lokal mitführen, druckbar. Austausch von persönlichen Kopien folgt F05/F06; OBF/OBZ ist kein zugesichertes Format für Schrittfolgen.
+**Planned app locales:** Austrian German (de-AT) is first. Use English (en) as the second end-to-end implementation to verify localization, then add French (fr), Italian (it), and Spanish (es). The five-language target covers the interface, the six built-in routines, relevant symbol labels and search terms, preview, and print. A locale is not ready until its UI and content have been reviewed by a fluent speaker and its print path verified. Do not promise that every device has a matching offline voice. Never automatically translate private content. Allow additional locales, translations, routines, and symbol packs. Plan for right-to-left text and layout from the start, but claim support only after separate screen and print tests.
 
-## Abnahmeentwurf (alles NOT RUN)
+- Use stable template, step, and symbol IDs. Store language-specific labels, print text, optional speech text, and search variants separately. Interface and content languages are independent. PDF follows the selected content language. Regional variants such as de-AT and de-DE can carry different terms.
+- If a translation is missing, use an available base locale matching the selected language, otherwise show the explicitly identified source language. Flag affected steps in preview before printing. Do not silently mix languages in print or select a different-language or network voice. The visual routine remains usable.
+- Store interface strings in reviewable resource catalogs. Content and symbol packs are declarative data, not executable plugins. Suggested minimum manifest: schema and package versions, stable package ID, type, locales, content references, provenance, license, and compatibility. No required connection, account, remote scripts, or remote assets.
+- Support local package installation. Preview contents and provenance; validate versions and IDs. Reject invalid, oversized, incompatible, conflicting, or unresolved packs without partial writes or silent overrides. Removing a pack must not break saved copies that lawfully retain the data they need. Personal copies follow F05/F06; do not claim OBF/OBZ routine support.
 
-| Schlüssel | Prüfung und Bestehenskriterium |
+## Draft acceptance cases: all NOT RUN
+
+| Key | Pass condition |
 | --- | --- |
-| ROUTE-DRAFT-01 | „Toilette benutzen“ kopieren, Schritt hinzufügen, zwei verschieben, Symbol und Titel ändern, Änderung rückgängig machen, offline neu öffnen. Kopie behält alle bestätigten Änderungen; Original bleibt unverändert. Touch und Tastatur separat prüfen. |
-| ROUTE-DRAFT-02 | Toilettenroutine und absichtlich lange Routine in A4-Farbe und Graustufen ausgeben. PDF mit Vorschau vergleichen und mindestens einen echten A4-Ausdruck prüfen. Nummerierung, Reihenfolge, Texte und Symbole stimmen; kein abgeschnittener oder zweigeteilter Schritt. |
-| ROUTE-DRAFT-03 | Oberfläche und Inhalt de-AT/en unabhängig wechseln. Alle mitgelieferten Schritte sind in beiden Sprachen vorhanden; Reihenfolge und eigene Inhalte bleiben stabil. Kontrolliert fehlende Übersetzung wird in der Vorschau sichtbar. |
-| ROUTE-DRAFT-04 | Dritte Beispielsprache und zusätzliches Symbolpaket ohne Netz als Datenpaket ergänzen; konfliktbehaftetes oder beschädigtes Paket ablehnen. Vorhandene Kopien bleiben byte-unverändert, alte Druckfassung bleibt nutzbar. Oberflächenkatalog separat per Übersetzungsworkflow prüfen. |
-| ROUTE-DRAFT-05 | Bei geöffneter Routine jederzeit zur Kommunikation wechseln und zur gleichen Stelle zurück. Prüfung mit Tastatur und Screenreader im bestätigten Desktop-Profil sowie Touch im Mobilprofil. |
-| ROUTE-DRAFT-06 | In einem kurzen freiwilligen Gebrauchstest eine unbekannte Papierfassung ohne App verwenden. Die Testperson findet die Reihenfolge, kann sie mit eigenen Worten/Symbolen nachvollziehen und markiert unklare Bilder oder Formulierungen. Geprüft wird die Verständlichkeit der Vorlage, nicht die Leistung der Person. |
+| ROUTE-DRAFT-01 | Copy the toilet routine, add a step, move two steps, change a symbol and title, undo one change, and reopen offline. The original does not change; the copy retains the saved edits. Test touch and keyboard separately. |
+| ROUTE-DRAFT-02 | Preview and generate both color and grayscale A4 for the toilet routine and a deliberately long routine. Check the PDF and at least one paper printout. Order, numbers, text, and symbols agree; no step is clipped or split. |
+| ROUTE-DRAFT-03 | Switch interface and content independently between de-AT and en. The shipped routines are complete in both languages; personal edits and step order do not change. A deliberately missing translation is flagged in the preview. |
+| ROUTE-DRAFT-04 | Install a third test locale and additional symbol pack offline. Reject a conflicting or corrupted pack without altering saved copies; existing printouts remain usable. Verify the interface translation workflow separately. For five-language delivery, rerun the completeness, search, preview and print checks for fr, it and es. |
+| ROUTE-DRAFT-05 | Leave an open routine for communication and return to the same point. Use a keyboard and screen reader on the selected desktop profile and touch on the mobile profile. |
+| ROUTE-DRAFT-06 | In a short voluntary usability session, use an unfamiliar paper routine with no app. Check whether the order is clear and identify unclear wording or symbols. Evaluate the design, not the person. |
 
-Vor Freigabe prüfen, ob Anzahl und Auswahl der Startbeispiele passen; Sprache und Symbole von Personen mit verschiedenen Kommunikationsbedürfnissen und Altersgruppen gegenlesen lassen. Nur synthetische Beispiele in öffentlichen Tests, Screenshots und Issues.
+Before release, review the examples with people across ages and communication needs. Use synthetic data only in public issues, screenshots, and tests.

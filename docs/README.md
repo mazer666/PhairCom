@@ -1,16 +1,19 @@
-# Dokumentationskarte
-| Bereich | Einstieg |
-| --- | --- |
-| 00 · Governance | [Projektstandards](00-governance/PROJECT-STANDARDS.md) |
-| 01 · Produkt | [Anforderungen](01-product/PRODUCT-REQUIREMENTS.md), [Index](01-product/REQUIREMENTS-INDEX.md), [Abdeckungscheck](01-product/REQUIREMENTS-COVERAGE.md), [Nutzungsabläufe](01-product/USER-JOURNEYS.md), [UI/UX-Design](01-product/UI-UX-DESIGN.md), [Schulpilot](01-product/SCHOOL-PILOT.md) |
-| 02 · Architektur | [Architektur](02-architecture/ARCHITECTURE.md) |
-| 03 · Features | [Feature-Katalog](03-features/FEATURE-CATALOG.md) |
-| 04 · Sicherheit | [Sicherheitsmodell](04-security/SECURITY-MODEL.md) |
-| 05 · Qualität | [Quality Gates](05-quality/QUALITY-GATES.md), [Best-in-Class-Profil](05-quality/BEST-IN-CLASS-SPECIFICATION.md), [Vergleichsplan](05-quality/COMPETITIVE-BENCHMARK-PLAN.md) |
-| 06 · Entwicklung | [Erste Schritte](06-development/GETTING-STARTED.md) |
-| 07 · Projekt | [Status](07-project/STATUS.md), [Roadmap](07-project/ROADMAP.md), [Traceability](07-project/TRACEABILITY-MATRIX.md), [Agent-Orchestrierung](07-project/AGENT-ORCHESTRATION.md) |
-| 08 · Releases | [Release-Policy](08-releases/RELEASE-POLICY.md) |
-| 09 · Research | [Quellen und Benchmark](09-research/README.md) |
-| 99 · Archiv | [Historische Baselines](99-archive/README.md) |
+# Documentation map
 
-Für die praktische Frage «Wo ändere ich was?» siehe [WHERE_TO_CHANGE](../WHERE_TO_CHANGE.md).
+Project documentation is written in English. Older active documents are being translated in [#19](https://github.com/mazer666/PhairCom/issues/19). Localized examples and archived baselines stay in their original language.
+
+| Area | Start here |
+| --- | --- |
+| 00 · Governance | [Project standards](00-governance/PROJECT-STANDARDS.md) |
+| 01 · Product | [Requirements](01-product/PRODUCT-REQUIREMENTS.md), [index](01-product/REQUIREMENTS-INDEX.md), [coverage](01-product/REQUIREMENTS-COVERAGE.md), [user journeys](01-product/USER-JOURNEYS.md), [UI/UX design](01-product/UI-UX-DESIGN.md), [pilot plan](01-product/SCHOOL-PILOT.md) |
+| 02 · Architecture | [Architecture](02-architecture/ARCHITECTURE.md) |
+| 03 · Features | [Feature catalog](03-features/FEATURE-CATALOG.md), [visual routines and languages](03-features/F-03-visual-routines-and-locales.md) |
+| 04 · Security | [Security model](04-security/SECURITY-MODEL.md) |
+| 05 · Quality | [Quality gates](05-quality/QUALITY-GATES.md), [product quality specification](05-quality/BEST-IN-CLASS-SPECIFICATION.md), [benchmark plan](05-quality/COMPETITIVE-BENCHMARK-PLAN.md) |
+| 06 · Development | [Getting started](06-development/GETTING-STARTED.md) |
+| 07 · Project | [Status](07-project/STATUS.md), [roadmap](07-project/ROADMAP.md), [traceability](07-project/TRACEABILITY-MATRIX.md), [agent coordination](07-project/AGENT-ORCHESTRATION.md) |
+| 08 · Releases | [Release policy](08-releases/RELEASE-POLICY.md) |
+| 09 · Research | [Sources and benchmarks](09-research/README.md) |
+| 99 · Archive | [Historical baselines](99-archive/README.md) |
+
+See [where to make changes](../WHERE_TO_CHANGE.md) for a task-based guide.

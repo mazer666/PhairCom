@@ -1,14 +1,18 @@
 # PhairCom
 
-Offene Unterstützte Kommunikation (UK) für Menschen jeden Alters, in Schule, Familie, Betreuung und Alltag. PhairCom soll vertraute Bilder, einfache Kommunikationstafeln und druckbare Abläufe in einem Werkzeug verbinden und auch ohne Internet funktionieren. Der erste Unterrichtspilot ist ein Erprobungskontext; die Kern-App bleibt alters-, diagnose- und kontextunabhängig.
+PhairCom is an open augmentative and alternative communication (AAC) project for people of all ages. It brings familiar symbols, simple communication boards, and editable routines you can print together in a tool designed for offline use. It is not limited to one age, diagnosis, or setting.
 
-**Zielplattformen:** Installierbare Apps für macOS, Windows, Linux, Android und iOS/iPadOS. Zusätzlich im [Browser](docs/03-features/F-07-platform-delivery.md), ohne App-Installation.
+**Project status:** Early technology prototype, not a pilot-ready app. The Android test board can open, save as PDF, and speak offline in a first manual device check. This does not yet verify the full product or all accessibility and platform requirements. See the [current technical checks](https://github.com/mazer666/PhairCom/issues/7).
 
-**Projektstand:** Spezifikation v0.1. Noch keine einsatzfähige App.
+**Target platforms:** Installable apps for macOS, Windows, Linux, Android, and iOS/iPadOS, plus [independent browser support](docs/03-features/F-07-platform-delivery.md). These are targets, not a list of supported releases.
 
-- [Anforderungen und Abnahmekriterien](docs/01-product/PRODUCT-REQUIREMENTS.md)
-- [Ablauf für den ersten Schul-Pilot](docs/01-product/SCHOOL-PILOT.md)
-- [Dokumentation](docs/README.md) und [Projektplan für MCode](docs/07-project/AGENT-ORCHESTRATION.md)
-- [Mitwirken](CONTRIBUTING.md) · [Vorgaben für Agenten](AGENTS.md) · [Wo ändere ich was?](WHERE_TO_CHANGE.md)
+**Planned app languages:** Austrian German (de-AT) first, then English, French, Italian, and Spanish. The interface and the language of a routine or printout can be chosen separately. [Follow the localization work](https://github.com/mazer666/PhairCom/issues/18).
 
-Der Projektstart enthält keine Angaben über Kinder, keine Fotos und keine proprietären Fremdgrafiken. Beiträge mit echten Falldaten, Fotos oder Gesprächsprotokollen gehören nicht in dieses Repository. Diese Projektdokumentation steht unter [CC BY 4.0](LICENSE-DOCS), Namensnennung: PhairCom contributors. Repo-Werkzeuge stehen unter [AGPL-3.0-or-later](LICENSE), dieselbe Lizenz ist für App-Code vorgesehen. Für eigene Piktogramme ist CC BY 4.0 vorgesehen; Drittmaterial wird getrennt ausgewiesen.
+- [Product requirements and acceptance criteria](docs/01-product/PRODUCT-REQUIREMENTS.md)
+- [Editable routines, starter examples, and A4 printing](docs/03-features/F-03-visual-routines-and-locales.md)
+- [Documentation](docs/README.md) and [agent work plan](docs/07-project/AGENT-ORCHESTRATION.md)
+- [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Where to make changes](WHERE_TO_CHANGE.md)
+
+English is the source language for project documentation. [Older active documents are being translated](https://github.com/mazer666/PhairCom/issues/19). Contributions use synthetic examples only. Do not include real case data, personal photos or communication logs, or proprietary artwork.
+
+Documentation is licensed under [CC BY 4.0](LICENSE-DOCS), with attribution to PhairCom contributors. Repository tools use [AGPL-3.0-or-later](LICENSE), also the intended app-code license. CC BY 4.0 is planned for original pictograms; third-party assets are documented separately.

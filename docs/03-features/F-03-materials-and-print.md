@@ -2,8 +2,6 @@
 
 **Status:** Entwurf v0.2, nicht freigegeben. **Tests:** NOT RUN. **Rolle:** Product/UK und QA. **Meilenstein:** M1. **IDs:** EDU-01, EDU-02, EDU-03, GEN-01.
 
-**Ergänzungsentwurf:** [Visuelle Schrittfolgen, Vorlagen und Sprachen](F-03-visual-routines-and-locales.md) spezifiziert einen separaten Papierweg für bearbeitbare Alltagsroutinen.
-
 ## Zweck und Nicht-Umfang
 
 Die F03-Datei beschreibt die Bedienoberfläche für Vorlagen, symbolbasierte Kommunikation sowie A4-Druck. Nicht-Umfang sind Diagnosefunktionen und ein vom Produkt getrenntes Redaktionssystem. Die Anforderungen aus ACC-01 gelten unverändert; die zentralen Editor- und Druckwege erhalten benannte Bedienelemente und sichtbaren Fokus. Die Kern-App und der Kernwortschatz gelten unabhängig von Alter, Diagnose und Setting. Schule wird als Vorlagenpaket, nicht als Voraussetzung angeboten.
