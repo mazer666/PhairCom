@@ -57,6 +57,23 @@ async function smoke() {
     assert.match(text, /Meine Wasch-Routine/);
     expected.forEach((value, i) => assert(text.includes(`${i + 1}. ${value}`)));
     assert.doesNotMatch(text, /PhairCom|Druckvorschau|Zur Vorlage|Vorlage kopieren/);
+    const docx = process.env.PHAIRCOM_EXPORT_DOCX || join(temp, "routine.docx");
+    const saveDocx = async (target) => {
+      const fileReady = page.waitForEvent("download");
+      await page.getByRole("button", { name: "DOCX herunterladen" }).click();
+      const file = await fileReady;
+      assert.equal(file.suggestedFilename(), "PhairCom-Routine.docx");
+      await file.saveAs(target);
+    };
+    const checkDocx = (file, values) => console.log(execFileSync("python3",
+      [join(__dirname, "check-docx.py"), file, JSON.stringify(values)], { encoding: "utf8" }).trim());
+    await saveDocx(docx);
+    checkDocx(docx, ["Meine Wasch-Routine", ...expected]);
+    const special = "Äußeres & <vor> – H𐐷";
+    await title.fill(special);
+    const specialDocx = join(temp, "unicode.docx");
+    await saveDocx(specialDocx);
+    checkDocx(specialDocx, [special, ...expected]);
     await title.fill("W".repeat(60));
     for (let i = 1; i <= 5; i++) await page.getByRole("textbox", { name: `Schritt ${i}`, exact: true }).fill("W".repeat(90));
     const maxPdf = join(temp, "long.pdf");

@@ -7,7 +7,7 @@
 
 - Open a routine from the library as a personal copy, or start with a blank one. Edit the title, text, symbols, and order; add, hide, delete, or move steps and undo changes. Both touch and keyboard work without drag and drop.
 - Save and reuse copies locally. Built-in examples stay unchanged. Library updates never silently overwrite a copy or change its text, symbols, or order.
-- Print the routine on A4 or save it as a PDF that can be used without a device, internet access, or a QR code. Communication and access to help never depend on marking a step complete.
+- Print the routine on A4, save it as a fixed-layout PDF, or export an editable DOCX. Paper routines need no device, internet access, or QR code. Communication and access to help never depend on marking a step complete.
 - Choose interface language, routine language, and available speech voice separately. Changing language does not move tiles, reorder steps, or overwrite personal text.
 
 ## Editable starter routines
@@ -34,6 +34,10 @@ The French, Italian, and Spanish starter text is drafted in [localized routine e
 - Continue long routines onto additional pages with a title and page number. Do not split, clip, or repeat a step. If one step cannot fit at a readable size, identify it and offer changes instead of silently shrinking it.
 - Render from a specific revision of the edited copy. Exclude progress, history, and unrelated private data. Cancelling leaves the document and communication board unchanged.
 
+## Editable DOCX alongside PDF
+
+Export the selected revision offline to an editable Word document. Preserve title, step text, order, numbering, and content language. Use native paragraphs and numbered lists. Embed approved symbols, when present, as local assets with accessible descriptions. Do not include active content, external references, communication history, or unrelated data. DOCX may reflow in different editors; PDF remains the fixed-layout print reference.
+
 ## Languages and extensions
 
 **Planned app locales:** Austrian German (de-AT) is first. Use English (en) as the second end-to-end implementation to verify localization, then add French (fr), Italian (it), and Spanish (es). The five-language target covers the interface, the six built-in routines, relevant symbol labels and search terms, preview, and print. A locale is not ready until its UI and content have been reviewed by a fluent speaker and its print path verified. Do not promise that every device has a matching offline voice. Never automatically translate private content. Allow additional locales, translations, routines, and symbol packs. Plan for right-to-left text and layout from the start, but claim support only after separate screen and print tests.
@@ -53,5 +57,6 @@ The French, Italian, and Spanish starter text is drafted in [localized routine e
 | ROUTE-DRAFT-04 | Install a third test locale and additional symbol pack offline. Reject a conflicting or corrupted pack without altering saved copies; existing printouts remain usable. Verify the interface translation workflow separately. For five-language delivery, rerun the completeness, search, preview and print checks for fr, it and es. |
 | ROUTE-DRAFT-05 | Leave an open routine for communication and return to the same point. Use a keyboard and screen reader on the selected desktop profile and touch on the mobile profile. |
 | ROUTE-DRAFT-06 | In a short voluntary usability session, use an unfamiliar paper routine with no app. Check whether the order is clear and identify unclear wording or symbols. Evaluate the design, not the person. |
+| ROUTE-DRAFT-07 | Export an edited copy as DOCX offline. In Microsoft Word and LibreOffice verify that title, language, numbering, step text, order, and any embedded symbols match the selected revision and PDF content. Edit the title and reorder steps as native document content; verify no external references or active content. |
 
 Before release, review the examples with people across ages and communication needs. Use synthetic data only in public issues, screenshots, and tests.

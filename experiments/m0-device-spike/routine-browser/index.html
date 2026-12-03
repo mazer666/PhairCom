@@ -131,6 +131,7 @@
   .button.secondary { background: transparent; color: var(--petrol); }
   .button.secondary:hover { background: var(--petrol-hell); }
   .button.print { width: 100%; min-height: 50px; }
+  #docx-button { margin-top: 8px; }
   .editor { margin-top: 22px; }
   .editor[hidden], .copy-area[hidden] { display: none; }
   .field { display: grid; gap: 7px; margin-bottom: 18px; }
@@ -276,6 +277,7 @@
       </div>
       <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
       <button class="button print" id="print-button" type="button">A4 drucken / PDF</button>
+      <button class="button secondary print" id="docx-button" type="button">DOCX herunterladen</button>
       <p class="help">Öffnet den Systemdialog zum Drucken oder Speichern als PDF. Ein physischer Drucker ist in diesem Prototyp nicht geprüft.</p>
     </section>
   </main>
@@ -330,8 +332,15 @@ function renderOriginal() {
   });
 }
 
+function exportSnapshot() {
+  return {
+    title: state.copy.title.trim() || "Ohne Titel",
+    steps: state.copy.steps.map((step) => step.trim() || "Ohne Beschriftung")
+  };
+}
+
 function renderPreview() {
-  const title = state.copy.title.trim() || "Ohne Titel";
+  const { title, steps } = exportSnapshot();
   const previewTitle = document.getElementById("preview-title");
   const printTitle = document.getElementById("print-title");
   previewTitle.textContent = title;
@@ -339,9 +348,9 @@ function renderPreview() {
 
   [document.getElementById("preview-steps"), document.getElementById("print-steps")].forEach((list) => {
     list.replaceChildren();
-    state.copy.steps.forEach((step) => {
+    steps.forEach((step) => {
       const item = document.createElement("li");
-      item.textContent = step.trim() || "Ohne Beschriftung";
+      item.textContent = step;
       list.appendChild(item);
     });
   });
@@ -453,8 +462,198 @@ function requestPrint() {
   window.print();
 }
 
+function createRoutineDocx(title, steps) {
+  "use strict";
+  const te = new TextEncoder();
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const PKG_REL = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const OFF_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const DOS_DATE = ((2020 - 1980) << 9) | (1 << 5) | 1; // 2020-01-01, fixed
+  const DOS_TIME = 0;
+
+  // --- text helpers: strip XML 1.0-invalid code points, keep surrogate pairs ---
+  const clean = (s) => {
+    let out = "";
+    for (const ch of String(s == null ? "" : s)) {
+      const cp = ch.codePointAt(0);
+      if (cp === 0x9 || cp === 0xA || cp === 0xD) { out += ch; continue; }
+      if (cp < 0x20 || cp === 0xFFFE || cp === 0xFFFF) continue;
+      if (cp >= 0xD800 && cp <= 0xDFFF) continue; // lone surrogate
+      out += ch;
+    }
+    return out;
+  };
+  const esc = (s) => clean(s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  const runXml = (s, rPr) => {
+    const rpr = rPr ? `<w:rPr>${rPr}</w:rPr>` : "";
+    const lines = clean(s).replace(/\r\n?/g, "\n").split("\n");
+    return lines.map((ln) => ln.length
+      ? `<w:r>${rpr}<w:t xml:space="preserve">${esc(ln)}</w:t></w:r>`
+      : `<w:r>${rpr}<w:br/></w:r>`).join("");
+  };
+
+  // --- document body ---
+  const headRPr = '<w:b/><w:sz w:val="44"/><w:szCs w:val="44"/><w:lang w:val="de-AT"/>';
+  const bodyRPr = '<w:sz w:val="32"/><w:szCs w:val="32"/><w:lang w:val="de-AT"/>';
+  const headingXml =
+    `<w:p><w:pPr><w:spacing w:after="160"/><w:outlineLvl w:val="0"/></w:pPr>` +
+    `${runXml(title, headRPr)}</w:p>`;
+  const list = Array.isArray(steps) ? steps : [];
+  const stepXml = list.map((s) =>
+    `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>` +
+    `<w:keepLines/><w:spacing w:after="220"/></w:pPr>${runXml(s, bodyRPr)}</w:p>`).join("");
+  const sectPr =
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838" w:orient="portrait"/>' +
+    '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" ' +
+    'w:header="708" w:footer="708" w:gutter="0"/>' +
+    '<w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>';
+  const documentXml = `${DECL}<w:document xmlns:w="${W}"><w:body>` +
+    `${headingXml}${stepXml}${sectPr}</w:body></w:document>`;
+
+  // --- fixed supporting parts ---
+  const contentTypesXml = `${DECL}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' +
+    '</Types>';
+  const rootRelsXml = `${DECL}<Relationships xmlns="${PKG_REL}">` +
+    `<Relationship Id="rId1" Type="${OFF_REL}/officeDocument" Target="word/document.xml"/>` +
+    '</Relationships>';
+  const docRelsXml = `${DECL}<Relationships xmlns="${PKG_REL}">` +
+    `<Relationship Id="rId1" Type="${OFF_REL}/numbering" Target="numbering.xml"/>` +
+    '</Relationships>';
+  const numberingXml = `${DECL}<w:numbering xmlns:w="${W}">` +
+    '<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>' +
+    '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>' +
+    '<w:lvlText w:val="%1."/><w:lvlJc w:val="left"/>' +
+    '<w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>' +
+    '<w:rPr><w:sz w:val="32"/><w:szCs w:val="32"/><w:lang w:val="de-AT"/></w:rPr>' +
+    '</w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' +
+    '</w:numbering>';
+
+  // --- ZIP (store) helpers ---
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  const crc32 = (buf) => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+
+  const entries = [
+    { name: "[Content_Types].xml", data: te.encode(contentTypesXml) },
+    { name: "_rels/.rels", data: te.encode(rootRelsXml) },
+    { name: "word/document.xml", data: te.encode(documentXml) },
+    { name: "word/_rels/document.xml.rels", data: te.encode(docRelsXml) },
+    { name: "word/numbering.xml", data: te.encode(numberingXml) }
+  ].map((e) => ({ name: e.name, data: e.data, crc: crc32(e.data) }));
+
+  const local = [], central = [], offsets = [];
+  let offset = 0;
+  entries.forEach((e) => {
+    const nb = te.encode(e.name);
+    const h = new Uint8Array(30 + nb.length);
+    const dv = new DataView(h.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);      // version needed
+    dv.setUint16(6, 0x0800, true);  // flags: UTF-8 names
+    dv.setUint16(8, 0, true);       // method: store
+    dv.setUint16(10, DOS_TIME, true);
+    dv.setUint16(12, DOS_DATE, true);
+    dv.setUint32(14, e.crc, true);
+    dv.setUint32(18, e.data.length, true);
+    dv.setUint32(22, e.data.length, true);
+    dv.setUint16(26, nb.length, true);
+    dv.setUint16(28, 0, true);
+    h.set(nb, 30);
+    offsets.push(offset);
+    local.push(h, e.data);
+    offset += h.length + e.data.length;
+  });
+
+  let cdSize = 0;
+  entries.forEach((e, i) => {
+    const nb = te.encode(e.name);
+    const h = new Uint8Array(46 + nb.length);
+    const dv = new DataView(h.buffer);
+    dv.setUint32(0, 0x02014b50, true);
+    dv.setUint16(4, 20, true);      // version made by
+    dv.setUint16(6, 20, true);      // version needed
+    dv.setUint16(8, 0x0800, true);  // flags
+    dv.setUint16(10, 0, true);      // method: store
+    dv.setUint16(12, DOS_TIME, true);
+    dv.setUint16(14, DOS_DATE, true);
+    dv.setUint32(16, e.crc, true);
+    dv.setUint32(20, e.data.length, true);
+    dv.setUint32(24, e.data.length, true);
+    dv.setUint16(28, nb.length, true);
+    dv.setUint16(30, 0, true);      // extra len
+    dv.setUint16(32, 0, true);      // comment len
+    dv.setUint16(34, 0, true);      // disk start
+    dv.setUint16(36, 0, true);      // internal attrs
+    dv.setUint32(38, 0, true);      // external attrs
+    dv.setUint32(42, offsets[i], true);
+    h.set(nb, 46);
+    central.push(h);
+    cdSize += h.length;
+  });
+
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(4, 0, true);
+  edv.setUint16(6, 0, true);
+  edv.setUint16(8, entries.length, true);
+  edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, cdSize, true);
+  edv.setUint32(16, offset, true);
+  edv.setUint16(20, 0, true);
+
+  const out = new Uint8Array(offset + cdSize + eocd.length);
+  let p = 0;
+  for (const c of local) { out.set(c, p); p += c.length; }
+  for (const c of central) { out.set(c, p); p += c.length; }
+  out.set(eocd, p);
+  return out;
+}
+
+function downloadDocx() {
+  if (!state.copy) return;
+  let url;
+  let link;
+  try {
+    const { title, steps } = exportSnapshot();
+    const bytes = createRoutineDocx(title, steps);
+    const type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    url = URL.createObjectURL(new Blob([bytes], { type }));
+    link = document.createElement("a");
+    link.href = url;
+    link.download = "PhairCom-Routine.docx";
+    document.body.append(link);
+    link.click();
+    setStatus("Der DOCX-Download wurde angefordert.");
+  } catch {
+    setStatus("Die DOCX-Datei konnte nicht erstellt werden. Die Kopie bleibt erhalten.");
+  } finally {
+    link?.remove();
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
 document.getElementById("copy-button").addEventListener("click", copyTemplate);
 document.getElementById("print-button").addEventListener("click", requestPrint);
+document.getElementById("docx-button").addEventListener("click", downloadDocx);
 renderOriginal();
 </script>
 </body>
