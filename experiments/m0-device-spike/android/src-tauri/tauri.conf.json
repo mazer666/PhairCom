@@ -1,0 +1,15 @@
+{
+  "productName": "PhairCom M0 Test",
+  "version": "0.1.0",
+  "identifier": "org.phaircom.m0spike",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [{ "title": "PhairCom M0 Test", "width": 900, "height": 720 }],
+    "security": {
+      "capabilities": [],
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": { "active": true, "icon": ["icons/icon.png"] }
+}
