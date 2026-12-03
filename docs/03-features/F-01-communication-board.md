@@ -1,75 +1,75 @@
-# F-01 · Kommunikationstafel
+# F-01 · Communication Board
 
-**Status:** Entwurf v0.2, nicht freigegeben. **Rolle:** Product/UK und Accessibility. **Meilenstein:** M1. **Anforderungen:** COM-01, COM-02, COM-03, ACC-01, GEN-02, COM-05. **Ergebnisse:** NOT RUN.
+**Status:** Draft v0.2, not approved. **Role:** Product/AAC and Accessibility. **Milestone:** M1. **Requirements:** COM-01, COM-02, COM-03, ACC-01, GEN-02, COM-05. **Results:** NOT RUN.
 
-## Zweck und Grenzen
-Die Kommunikationstafel bietet feste Kernpositionen, eine optionale Satzleiste, erweiterbares Vokabular sowie einen selbstverwalteten oder geschützten Editorzugang. Erfasst werden nur aktuelle Eingaben und technisch notwendige Geräteeinstellungen. Eine dauerhafte Kommunikationshistorie, Nutzungsstatistiken, personenbezogene Profile und automatisch aus Nutzung abgeleitete Anordnungen sind ausgeschlossen. Navigation und historische Nutzungsdaten werden nicht vermischt.
+## Purpose and Boundaries
+The communication board provides fixed core positions, an optional sentence bar, expandable vocabulary, and self-managed or protected access to the editor. Only current inputs and technically necessary device settings are captured. A permanent communication history, usage statistics, personal profiles, and layouts automatically rearranged based on usage are excluded. Navigation is kept separate from historical usage data.
 
-## Entwurf
+## Design
 
-### Tafel und Editor
-Die eingesetzte Tafelfassung hält Raster, Slot-IDs und Zuordnungen stabil. Eine bewusst gespeicherte Layoutänderung erzeugt einen neuen Stand; die Vorschau verändert die aktive Tafel nicht. Kernpositionen werden beim Erweitern, Ausblenden, Neustart, Drehen oder Tafelwechsel nicht verschoben oder neu zugeordnet. Ergänzungen erhalten eigene IDs und Positionen. Änderungen an Layout oder Vokabular erfolgen ausschließlich im Editor und werden dort angezeigt.
+### Board and Editor
+The board version in use keeps the grid, slot IDs, and assignments stable. A deliberately saved layout change creates a new state; the preview does not alter the active board. Core positions are not shifted or reassigned when adding cells, hiding cells, restarting the app, rotating the display, or switching boards. Additions receive their own IDs and positions. Changes to the layout or vocabulary are made exclusively in the editor and are displayed there.
 
-Der Editor kennt zwei Betriebsarten:
+The editor has two operating modes:
 
-- **Selbstverwaltet:** Tafeln, Beschriftungen, Vokabular und Layout können bearbeitet werden.
-- **Geschützt:** Änderungen benötigen eine bewusste Entsperrung durch die dazu berechtigte Person. Kommunikation, Satzleiste, Rückgängig, Löschen und Wechsel zur Starttafel bleiben verfügbar.
+- **Self-managed:** Boards, labels, vocabulary, and layout can be edited.
+- **Protected:** Changes require deliberate unlocking by the authorized person. Communication, sentence bar, undo, delete, and return to the home board remain available.
 
-Ein Neustart stellt den letzten bewusst gespeicherten Tafelzustand wieder her; die Satzleiste ist leer. Fehlgeschlagene Speicherung lässt die bisherige Tafel unverändert und zeigt einen verständlichen Hinweis.
+A restart restores the last deliberately saved board state; the sentence bar is empty. A failed save leaves the previous board unchanged and shows an understandable notice.
 
-### Satzleiste
-Die optionale Satzleiste zeigt ausschließlich den aktuellen Entwurf. Sie bietet Sprechen, Rückgängig und Löschen. Rückgängig entfernt die zuletzt vorgenommene Eingabe aus dem aktuellen Satz, ohne eine frühere Sprechhistorie offenzulegen. Eine absichtliche erneute Aktivierung desselben Felds bleibt möglich. Fokus, Auswahl und ausgelöste Aktion werden nicht gleichgesetzt.
+### Sentence Bar
+The optional sentence bar shows only the current draft. It provides controls to speak, undo, and clear the sentence. Undo removes the last entry from the current sentence without revealing an earlier speech history. Deliberate reactivation of the same cell remains possible. Focus, selection, and triggered action are not treated as equivalent.
 
-### Zustände
-- **Bereit:** Kernfelder erreichbar, Satzleiste leer oder mit aktuellem Entwurf.
-- **Bearbeitung:** Sichtbarer Fokus; Eingaben werden eindeutig angekündigt.
-- **Rückmeldung:** Sprechstatus, Fehler oder Speicherhinweis werden sichtbar und für Screenreader verfügbar gemacht.
-- **Geschützt:** Bearbeitung gesperrt, Kommunikation weiterhin nutzbar.
-- **Fehlerzustand:** Letzte gültige Tafel bleibt bedienbar.
+### States
+- **Ready:** Core cells are reachable; the sentence bar is empty or contains the current draft.
+- **Editing:** Visible focus; inputs are announced clearly.
+- **Feedback:** Speech status, errors, or save notices are made visible and available to screen readers.
+- **Protected:** Editing is locked; communication remains available.
+- **Error state:** The last valid board remains operable.
 
-## Synthetische Fixtures
-Mindestens drei Tafeln enthalten jeweils Nein, Stopp, Hilfe und Pause. Zusätzliche Tafeln enthalten je mindestens eine Ablehnung, Frage, einen Kommentar, einen Wunsch und eine Korrektur sowie eine Untertafel. Für Erweiterungsprüfungen werden synthetische Slot-IDs wie `K-01` bis `K-04`, `E-01` bis `E-05` und `U-01` verwendet. Alle Beschriftungen und Audiodateien sind frei erfunden und enthalten keine personenbezogenen Daten.
+## Synthetic Fixtures
+At least three boards each contain Nein, Stopp, Hilfe, and Pause. Additional boards each contain at least one rejection, question, comment, request, and correction, as well as a sub-board. For extension checks, synthetic slot IDs such as `K-01` to `K-04`, `E-01` to `E-05`, and `U-01` are used. All labels and audio files are entirely fictional and contain no personal data.
 
-## Fehlertexte und Recovery
-- **Speichern fehlgeschlagen:** „Änderungen konnten nicht gespeichert werden. Die vorherige Tafel ist weiterhin verfügbar. Bitte erneut versuchen.“
-- **Layout nicht möglich:** „Die neue Position passt nicht in das Raster. Die bestehende Anordnung bleibt erhalten.“
-- **Schutz verhindert Änderung:** „Der Editor ist geschützt. Kommunikation bleibt verfügbar.“
+## Error Messages and Recovery
+- **Saving failed:** „Änderungen konnten nicht gespeichert werden. Die vorherige Tafel ist weiterhin verfügbar. Bitte erneut versuchen.“
+- **Layout not possible:** „Die neue Position passt nicht in das Raster. Die bestehende Anordnung bleibt erhalten.“
+- **Protection prevents changes:** „Der Editor ist geschützt. Kommunikation bleibt verfügbar.“
 
-**Positive Recovery:** Nach einem fehlgeschlagenen Speichern wird erneut gespeichert oder die Änderung verworfen; die Kommunikationstafel bleibt jederzeit bedienbar. **Negative Recovery:** Ein ungültiger Layoutversuch erzeugt weder eine Umordnung noch eine stille Verwerfung der Änderung; der konkrete Fehler wird angezeigt.
+**Positive Recovery:** After a failed save, saving is attempted again or the changes are discarded; the communication board remains operable at all times. **Negative Recovery:** An invalid layout attempt produces neither a rearrangement nor a silent discard of the changes; the specific error is displayed.
 
-## Accessibility, Datenschutz und Interoperabilität
-Alle Hauptziele sind mindestens 44 × 44 CSS-Pixel groß, per Touch, Tastatur und Screenreader bedienbar und besitzen sichtbaren Fokus sowie verständliche Namen. Farbe ist nie die einzige Bedeutung. Erzwungene Animationen und zeitbasierte Interaktionen werden vermieden. Ziel ist WCAG 2.2 AA; ein Prüfsiegel wird nicht behauptet. Tafel- und Slot-Daten werden lokal und in einem dokumentierten, versionierten Schema gehalten, damit Austausch und spätere Migration prüfbar bleiben. Exporte enthalten weder Sprechhistorie noch verborgene Nutzungsdaten.
+## Accessibility, Privacy, and Interoperability
+All main targets are at least 44 × 44 CSS pixels in size, can be operated by touch, keyboard, and screen reader, and have visible focus and understandable names. Color is never the only means of conveying meaning. Forced animations and time-based interactions are avoided. The target is WCAG 2.2 AA; no certification is claimed. Board and slot data are stored locally and in a documented, versioned schema so that exchange and later migration remain verifiable. Exports contain neither speech history nor hidden usage data.
 
-## Performance-Messpunkt
-Beim Öffnen einer Tafel sowie bei erfolgreicher Aktivierung eines Felds werden Dauer bis zur sichtbaren Reaktion sowie beim Sprechen zusätzlich die Dauer bis zum lokalen Sprachstart erfasst. Auswertung: Median und p95 je Pilotgerät; zusätzlich Anzahl erkannter Fokusverluste. Messungen erfolgen mit synthetischen Fixtures ohne personenbezogene Daten. Die Vorschläge für sichtbare Rückmeldung und Kaltstart stehen im [Best-in-Class-Profil](../05-quality/BEST-IN-CLASS-SPECIFICATION.md); Schwellen und Geräte sind in #6 zu bestätigen.
+## Performance Measurement Point
+When opening a board and successfully activating a cell, the time until the visible response is recorded; when speaking, the time until local speech starts is additionally recorded. Evaluation: median and p95 for each pilot device; additionally, the number of detected focus losses. Measurements are performed with synthetic fixtures without personal data. The suggestions for visible feedback and cold start are provided in the [Best-in-Class Profile](../05-quality/BEST-IN-CLASS-SPECIFICATION.md); thresholds and devices are to be confirmed in #6.
 
-## Abnahmekriterien und Nachweis
-Alle Ergebnisse sind bis zur Nutzung realer App- und Geräteversionen **NOT RUN**. Belege werden in der Qualitätsplanung unter eindeutigen Beleg-IDs geführt.
+## Acceptance Criteria and Evidence
+All results are **NOT RUN** until real app and device versions are used. Evidence is tracked in the quality planning under unique evidence IDs.
 
 ### F01-AC-01 — COM-01
-**Vorbedingung:** Drei synthetische Pilottafeln. **Handlung:** Jede Tafel öffnen, alle vier Basisäußerungen per Touch, Tastatur und Screenreader prüfen. **Erwartetes Ergebnis:** Jede Äußerung ist erreichbar und ohne Rückkehr in den Editor auslösbar; kein Plan oder Dialog überlagert die Tafel. **Methode:** Manuelle Prüfung. **Beleg:** Prüfprotokoll und Bildschirmaufnahme pro Tafel.
+**Precondition:** Three synthetic pilot boards. **Action:** Open each board and check all four basic utterances by touch, keyboard, and screen reader. **Expected result:** Each utterance is reachable and can be triggered without returning to the editor; no plan or dialog overlays the board. **Method:** Manual check. **Evidence:** Test protocol and screen recording for each board.
 
 ### F01-AC-02 — COM-02
-**Vorbedingung:** Tafel mit Kern- und Erweiterungszellen. **Handlung:** Eine Zelle ausblenden, App neu starten, Display drehen und Tafeln wechseln. **Erwartetes Ergebnis:** Rasterpositionen, Slot-IDs und Zuordnungen bleiben unverändert; es findet kein automatisches Nachrücken oder häufigkeitsbasiertes Sortieren statt. **Methode:** Vorher-/Nachher-Vergleich. **Beleg:** Raster-Snapshots und Zustandsprotokoll.
+**Precondition:** Board with core and extension cells. **Action:** Hide a cell, restart the app, rotate the display, and switch boards. **Expected result:** Grid positions, slot IDs, and assignments remain unchanged; no automatic reflow or frequency-based sorting occurs. **Method:** Before/after comparison. **Evidence:** Grid snapshots and state log.
 
 ### F01-AC-03 — COM-03
-**Vorbedingung:** Optionale Satzleiste. **Handlung:** „Ich möchte“ und „Pause“ zusammenstellen, die letzte Eingabe rückgängig machen, erneut ergänzen und ausgeben, danach bewusst ein zweites Mal sprechen, die Leiste löschen und neu starten. **Erwartetes Ergebnis:** Rückgängig entfernt genau den letzten Baustein; Sprechen kann absichtlich wiederholt werden. Löschen und Neustart lassen die Leiste leer; keine Äußerung taucht in Backup oder Diagnoseexport auf. **Methode:** Manuelle Abfolge mit Tastatur und Screenreader. **Beleg:** Synthetische Zustandsaufnahmen und Bedienprotokoll.
+**Precondition:** Optional sentence bar. **Action:** Combine „Ich möchte“ and „Pause“, undo the last input, add it again and speak the sentence, then deliberately speak it a second time, clear the bar, and restart. **Expected result:** Undo removes exactly the last component; speaking can deliberately be repeated. Clearing the sentence bar and restarting leave the bar empty; no utterance appears in backup or diagnostic exports. **Method:** Manual sequence using keyboard and screen reader. **Evidence:** Synthetic state captures and operation log.
 
 ### F01-AC-04 — ACC-01
-**Vorbedingung:** Haupttafel auf bestätigten Pilotgerät- und Desktop-Versionen. **Handlung:** Hauptwege mit Touch, Tastatur und Screenreader ausführen. **Erwartetes Ergebnis:** Ziele ab 44 × 44 CSS-Pixeln, sichtbarer Fokus, benannte Bedienelemente, keine alleinige Farbcodierung, keine erzwungenen Animationen, keine Fokusfalle und keine Auslösung allein durch Fokussieren. **Methode:** Automatisierte Prüfung plus manuelle Prüfung. **Beleg:** Prüfbericht, Screenreader-Protokoll und Videobeleg.
+**Precondition:** Main board on confirmed pilot device and desktop versions. **Action:** Perform main paths using touch, keyboard, and screen reader. **Expected result:** Targets of at least 44 × 44 CSS pixels, visible focus, named controls, no color coding as the sole means of conveying information, no forced animations, no focus trap, and no activation solely by focusing. **Method:** Automated check plus manual check. **Evidence:** Test report, screen reader log, and video evidence.
 
 ### F01-AC-05 — GEN-02
-**Vorbedingung:** Dieselbe Installation in selbstverwalteter und geschützter Konfiguration. **Handlung:** Editor bearbeiten beziehungsweise Änderungen versuchen, Kommunikation auslösen und zur Starttafel wechseln. **Erwartetes Ergebnis:** Selbstverwaltung ist möglich; Schutz verhindert versehentliche Änderungen, aber weder Kommunikation noch Wechsel zur Starttafel. **Methode:** Vergleich beider Konfigurationen. **Beleg:** Konfigurations- und Bedienprotokoll.
+**Precondition:** The same installation in self-managed and protected configurations. **Action:** Make or attempt changes in the editor, trigger communication, and switch to the home board. **Expected result:** Self-management is possible; protection prevents accidental changes, without blocking communication or switching to the home board. **Method:** Comparison of both configurations. **Evidence:** Configuration and operation log.
 
 ### F01-AC-06 — COM-05
-**Vorbedingung:** Synthetische Tafel mit den fünf Absichten und Untertafel. **Handlung:** Je Absicht eine Äußerung ausführen, Untertafel öffnen und Wörter ergänzen. **Erwartetes Ergebnis:** Vorher und nachher sind Slot-IDs und Positionen der Kernfelder identisch. **Methode:** Struktureller Vorher-/Nachher-Vergleich. **Beleg:** Tabellenexport beider Zustände.
+**Precondition:** Synthetic board with the five intents and a sub-board. **Action:** Express one utterance for each intent, open the sub-board, and add words. **Expected result:** Before and after, the slot IDs and positions of the core cells are identical. **Method:** Structural before/after comparison. **Evidence:** Table export of both states.
 
-### F01-AC-07 — COM-01/02 und GEN-02, fehlgeschlagene Änderung
-**Vorbedingung:** Eine gültige aktive Tafel und ein separater Entwurf. **Handlung:** Ungültigen Slot wählen, danach einen Schreibfehler bei einer gültigen Änderung simulieren und zur Kommunikation zurückkehren. **Erwartetes Ergebnis:** Verständlicher Hinweis ohne Sperre der Kommunikation; alte Tafel und vier Kernaussagen bleiben verfügbar, die alte Slot-Zuordnung ist unverändert. **Methode:** Fehlerinjektion und erneutes Öffnen auf einem Pilotprofil. **Beleg:** Vorher-/Nachher-Slotliste und Fehlerprotokoll.
+### F01-AC-07 — COM-01/02 and GEN-02, failed change
+**Precondition:** A valid active board and a separate draft. **Action:** Select an invalid slot, then simulate a write error for a valid change and return to communication. **Expected result:** Understandable notice without blocking communication; the old board and four core utterances remain available, and the old slot assignment is unchanged. **Method:** Error injection and reopening on a pilot profile. **Evidence:** Before/after slot list and error log.
 
-## Offene Entwurfsentscheidungen
-- Standardschema und Versionierung für Tafel- und Slot-Daten.
-- Freigabeform und Schutzmechanismus im begleiteten Einsatz.
-- Konkrete Messschwellen nach Bestätigung der Zielgeräte.
-- Umgang mit zusätzlichen Tafelgruppen und begrenztem Anzeigeraum.
-- Sicherheits- und Datenschutzprüfung der lokalen Persistenz.
+## Open Design Decisions
+- Standard schema and versioning for board and slot data.
+- Approval process and protection mechanism for supported use.
+- Concrete measurement thresholds after confirmation of target devices.
+- Handling of additional board groups and limited display space.
+- Security and privacy review of local persistence.
