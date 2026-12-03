@@ -27,3 +27,24 @@ if not actual:
     wrapper.write_text(properties.rstrip() + "\n" + pin + "\n", encoding="utf-8")
 elif actual != [pin]:
     raise SystemExit("Unexpected Gradle distribution checksum.")
+
+# Android 11+ package visibility for the installed TTS service only.
+manifest = project / "app/src/main/AndroidManifest.xml"
+manifest_code = manifest.read_text(encoding="utf-8")
+visibility = (
+    "    <queries>\n"
+    "        <intent><action android:name=\"android.intent.action.TTS_SERVICE\" /></intent>\n"
+    "    </queries>\n"
+)
+if visibility not in manifest_code:
+    anchor = "    <!-- AndroidTV support -->"
+    if anchor not in manifest_code:
+        raise SystemExit("Tauri manifest template changed. Review TTS query staging.")
+    manifest.write_text(manifest_code.replace(anchor, visibility + "\n" + anchor, 1), encoding="utf-8")
+
+native = Path(__file__).resolve().parent / "native"
+package_path = project / "app/src/main/java/org/phaircom/m0spike"
+if not (package_path / "MainActivity.kt").is_file():
+    raise SystemExit("Unexpected Android app package; abort native staging.")
+for name in ("SpeechPolicy.java", "SpeechPlugin.kt"):
+    (package_path / name).write_bytes((native / name).read_bytes())
