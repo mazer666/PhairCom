@@ -273,6 +273,7 @@
           <button class="button secondary" id="undo-structure-button" type="button" disabled>Schrittänderung rückgängig</button>
         </div>
         <button class="button" id="save-button" type="button">Kopie lokal speichern</button>
+        <p id="save-state" class="help" aria-live="off"></p>
         <p id="save-status" class="status" role="status"></p>
       </section>
     </div>
@@ -430,7 +431,27 @@ function exportSnapshot() {
   };
 }
 
+function updateLocalSaveStatus() {
+  const { copy, currentTemplateId } = state;
+  if (!copy) return;
+  const stored = storageFor(currentTemplateId).read();
+  let label = "Noch nicht lokal gespeichert.";
+  if (stored.status === "ok") {
+    const matches = copy.title === stored.copy.title &&
+      copy.steps.length === stored.copy.steps.length &&
+      copy.steps.every((step, index) => step.text === stored.copy.steps[index]);
+    label = matches ? "Lokal gespeichert." : "Ungespeicherte Änderungen.";
+  } else if (stored.status === "unavailable") {
+    label = "Lokales Speichern ist nicht verfügbar.";
+  } else if (stored.status === "invalid") {
+    label = "Die vorhandene gespeicherte Kopie ist nicht lesbar.";
+  }
+  const status = document.getElementById("save-state");
+  if (status.textContent !== label) status.textContent = label;
+}
+
 function renderPreview() {
+  updateLocalSaveStatus();
   const { title, steps } = exportSnapshot();
   const previewTitle = document.getElementById("preview-title");
   const printTitle = document.getElementById("print-title");
@@ -800,6 +821,7 @@ function saveCopy() {
   const status = document.getElementById("save-status");
   if (result.status === "ok") {
     status.textContent = "Kopie lokal gespeichert.";
+    updateLocalSaveStatus();
     document.getElementById("forget-button").hidden = false;
     captureDraft();
   } else if (result.status === "conflict") {
@@ -821,6 +843,7 @@ function forgetCopy() {
   document.getElementById("forget-button").hidden = true;
   document.getElementById("save-status").textContent = "";
   note.textContent = "Gespeicherte Kopie entfernt.";
+  updateLocalSaveStatus();
 }
 
 function requestPrint() {
