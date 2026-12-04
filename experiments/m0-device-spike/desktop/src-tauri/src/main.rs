@@ -1,7 +1,7 @@
 fn main() {
     let builder = tauri::Builder::default();
 
-    #[cfg(all(target_os = "linux", debug_assertions))]
+    #[cfg(all(any(target_os = "linux", target_os = "macos"), debug_assertions))]
     let builder = if std::env::var_os("PHAIRCOM_M0_START_PROBE").is_some() {
         builder.on_page_load(|_webview, payload| {
             let url = payload.url();
