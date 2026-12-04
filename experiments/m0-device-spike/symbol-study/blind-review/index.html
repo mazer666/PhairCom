@@ -227,6 +227,37 @@
       font-weight: 700;
     }
 
+    .tally-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .tally-table caption {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .tally-table :is(th, td) {
+      border-bottom: 1px solid var(--border);
+      padding: 0.35rem;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+
+    .tally-table th:first-child {
+      width: 50%;
+    }
+
+    .score-choice {
+      display: block;
+      font: inherit;
+      max-width: 100%;
+      min-height: 44px;
+      margin: 0.35rem 0 0;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -285,14 +316,16 @@
         </fieldset>
 
         <div>
-          <label class="file-label" for="file-input">
+          <label id="file-label" class="file-label" for="file-input">
             Lokale Datei:
             <input id="file-input" type="file" accept="image/png,.png" disabled>
           </label>
-          <p class="intro">Erwartet wird die quadratische PNG-Datei mit vier Motiven in einem 2×2-Raster.</p>
+          <p id="file-guide" class="intro">Erwartet wird die quadratische PNG-Datei mit vier Motiven in einem 2×2-Raster.</p>
         </div>
       </div>
 
+      <p id="same-sheet" hidden>Die Bilddatei bleibt für die nächste Runde gleich.</p>
+      <button id="start-round" type="button" hidden disabled>Runde starten</button>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
 
@@ -308,6 +341,16 @@
       <div class="actions">
         <button id="reveal-button" type="button">Antworten und Bedeutungen aufdecken</button>
         <button id="restart-button" class="secondary" type="button">Test zurücksetzen</button>
+      </div>
+      <section id="tally" aria-labelledby="tally-heading" hidden>
+        <h3 id="tally-heading">Auswertung durch die Testleitung</h3>
+        <p>Nur beurteilte Antworten zählen. Die Summen bleiben in diesem Tab, bis Sie den Test zurücksetzen oder die Seite neu laden.</p>
+        <button id="count-round" type="button" disabled>Runde zählen</button>
+        <p id="tally-status" role="status"></p>
+        <div id="tally-summary"></div>
+      </section>
+      <div class="actions">
+        <button id="next-round" class="secondary" type="button" hidden>Nächste Runde mit denselben Bildern</button>
       </div>
     </section>
 
@@ -337,6 +380,25 @@
       const emptyRestartButton = document.getElementById("empty-restart-button");
       const resetActions = document.getElementById("reset-actions");
 
+      const startRoundButton = document.getElementById("start-round");
+      const nextRoundButton = document.getElementById("next-round");
+      const fileLabel = document.getElementById("file-label");
+      const fileGuide = document.getElementById("file-guide");
+      const sameSheetNotice = document.getElementById("same-sheet");
+
+      const tally = document.getElementById("tally");
+      const tallySummary = document.getElementById("tally-summary");
+      const tallyStatus = document.getElementById("tally-status");
+      const confirmRoundButton = document.getElementById("count-round");
+      const formats = [["color", "Farbe"], ["grayscale", "Graustufen"]];
+      const emptyCounts = () => Object.fromEntries(formats.map(([key]) => [
+        key, meanings.map(() => ({ understood: 0, confused: 0 }))
+      ]));
+
+      // Store counts by original position and format, never the entered answers.
+      let tallyCounts = emptyCounts();
+      let roundCounted = false;
+      let sessionImage = null;
       let variant = null;
       let formatLocked = false;
       let loading = false;
@@ -353,7 +415,10 @@
         formatInputs.forEach(input => {
           input.disabled = formatLocked || loading;
         });
-        fileInput.disabled = variant === null || loading || formatLocked;
+        fileInput.disabled = sessionImage !== null || variant === null || loading || formatLocked;
+        fileLabel.hidden = fileGuide.hidden = sessionImage !== null;
+        sameSheetNotice.hidden = startRoundButton.hidden = sessionImage === null || formatLocked;
+        startRoundButton.disabled = variant === null || formatLocked;
       }
 
       function shuffle(items) {
@@ -443,6 +508,7 @@
         textarea.name = "description-" + position;
         textarea.rows = 3;
         textarea.maxLength = 180;
+        textarea.autocomplete = "off";
         textarea.placeholder = "Worum geht es?";
         textarea.setAttribute("aria-describedby", "description-help-" + position);
 
@@ -473,6 +539,69 @@
         imageRow.append(canvas, answerFields);
         card.append(imageRow, result);
         return card;
+      }
+
+      function createDecisionControl(position) {
+        const label = makeElement("label", "Bild " + position + " bewerten");
+        const select = makeElement("select", undefined, "score-choice");
+        for (const [value, caption] of [
+          ["", "Nicht bewertet"], ["understood", "Erkannt"], ["confused", "Nicht erkannt"]
+        ]) {
+          const option = makeElement("option", caption);
+          option.value = value;
+          select.append(option);
+        }
+        label.append(select);
+        select.addEventListener("change", updateConfirmation);
+        return label;
+      }
+
+      function decisions() {
+        return Array.from(tileGrid.querySelectorAll("select"), select => select.value);
+      }
+
+      function updateConfirmation() {
+        confirmRoundButton.disabled = !revealed || roundCounted || !decisions().some(Boolean);
+      }
+
+      function renderTally() {
+        tallySummary.replaceChildren(...formats.map(([key, label]) => {
+          const table = makeElement("table", undefined, "tally-table");
+          table.dataset.format = key;
+          table.createCaption().textContent = label;
+          const header = table.createTHead().insertRow();
+          for (const text of ["Motiv", "Erkannt", "Nicht erkannt"]) {
+            const heading = makeElement("th", text);
+            heading.scope = "col";
+            header.append(heading);
+          }
+          const body = table.createTBody();
+          meanings.forEach((meaning, index) => {
+            const count = tallyCounts[key][index];
+            const row = body.insertRow();
+            const heading = makeElement("th", meaning.text);
+            heading.scope = "row";
+            row.append(heading);
+            row.insertCell().textContent = String(count.understood);
+            row.insertCell().textContent = String(count.confused);
+          });
+          return table;
+        }));
+      }
+
+      function confirmRound() {
+        if (!revealed || roundCounted) return;
+        const chosen = decisions();
+        if (!chosen.some(Boolean)) return;
+
+        chosen.forEach((decision, position) => {
+          if (decision) tallyCounts[variant][presentationOrder[position]][decision] += 1;
+        });
+        roundCounted = true;
+        tileGrid.querySelectorAll("select").forEach(select => { select.disabled = true; });
+        updateConfirmation();
+        renderTally();
+        tallyStatus.textContent = "Diese Runde wurde gezählt.";
       }
 
       function renderCards(image) {
@@ -528,16 +657,31 @@
             makeElement("span", "Erfasste Antwort: ", "result-label"),
             document.createTextNode(responseText)
           );
-          result.append(response);
+          result.append(response, createDecisionControl(index + 1));
+          // Freeze the response once meaning and scoring are visible.
+          radios.forEach(radio => { radio.disabled = true; });
+          textarea.disabled = true;
           result.hidden = false;
         });
 
         revealed = true;
+        tally.hidden = false;
+        tallyStatus.textContent = "";
+        renderTally();
+        updateConfirmation();
+        tileGrid.querySelector("select").focus();
+        nextRoundButton.hidden = false;
         revealButton.disabled = true;
         revealButton.textContent = "Bedeutungen aufgedeckt";
       }
 
-      function reset() {
+      function prepareNextRound() {
+        clearRound();
+        setStatus("Wählen Sie das Format für die nächste Runde.");
+        formatInputs[0].focus();
+      }
+
+      function clearRound() {
         loadToken += 1;
         variant = null;
         formatLocked = false;
@@ -552,19 +696,41 @@
 
         fileInput.value = "";
         tileGrid.replaceChildren();
+        nextRoundButton.hidden = true;
+        tally.hidden = true;
+        tallySummary.replaceChildren();
+        tallyStatus.textContent = "";
+        roundCounted = false;
+        updateConfirmation();
         testSection.hidden = true;
-        resetActions.hidden = true;
+        resetActions.hidden = sessionImage === null;
         revealButton.disabled = true;
         revealButton.textContent = "Antworten und Bedeutungen aufdecken";
-        setStatus("Wählen Sie das Format und laden Sie anschließend die Bilddatei.");
         updateControls();
+      }
+
+      function reset() {
+        sessionImage = null;
+        tallyCounts = emptyCounts();
+        clearRound();
+        setStatus("Wählen Sie das Format und laden Sie anschließend die Bilddatei.");
+        formatInputs[0].focus();
+      }
+
+      function startRound() {
+        if (!sessionImage || !variant || formatLocked) return;
+        formatLocked = true;
+        loading = false;
+        updateControls();
+        renderCards(sessionImage);
+        setStatus("Vier Motive geladen. Wählen Sie Antworten oder „Unsicher“ und decken Sie anschließend die Bedeutungen auf.");
       }
 
       formatInputs.forEach(input => {
         input.addEventListener("change", () => {
           if (formatLocked || loading) return;
           variant = input.value;
-          setStatus("Format gewählt. Laden Sie jetzt die Bilddatei.");
+          setStatus(sessionImage ? "Format gewählt. Starten Sie jetzt die Runde." : "Format gewählt. Laden Sie jetzt die Bilddatei.");
           updateControls();
         });
       });
@@ -598,11 +764,8 @@
             return;
           }
 
-          formatLocked = true;
-          loading = false;
-          updateControls();
-          renderCards(image);
-          setStatus("Vier Motive geladen. Wählen Sie Antworten oder „Unsicher“ und decken Sie anschließend die Bedeutungen auf.");
+          sessionImage = image;
+          startRound();
         });
 
         image.addEventListener("error", () => {
@@ -617,6 +780,9 @@
         image.src = objectUrl;
       });
 
+      startRoundButton.addEventListener("click", startRound);
+      nextRoundButton.addEventListener("click", prepareNextRound);
+      confirmRoundButton.addEventListener("click", confirmRound);
       revealButton.addEventListener("click", reveal);
       restartButton.addEventListener("click", reset);
       emptyRestartButton.addEventListener("click", reset);
