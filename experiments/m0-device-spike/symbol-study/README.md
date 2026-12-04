@@ -1,0 +1,5 @@
+# Symbol comparison · first draft
+
+Twelve concepts in two original draft SVG styles: restrained fills (A) and strong outlines (B). This is a throwaway visual comparison for #9, not a released asset pack or approved style. MCode drafted the vector geometry for PhairCom; the implementation review adjusted Help and Different before rendering the sheet. No third-party artwork is included. Asset-level licensing, provenance review and participant tests are still required before shipping symbols.
+
+Run `python3 render-comparison.py comparison-a4.svg` for the editable color sheet, or add `--gray` for a grayscale A4 sheet. The generator accepts only plain shape elements, known attributes, and approved colors; it is not a general SVG importer. Both sheets were rendered successfully. The grayscale PDF was one A4 page. No physical print, critical-pair comprehension, or small-device legibility claim is made. Focus the next review on Help vs. Stop, toilet place vs. action, and abstract terms such as Different. Do not copy these drafts into user boards until those questions have been tested.
