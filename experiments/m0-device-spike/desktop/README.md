@@ -62,3 +62,5 @@ does not publish binaries. The Windows icon is a 32 px ICO rendition of
 the existing synthetic test icon, not final branding. An installer,
 physical Windows hardware, Narrator, offline isolation, persistence,
 voice, print and updates are outside this check.
+
+**PASS on the virtual Windows x64 runner, 4 December 2026:** [manual run #1](https://github.com/mazer666/PhairCom/actions/runs/47398757358) at `0a227b5`, Windows Server 2022 (build 20348). The locked build passed, the native window was visible, and the embedded WebView2 navigation completed. No artifacts were published. The result is not a physical-device, Narrator, installer, offline, printing or persistence check.
