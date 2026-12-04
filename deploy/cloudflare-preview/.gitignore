@@ -1,2 +1,2 @@
 /dist/
-/.wrangler/
+/wrangler.protected.local.jsonc

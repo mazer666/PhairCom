@@ -1,0 +1,62 @@
+"""Stage the synthetic PhairCom preview and write a local-only override."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def unique_keys(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate Wrangler configuration key.")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--confirm-owner-access", action="store_true",
+                        help="You verified owner-only Access on the exact existing Worker URL.")
+    if not parser.parse_args().confirm_owner_access:
+        parser.error("Verify owner-only Access first. This tool cannot check it for you.")
+
+    here = Path(__file__).resolve().parent
+    baseline = here / "wrangler.jsonc"
+    stage = here / "stage.py"
+    dist = here / "dist"
+    override = here / "wrangler.protected.local.jsonc"
+    if baseline.is_symlink() or stage.is_symlink() or dist.is_symlink():
+        raise ValueError("Refusing to stage through a symlink.")
+    if override.exists() or override.is_symlink():
+        raise ValueError("Local override already exists. Use a fresh checkout for a new build.")
+
+    checked_in = json.loads(baseline.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if checked_in != {
+        "name": "phaircom-preview",
+        "compatibility_date": "2026-12-04",
+        "workers_dev": False,
+        "preview_urls": False,
+        "observability": {"enabled": False},
+        "assets": {"directory": "./dist", "not_found_handling": "404-page"},
+    } or any(checked_in[key] is not False for key in ("workers_dev", "preview_urls")) \
+       or checked_in["observability"]["enabled"] is not False:
+        raise ValueError("Baseline changed. Review the Worker and asset scope before preparing an override.")
+
+    subprocess.run([sys.executable, str(stage)], check=True)
+    assets = list(dist.iterdir())
+    if dist.is_symlink() or {p.name for p in assets} != {"index.html", "_headers"} \
+       or any(p.is_symlink() or not p.is_file() for p in assets):
+        raise ValueError("Staging output must contain only the two expected regular files.")
+
+    local = dict(checked_in, workers_dev=True, send_metrics=False)
+    with override.open("x", encoding="utf-8") as output:
+        json.dump(local, output, indent=2)
+        output.write("\n")
+    print(f"Prepared {override.name}. No deployment performed.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        raise SystemExit(str(error))

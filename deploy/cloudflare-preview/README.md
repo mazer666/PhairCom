@@ -7,3 +7,28 @@ The checked-in configuration disables both the default Worker URL and preview UR
 Before handing out the link, verify that a signed-out visitor cannot get the HTML on any enabled route, verify one permitted sign-in, and use a phone to copy a synthetic routine, save and reopen it, and download DOCX. Do not enter real personal data or claim release readiness. Keep the existing private preview until the replacement works.
 
 [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) · [Access on workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+
+## Prepare a reviewed update without changing the address
+
+A regular deploy with the checked-in config disables even an already enabled
+`workers.dev` URL. For this existing Worker only, verify owner-only Access on
+the exact production URL in the Cloudflare dashboard and confirm that the
+signed-out browser gets the login gate. Keep the extra preview URLs and
+automatic builds off.
+
+From a fresh checkout of the reviewed commit, prepare and inspect a local-only
+override. This neither verifies Access nor uploads anything:
+
+```sh
+python3 deploy/cloudflare-preview/prepare-protected.py --confirm-owner-access
+npx --yes wrangler@4.171.0 deploy --dry-run \
+  --config deploy/cloudflare-preview/wrangler.protected.local.jsonc \
+  --outdir /tmp/phaircom-preview-dry-run
+```
+
+Only `workers_dev` and CLI metrics differ from the checked-in config. The
+staged asset set is still `index.html` and `_headers` only. Do not commit the
+override or point automatic deployment at it. A live promotion still
+requires an authorized Cloudflare deployment session in the correct account.
+Record the commit and deployed version, then repeat the signed-out and
+signed-in checks above. A local dry run is not evidence of live Access.
