@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>PhairCom M0B – Händewaschen</title>
+<title>PhairCom M0B · Routinen</title>
 <style>
   :root {
     --linen: #f4efe6;
@@ -24,9 +24,9 @@
     color: var(--text);
     font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  button, input { font: inherit; }
+  button, input, select { font: inherit; }
   button, a { -webkit-tap-highlight-color: transparent; }
-  button:focus-visible, a:focus-visible, input:focus-visible {
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
     outline: 3px solid var(--fokus);
     outline-offset: 3px;
   }
@@ -138,7 +138,7 @@
   .field { display: grid; gap: 7px; margin-bottom: 18px; }
   .field label { font-weight: 750; }
   .field small, .help { color: #596464; font-size: .88rem; }
-  input[type="text"] {
+  input[type="text"], select {
     width: 100%;
     min-width: 0;
     min-height: 46px;
@@ -228,7 +228,7 @@
 
     <section class="hero" aria-labelledby="page-title">
       <p class="eyebrow">Browser-Prototyp</p>
-      <h1 id="page-title">Hände waschen</h1>
+      <h1 id="page-title">Meine Routinen</h1>
       <p class="intro">Eine kleine, rein lokale Browserversion zum Ausprobieren einer Vorlage und ihrer druckbaren Kopie. Ohne Anmeldung oder Internetverbindung.</p>
       <p class="notice"><strong>Nur auf diesem Gerät.</strong> Speichern übernimmt eine Kopie in dieses Browserprofil, wenn der Browser es zulässt. Nicht gespeicherte Änderungen gehen beim Schließen verloren. Die Vorlage bleibt unverändert.</p>
     </section>
@@ -240,6 +240,11 @@
             <p class="tag">Original · schreibgeschützt</p>
             <h2 id="original-heading">Eingebaute Vorlage</h2>
           </div>
+        </div>
+        <div class="field">
+          <label for="template-select">Vorlage</label>
+          <select id="template-select" aria-describedby="template-select-help"></select>
+          <small id="template-select-help">Wähle eine der sechs eingebauten Vorlagen.</small>
         </div>
         <h3 class="routine-title" id="original-title">Hände waschen</h3>
         <ol class="steps" id="original-steps"></ol>
@@ -255,7 +260,7 @@
             <h2 id="copy-heading">Routine bearbeiten</h2>
           </div>
         </div>
-        <p class="help">Ein bis acht Schritte. Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage mit ihren fünf Schritten bleibt unverändert.</p>
+        <p class="help">Ein bis acht Schritte. Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage bleibt unverändert.</p>
         <div class="field">
           <label for="copy-title">Titel</label>
           <input id="copy-title" type="text" maxlength="60" autocomplete="off" aria-describedby="copy-title-help">
@@ -308,22 +313,86 @@
 <script>
 "use strict";
 
-const ORIGINAL = Object.freeze({
-  title: "Hände waschen",
-  steps: Object.freeze([
-    "Hände nass machen",
-    "Seife nehmen",
-    "Hände einseifen",
-    "Abspülen",
-    "Abtrocknen"
-  ])
-});
+const TEMPLATE_DEFS = Object.freeze([
+  Object.freeze({
+    id: "wash-hands",
+    title: "Hände waschen",
+    steps: Object.freeze([
+      "Hände nass machen",
+      "Seife nehmen",
+      "Hände einseifen",
+      "Abspülen",
+      "Abtrocknen"
+    ])
+  }),
+  Object.freeze({
+    id: "using-the-toilet",
+    title: "Auf die Toilette gehen",
+    steps: Object.freeze([
+      "Zur Toilette gehen",
+      "Kleidung richten",
+      "Die Toilette benutzen",
+      "Sich sauber machen",
+      "Kleidung wieder richten",
+      "Spülen",
+      "Hände waschen"
+    ])
+  }),
+  Object.freeze({
+    id: "brushing-teeth",
+    title: "Zähne putzen",
+    steps: Object.freeze([
+      "Bürste und Zahnpasta nehmen",
+      "Zahnpasta auftragen",
+      "Zähne putzen",
+      "Ausspucken",
+      "Bürste wegräumen"
+    ])
+  }),
+  Object.freeze({
+    id: "leaving-home",
+    title: "Von zu Hause losgehen",
+    steps: Object.freeze([
+      "Sachen einpacken",
+      "Schuhe anziehen",
+      "Jacke anziehen, falls nötig",
+      "Schlüssel mitnehmen, falls nötig",
+      "Losgehen"
+    ])
+  }),
+  Object.freeze({
+    id: "getting-a-snack-ready",
+    title: "Jause vorbereiten",
+    steps: Object.freeze([
+      "Hände waschen",
+      "Essen und Getränk auswählen",
+      "Einen Teller oder eine Dose holen",
+      "Die Jause vorbereiten",
+      "Den Platz aufräumen"
+    ])
+  }),
+  Object.freeze({
+    id: "coming-home",
+    title: "Nach Hause kommen",
+    steps: Object.freeze([
+      "Hereinkommen",
+      "Schlüssel ablegen",
+      "Schuhe und Jacke wegräumen",
+      "Tasche abstellen"
+    ])
+  })
+]);
 
 let nextStepId = 1;
-const state = { copy: null, undoAction: null };
+const state = {
+  currentTemplateId: "wash-hands",
+  copy: null,
+  undoAction: null,
+  drafts: new Map()
+};
 
 function createStep(text) {
-  return { id: nextStepId++, text: typeof text === "string" ? text : "" };
+  return { id: nextStepId++, text };
 }
 
 function setStatus(message) {
@@ -337,10 +406,16 @@ function createTextElement(tag, className, text) {
   return element;
 }
 
+function currentTemplate() {
+  return TEMPLATE_DEFS.find(template => template.id === state.currentTemplateId);
+}
+
 function renderOriginal() {
-  document.getElementById("original-title").textContent = ORIGINAL.title;
+  const template = currentTemplate();
+  document.getElementById("original-title").textContent = template.title;
   const list = document.getElementById("original-steps");
-  ORIGINAL.steps.forEach((step) => {
+  list.replaceChildren();
+  template.steps.forEach((step) => {
     const item = document.createElement("li");
     item.textContent = step;
     list.appendChild(item);
@@ -540,11 +615,11 @@ function moveStep(index, direction) {
   setStatus(`Schritt „${moved.text.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
 }
 
-function createRoutineStorage(getStore) {
+function createRoutineStorage(getStore, templateId) {
   "use strict";
 
-  const KEY = "phaircom.m0.routine.wash-hands.v1";
-  const TEMPLATE_ID = "wash-hands";
+  const knownTemplate = TEMPLATE_DEFS.some(template => template.id === templateId);
+  const KEY = knownTemplate ? `phaircom.m0.routine.${templateId}.v1` : null;
   const SCHEMA_VERSION = 1;
   const MAX_RAW_LENGTH = 6144;
   const STORED_KEYS = ["schemaVersion", "templateId", "title", "steps"];
@@ -564,7 +639,7 @@ function createRoutineStorage(getStore) {
       if (!record || typeof record !== "object" || Array.isArray(record) ||
           Object.keys(record).length !== STORED_KEYS.length ||
           !STORED_KEYS.every(key => Object.hasOwn(record, key)) ||
-          record.schemaVersion !== SCHEMA_VERSION || record.templateId !== TEMPLATE_ID) return null;
+          record.schemaVersion !== SCHEMA_VERSION || record.templateId !== templateId) return null;
       return validateCopy(record);
     } catch {
       return null;
@@ -573,6 +648,7 @@ function createRoutineStorage(getStore) {
 
   return {
     read() {
+      if (!KEY) return { status: "unavailable" };
       try {
         const raw = getStore().getItem(KEY);
         if (raw === null) return { status: "empty" };
@@ -583,13 +659,18 @@ function createRoutineStorage(getStore) {
       }
     },
     save(copy) {
+      if (!KEY) return { status: "unavailable" };
       const valid = validateCopy(copy);
       if (!valid) return { status: "invalid" };
       try {
         const store = getStore();
         const raw = store.getItem(KEY);
         if (raw !== null && !parseStoredRecord(raw)) return { status: "conflict" };
-        const serialized = JSON.stringify({ schemaVersion: SCHEMA_VERSION, templateId: TEMPLATE_ID, ...valid });
+        const serialized = JSON.stringify({
+          schemaVersion: SCHEMA_VERSION,
+          templateId: templateId,
+          ...valid
+        });
         if (serialized.length > MAX_RAW_LENGTH) return { status: "invalid" };
         store.setItem(KEY, serialized);
         return { status: "ok" };
@@ -598,6 +679,7 @@ function createRoutineStorage(getStore) {
       }
     },
     clear() {
+      if (!KEY) return { status: "unavailable" };
       try {
         getStore().removeItem(KEY);
         return { status: "ok" };
@@ -608,16 +690,36 @@ function createRoutineStorage(getStore) {
   };
 }
 
-function openCopy(copy, focusTitle) {
-  state.copy = {
+function storageFor(templateId) {
+  return createRoutineStorage(() => window.localStorage, templateId);
+}
+
+function makeEditableCopy(copy) {
+  return {
     title: copy.title,
-    steps: copy.steps.map(createStep)
+    steps: copy.steps.map(step => createStep(step))
   };
-  state.undoAction = null;
+}
+
+function showEditor() {
   document.getElementById("copy-area").hidden = false;
   document.getElementById("editor").hidden = false;
   document.getElementById("print-sheet").hidden = false;
   document.getElementById("copy-button").textContent = "Zur bearbeiteten Kopie";
+}
+
+function hideEditor() {
+  document.getElementById("copy-area").hidden = true;
+  document.getElementById("editor").hidden = true;
+  document.getElementById("print-sheet").hidden = true;
+  document.getElementById("copy-button").textContent = "Vorlage kopieren";
+}
+
+function openCopy(templateId, copy, focusTitle) {
+  state.currentTemplateId = templateId;
+  state.copy = makeEditableCopy(copy);
+  state.undoAction = null;
+  showEditor();
   const titleInput = document.getElementById("copy-title");
   titleInput.value = state.copy.title;
   renderStepEditors();
@@ -625,35 +727,80 @@ function openCopy(copy, focusTitle) {
   if (focusTitle) titleInput.focus();
 }
 
+function captureDraft() {
+  if (!state.copy) return;
+  state.drafts.set(state.currentTemplateId, {
+    copy: state.copy,
+    undoAction: state.undoAction
+  });
+}
+
+function loadTemplate(templateId) {
+  const template = TEMPLATE_DEFS.find(item => item.id === templateId);
+  if (!template) return;
+
+  state.currentTemplateId = templateId;
+  document.getElementById("template-select").value = templateId;
+  renderOriginal();
+  document.getElementById("save-status").textContent = "";
+  setStatus("");
+
+  const note = document.getElementById("storage-note");
+  const draft = state.drafts.get(templateId);
+  const stored = storageFor(templateId).read();
+  document.getElementById("forget-button").hidden =
+    stored.status !== "ok" && stored.status !== "invalid";
+
+  if (draft) {
+    state.copy = draft.copy;
+    state.undoAction = draft.undoAction;
+    showEditor();
+    document.getElementById("copy-title").value = state.copy.title;
+    renderStepEditors();
+    renderPreview();
+    note.textContent = stored.status === "ok"
+      ? "Die Bearbeitung dieser Vorlage wurde beim Vorlagenwechsel beibehalten."
+      : "Die ungespeicherte Bearbeitung dieser Vorlage wurde beibehalten.";
+    return;
+  }
+
+  state.copy = null;
+  state.undoAction = null;
+  hideEditor();
+
+  if (stored.status === "ok") {
+    openCopy(templateId, stored.copy, false);
+    note.textContent = "Lokal gespeicherte Kopie wurde geöffnet.";
+  } else if (stored.status === "invalid") {
+    note.textContent = "Die gespeicherte Kopie ist nicht lesbar. Sie wurde nicht verändert.";
+  } else if (stored.status === "unavailable") {
+    note.textContent = "Lokales Speichern ist in diesem Browser nicht verfügbar. PDF und DOCX bleiben möglich.";
+  } else {
+    note.textContent = "";
+  }
+}
+
 function copyTemplate() {
   if (state.copy) {
     document.getElementById("copy-title").focus();
     return;
   }
-  openCopy(ORIGINAL, true);
-}
-
-function showStoredCopy() {
-  const result = localRoutineStorage.read();
-  const note = document.getElementById("storage-note");
-  document.getElementById("forget-button").hidden = result.status !== "ok" && result.status !== "invalid";
-  if (result.status === "ok") {
-    openCopy(result.copy, false);
-    note.textContent = "Lokal gespeicherte Kopie wurde geöffnet.";
-  } else if (result.status === "invalid") {
-    note.textContent = "Die gespeicherte Kopie ist nicht lesbar. Sie wurde nicht verändert.";
-  } else if (result.status === "unavailable") {
-    note.textContent = "Lokales Speichern ist in diesem Browser nicht verfügbar. PDF und DOCX bleiben möglich.";
-  }
+  const template = currentTemplate();
+  openCopy(template.id, { title: template.title, steps: template.steps }, true);
+  captureDraft();
 }
 
 function saveCopy() {
   if (!state.copy) return;
-  const result = localRoutineStorage.save({ title: state.copy.title, steps: state.copy.steps.map(step => step.text) });
+  const result = storageFor(state.currentTemplateId).save({
+    title: state.copy.title,
+    steps: state.copy.steps.map(step => step.text)
+  });
   const status = document.getElementById("save-status");
   if (result.status === "ok") {
     status.textContent = "Kopie lokal gespeichert.";
     document.getElementById("forget-button").hidden = false;
+    captureDraft();
   } else if (result.status === "conflict") {
     status.textContent = "Die nicht lesbare gespeicherte Kopie wurde nicht überschrieben.";
   } else {
@@ -663,7 +810,7 @@ function saveCopy() {
 
 function forgetCopy() {
   if (!window.confirm("Gespeicherte Kopie aus diesem Browserprofil entfernen? Eine geöffnete Bearbeitung bleibt bestehen.")) return;
-  const result = localRoutineStorage.clear();
+  const result = storageFor(state.currentTemplateId).clear();
   const note = document.getElementById("storage-note");
   if (result.status !== "ok") {
     note.textContent = "Die gespeicherte Kopie konnte nicht entfernt werden.";
@@ -874,20 +1021,31 @@ function downloadDocx() {
 }
 
 document.getElementById("copy-button").addEventListener("click", copyTemplate);
+document.getElementById("template-select").addEventListener("change", (event) => {
+  captureDraft();
+  loadTemplate(event.target.value);
+});
 document.getElementById("add-step-button").addEventListener("click", addStep);
 document.getElementById("undo-structure-button").addEventListener("click", undoStructuralChange);
 document.getElementById("print-button").addEventListener("click", requestPrint);
 document.getElementById("docx-button").addEventListener("click", downloadDocx);
-const localRoutineStorage = createRoutineStorage(() => window.localStorage);
 document.getElementById("copy-title").addEventListener("input", (event) => {
+  if (!state.copy) return;
   state.copy.title = event.target.value;
   document.getElementById("save-status").textContent = "";
   renderPreview();
 });
 document.getElementById("save-button").addEventListener("click", saveCopy);
 document.getElementById("forget-button").addEventListener("click", forgetCopy);
-renderOriginal();
-showStoredCopy();
+
+const templateSelect = document.getElementById("template-select");
+TEMPLATE_DEFS.forEach(template => {
+  const option = document.createElement("option");
+  option.value = template.id;
+  option.textContent = template.title;
+  templateSelect.appendChild(option);
+});
+loadTemplate(state.currentTemplateId);
 </script>
 </body>
 </html>
