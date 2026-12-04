@@ -21,11 +21,14 @@ async function smokeTemplates() {
     const options = await select.evaluate(el => [...el.options].map(x => ({ id:x.value, title:x.text })));
     assert.equal(options.length, 6);
     assert.equal(defaultId, "wash-hands");
+    const originals = new Map();
     for (const opt of options) {
       await select.selectOption(opt.id);
       assert.equal(await page.locator("#original-title").innerText(), opt.title);
-      const n = await page.locator("#original-steps li").count();
-      assert(n >= 4 && n <= 7);
+      const steps = await page.locator("#original-steps li").allTextContents();
+      assert(steps.length >= 9 && steps.length <= 15);
+      assert(steps.every(step => step.length > 0 && step.length <= 60));
+      originals.set(opt.id, steps);
     }
 
     const toilet = options.find(x => /toilette/i.test(x.title));
@@ -51,13 +54,21 @@ async function smokeTemplates() {
     assert.equal(await title.inputValue(), "Waschbeispiel gespeichert");
     await select.selectOption(toilet.id);
     assert.equal(await title.inputValue(), "Toilettenbeispiel gespeichert");
-    assert.equal(await page.locator("#original-steps li").count(), 7);
+    const toiletSteps = originals.get(toilet.id);
+    assert.equal(toiletSteps.length, 15);
+    assert(toiletSteps.some(step => /spülen/.test(step)) && toiletSteps.some(step => /Seife/.test(step)));
+    assert.deepEqual(await page.locator("#original-steps li").allTextContents(), toiletSteps);
 
     const pdf = join(temp, "routine.pdf");
     await page.pdf({ path: pdf, preferCSSPageSize: true });
     const text = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
     assert.match(text, /Toilettenbeispiel gespeichert/);
     assert.doesNotMatch(text, /Waschbeispiel/);
+    const compact = value => value.replace(/\s+/gu, "");
+    assert.equal(compact(text), compact([
+      "Toilettenbeispiel gespeichert",
+      ...toiletSteps.map((value, i) => `${i + 1}. ${value}`)
+    ].join(" ")));
     const awaiting = page.waitForEvent("download");
     await page.getByRole("button", { name: "DOCX herunterladen" }).click();
     const file = await awaiting;

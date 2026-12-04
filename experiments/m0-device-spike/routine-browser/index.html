@@ -273,7 +273,9 @@
             <h2 id="copy-heading">Routine bearbeiten</h2>
           </div>
         </div>
-        <p class="help">Ein bis acht Schritte. Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage bleibt unverändert.</p>
+        <p class="help">Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage bleibt unverändert.</p>
+        <p id="step-count" class="help"></p>
+        <p class="help"><a href="#editor">Zur Druckvorschau und zum Export</a></p>
         <div class="field">
           <label for="copy-title">Titel</label>
           <input id="copy-title" type="text" maxlength="60" autocomplete="off" aria-describedby="copy-title-help">
@@ -341,11 +343,17 @@ const TEMPLATE_DEFS = Object.freeze([
     id: "wash-hands",
     title: "Hände waschen",
     steps: Object.freeze([
-      "Hände nass machen",
-      "Seife nehmen",
-      "Hände einseifen",
-      "Abspülen",
-      "Abtrocknen"
+      "Den Wasserhahn aufdrehen",
+      "Die Hände nass machen",
+      "Seife in die Hand geben",
+      "Die Handflächen aneinander reiben",
+      "Beide Handrücken einseifen",
+      "Zwischen den Fingern reiben",
+      "Beide Daumen einseifen",
+      "Die Fingerkuppen an den Handflächen reiben",
+      "Die Seife abspülen",
+      "Den Wasserhahn zudrehen",
+      "Die Hände abtrocknen"
     ])
   }),
   Object.freeze({
@@ -353,59 +361,93 @@ const TEMPLATE_DEFS = Object.freeze([
     title: "Auf die Toilette gehen",
     steps: Object.freeze([
       "Zur Toilette gehen",
-      "Kleidung richten",
+      "Die Tür schließen, wenn du möchtest",
+      "Die Hose öffnen, falls nötig",
+      "Hose und Unterwäsche hinunterziehen",
+      "Auf die Toilette setzen",
       "Die Toilette benutzen",
-      "Sich sauber machen",
-      "Kleidung wieder richten",
-      "Spülen",
-      "Hände waschen"
+      "Sich mit Toilettenpapier abwischen",
+      "Hose und Unterwäsche hochziehen",
+      "Die Hose schließen, falls nötig",
+      "Den Spülknopf drücken",
+      "Auf dem Weg zum Waschbecken die Tür bei Bedarf öffnen",
+      "Die Hände nass machen",
+      "Die Hände mit Seife einreiben",
+      "Die Seife abspülen",
+      "Die Hände abtrocknen"
     ])
   }),
   Object.freeze({
     id: "brushing-teeth",
     title: "Zähne putzen",
     steps: Object.freeze([
-      "Bürste und Zahnpasta nehmen",
-      "Zahnpasta auftragen",
-      "Zähne putzen",
-      "Ausspucken",
-      "Bürste wegräumen"
+      "Die Zahnbürste aus dem Becher nehmen",
+      "Zahnpasta auf die Zahnbürste geben",
+      "Den Mund öffnen",
+      "Die oberen Zähne außen putzen",
+      "Die unteren Zähne außen putzen",
+      "Die oberen Zähne innen putzen",
+      "Die unteren Zähne innen putzen",
+      "Die oberen Kauflächen putzen",
+      "Die unteren Kauflächen putzen",
+      "Die Zahnpasta ausspucken",
+      "Die Zahnbürste abspülen",
+      "Die Zahnbürste zurück in den Becher stellen"
     ])
   }),
   Object.freeze({
     id: "leaving-home",
     title: "Von zu Hause losgehen",
     steps: Object.freeze([
-      "Sachen einpacken",
-      "Schuhe anziehen",
-      "Jacke anziehen, falls nötig",
-      "Schlüssel mitnehmen, falls nötig",
-      "Losgehen"
+      "Nachsehen, was du mitnehmen willst",
+      "Die Trinkflasche einpacken",
+      "Die Jause einpacken, wenn du eine brauchst",
+      "Den Schlüssel einstecken",
+      "Die Schuhe anziehen",
+      "Bei Bedarf die Jacke anziehen",
+      "Die Tasche nehmen",
+      "Die Wohnungstür öffnen",
+      "Aus der Wohnung gehen",
+      "Die Tür hinter dir schließen",
+      "Die Tür bei Bedarf zusperren"
     ])
   }),
   Object.freeze({
     id: "getting-a-snack-ready",
     title: "Jause vorbereiten",
     steps: Object.freeze([
-      "Hände waschen",
-      "Essen und Getränk auswählen",
-      "Einen Teller oder eine Dose holen",
-      "Die Jause vorbereiten",
-      "Den Platz aufräumen"
+      "Die Hände waschen",
+      "Einen Teller holen",
+      "Eine Scheibe Brot auf den Teller legen",
+      "Einen Belag auswählen, den du essen möchtest",
+      "Den Belag auf das Brot legen",
+      "Ein Glas oder einen Becher holen",
+      "Wasser eingießen",
+      "Den Teller zum Tisch bringen",
+      "Das Getränk zum Tisch bringen",
+      "Die Zutaten wieder wegräumen",
+      "Den Arbeitsplatz abwischen"
     ])
   }),
   Object.freeze({
     id: "coming-home",
     title: "Nach Hause kommen",
     steps: Object.freeze([
-      "Hereinkommen",
-      "Schlüssel ablegen",
-      "Schuhe und Jacke wegräumen",
-      "Tasche abstellen"
+      "Die Tür aufsperren, falls sie versperrt ist",
+      "Die Tür öffnen",
+      "Hineingehen",
+      "Die Tür hinter dir schließen",
+      "Den Schlüssel an seinen Platz legen",
+      "Die Tasche abstellen",
+      "Die Schuhe ausziehen",
+      "Die Schuhe an ihren Platz stellen",
+      "Die Jacke aufhängen, falls du eine anhast",
+      "Die Hände waschen"
     ])
   })
 ]);
 
+const ROUTINE_MAX_STEPS = 16;
 let nextStepId = 1;
 const state = {
   currentTemplateId: "wash-hands",
@@ -540,7 +582,8 @@ function makeMoveButton(label, action, index) {
 function updateStructuralControls() {
   const addButton = document.getElementById("add-step-button");
   const undoButton = document.getElementById("undo-structure-button");
-  addButton.disabled = state.copy.steps.length >= 8;
+  addButton.disabled = state.copy.steps.length >= ROUTINE_MAX_STEPS;
+  document.getElementById("step-count").textContent = `Schritte: ${state.copy.steps.length} von ${ROUTINE_MAX_STEPS}`;
   undoButton.disabled = !state.undoAction;
   document.querySelectorAll('[data-action="remove"]').forEach((button) => {
     button.disabled = state.copy.steps.length <= 1;
@@ -603,8 +646,8 @@ function renderStepEditors() {
 
 function addStep() {
   if (!state.copy) return;
-  if (state.copy.steps.length >= 8) {
-    setStatus("Es sind bereits acht Schritte vorhanden.");
+  if (state.copy.steps.length >= ROUTINE_MAX_STEPS) {
+    setStatus(`Die Kopie hat bereits ${ROUTINE_MAX_STEPS} Schritte.`);
     return;
   }
 
@@ -705,12 +748,13 @@ function createRoutineStorage(getStore, templateId) {
   const knownTemplate = TEMPLATE_DEFS.some(template => template.id === templateId);
   const KEY = knownTemplate ? `phaircom.m0.routine.${templateId}.v1` : null;
   const SCHEMA_VERSION = 1;
-  const MAX_RAW_LENGTH = 6144;
+  // A full routine can contain JSON escapes for each text character.
+  const MAX_RAW_LENGTH = 10240;
   const STORED_KEYS = ["schemaVersion", "templateId", "title", "steps"];
 
   function validateCopy(copy) {
     if (!copy || typeof copy.title !== "string" || copy.title.length > 60 ||
-        !Array.isArray(copy.steps) || copy.steps.length < 1 || copy.steps.length > 8) return null;
+        !Array.isArray(copy.steps) || copy.steps.length < 1 || copy.steps.length > ROUTINE_MAX_STEPS) return null;
     const steps = Array.from(copy.steps);
     if (!steps.every(step => typeof step === "string" && step.length <= 90)) return null;
     return { title: copy.title, steps };

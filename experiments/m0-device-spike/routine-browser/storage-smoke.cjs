@@ -23,6 +23,7 @@ async function smokeStorage() {
     let page = context.pages()[0];
     await page.goto(url);
     await page.getByRole("button", { name: "Vorlage kopieren" }).click();
+    const original = await page.locator("#original-steps li").allTextContents();
     await title(page).fill("Lokal gesicherte Beispielroutine");
     await page.getByRole("button", { name: "Schritt 2: Nach oben" }).click();
     assert.equal(await page.evaluate(k => window.localStorage.getItem(k), key), null);
@@ -35,8 +36,8 @@ async function smokeStorage() {
     page = context.pages()[0];
     await page.goto(url);
     assert.equal(await title(page).inputValue(), "Lokal gesicherte Beispielroutine");
-    assert.equal(await page.locator("#preview-steps li").first().innerText(), "Seife nehmen");
-    assert.equal(await page.locator("#original-steps li").first().innerText(), "Hände nass machen");
+    assert.equal(await page.locator("#preview-steps li").first().innerText(), original[1]);
+    assert.equal(await page.locator("#original-steps li").first().innerText(), original[0]);
     const forget = page.getByRole("button", { name: "Gespeicherte Kopie entfernen" });
     await forget.click();
     await page.getByRole("button", { name: "Abbrechen", exact: true }).click();

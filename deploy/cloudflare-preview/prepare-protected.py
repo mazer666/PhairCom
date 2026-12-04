@@ -15,13 +15,16 @@ def unique_keys(pairs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--confirm-owner-access", action="store_true",
-                        help="You verified owner-only Access on the exact existing Worker URL.")
+    route = parser.add_mutually_exclusive_group(required=True)
+    route.add_argument("--confirm-owner-access", action="store_true",
+                       help="You verified owner-only Access on the exact existing Worker URL.")
+    route.add_argument("--confirm-public-demo-route", action="store_true",
+                       help="You verified the existing public demo URL and this promotion is authorized.")
     parser.add_argument("--public-demo", action="store_true",
-                        help="Stage the explicitly approved public demo copy, while Access is still enabled.")
+                        help="Stage the explicitly approved public-demo copy.")
     args = parser.parse_args()
-    if not args.confirm_owner_access:
-        parser.error("Verify owner-only Access first. This tool cannot check it for you.")
+    if args.confirm_public_demo_route and not args.public_demo:
+        parser.error("Use --public-demo for an already public route. No private copy may be staged there.")
 
     here = Path(__file__).resolve().parent
     baseline = here / "wrangler.jsonc"

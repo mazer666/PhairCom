@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
 
 const compact = text => text.replace(/\s+/gu, "");
 const title = "Außentest & überprüfbare Reihenfolge";
-const fixture = Array.from({ length: 8 }, (_, index) =>
+const fixture = Array.from({ length: 16 }, (_, index) =>
   `ÄÖ-${index + 1}: ${"W".repeat(78)} & Ö${index + 1}`.slice(0, 90)
 );
 const expected = [fixture[1], fixture[0], ...fixture.slice(2)];
@@ -37,7 +37,7 @@ const expected = [fixture[1], fixture[0], ...fixture.slice(2)];
     await page.locator("#copy-button").click();
     const preview = page.locator("#preview-steps li");
     const original = await page.locator("#original-steps li").allTextContents();
-    for (let count = await preview.count(); count < 8; count += 1) {
+    for (let count = await preview.count(); count < 16; count += 1) {
       await page.locator("#add-step-button").click();
     }
     await page.locator("#copy-title").fill(title);
@@ -59,7 +59,8 @@ const expected = [fixture[1], fixture[0], ...fixture.slice(2)];
     const pdf = join(temp, "routine.pdf");
     await page.pdf({ path: pdf, preferCSSPageSize: true });
     const metadata = execFileSync("pdfinfo", [pdf], { encoding: "utf8" });
-    assert.match(metadata, /^Pages:\s+2$/mu);
+    const pages = Number(/^Pages:\s+(\d+)$/mu.exec(metadata)?.[1]);
+    assert(pages >= 3, "Long routines must paginate across A4 sheets");
     const size = metadata.match(/^Page size:\s+([\d.]+) x ([\d.]+)/mu);
     assert(size && Math.abs(+size[1] - 595.28) < 1 && Math.abs(+size[2] - 841.89) < 1);
     const pdfText = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
@@ -72,7 +73,7 @@ const expected = [fixture[1], fixture[0], ...fixture.slice(2)];
     execFileSync("python3", [join(__dirname, "check-docx.py"), docx, JSON.stringify([title, ...expected])]);
     assert.deepEqual(network, []);
     assert.deepEqual(errors, []);
-    console.log("PASS: saved eight-step copy, 320px offline layout, ordered preview, two A4 PDF pages and matching editable DOCX.");
+    console.log("PASS: saved 16-step copy, 320px offline layout, ordered preview, multi-page A4 PDF and matching editable DOCX.");
   } finally {
     await browser.close();
     rmSync(temp, { recursive: true, force: true });

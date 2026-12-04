@@ -43,3 +43,10 @@ not to enter personal or sensitive data. It does not publish by itself.
 Keep extra Worker preview URLs disabled. Remove Access only from the demo
 after verifying the new deployment and then verify the exact public URL
 works without authentication. The public demo is not a product release.
+
+For a subsequent explicitly approved update to the **already public** demo,
+verify the same production URL and that additional preview URLs remain off.
+Use `--confirm-public-demo-route --public-demo` instead. The override still
+enables only the exact existing Worker URL and never opens previews. Limit
+any Git build to the selected reviewed commit, turn automatic builds off
+again, and verify the live result without a session.

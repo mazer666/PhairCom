@@ -57,7 +57,7 @@ const { chromium, firefox, webkit } = require("playwright");
     await select.selectOption(template);
     const original = page.locator("#original-steps li");
     const expectedSteps = await original.allTextContents();
-    assert(expectedSteps.length > 1 && expectedSteps.length < 8);
+    assert(expectedSteps.length > 1 && expectedSteps.length < 16);
     await page.getByRole("button", { name: "Vorlage kopieren", exact: true }).click();
     const title = page.getByRole("textbox", { name: "Titel", exact: true });
     const exampleTitle = "Testroutine fürs WC – Übung";

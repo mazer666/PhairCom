@@ -22,30 +22,33 @@ async function smokeSteps() {
     const remove = n => page.getByRole("button", { name: new RegExp(`Schritt ${n}.*(entfernen|löschen)`, "i") });
     const preview = page.locator("#preview-steps li");
 
+    const count = await preview.count();
+    const last = count + 1;
+    const originalSecond = await step(2).inputValue();
     await add.focus();
     await page.keyboard.press("Enter");
-    assert.equal(await step(6).evaluate(el => el === document.activeElement), true);
-    await step(6).fill("Mit einem Tuch nachwischen");
+    assert.equal(await step(last).evaluate(el => el === document.activeElement), true);
+    await step(last).fill("Mit einem Tuch nachwischen");
     await remove(2).click();
-    assert.equal(await preview.count(), 5);
+    assert.equal(await preview.count(), count);
     await step(1).fill("Hände gründlich nass machen");
     await undo.click();
-    assert.equal(await preview.count(), 6);
-    assert.equal(await step(2).inputValue(), "Seife nehmen");
+    assert.equal(await preview.count(), last);
+    assert.equal(await step(2).inputValue(), originalSecond);
     assert.equal(await step(1).inputValue(), "Hände gründlich nass machen");
-    assert.equal(await step(6).inputValue(), "Mit einem Tuch nachwischen");
-    await page.getByRole("button", { name: "Schritt 6: Nach oben" }).click();
-    assert.equal(await step(5).inputValue(), "Mit einem Tuch nachwischen");
+    assert.equal(await step(last).inputValue(), "Mit einem Tuch nachwischen");
+    await page.getByRole("button", { name: `Schritt ${last}: Nach oben` }).click();
+    assert.equal(await step(last - 1).inputValue(), "Mit einem Tuch nachwischen");
     await undo.click();
-    assert.equal(await step(6).inputValue(), "Mit einem Tuch nachwischen");
-    assert.equal(await page.locator("#original-steps li").count(), 5);
+    assert.equal(await step(last).inputValue(), "Mit einem Tuch nachwischen");
+    assert.equal(await page.locator("#original-steps li").count(), count);
 
     await page.getByRole("button", { name: "Kopie lokal speichern" }).click();
     await page.reload();
-    assert.equal(await step(6).inputValue(), "Mit einem Tuch nachwischen");
+    assert.equal(await step(last).inputValue(), "Mit einem Tuch nachwischen");
     const pdf = join(temp, "six-steps.pdf");
     await page.pdf({ path: pdf, preferCSSPageSize: true });
-    assert.match(execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" }), /6\. Mit einem Tuch nachwischen/);
+    assert.match(execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" }), new RegExp(`${last}\\. Mit einem Tuch nachwischen`));
     const nextFile = page.waitForEvent("download");
     await page.getByRole("button", { name: "DOCX herunterladen" }).click();
     const file = await nextFile;
@@ -54,13 +57,13 @@ async function smokeSteps() {
     const expected = ["Hände waschen", ...await preview.allTextContents()];
     execFileSync("python3", [join(__dirname, "check-docx.py"), docx, JSON.stringify(expected)]);
 
-    await add.click();
-    await add.click();
-    assert.equal(await preview.count(), 8);
+    for (let i = last; i < 16; i++) await add.click();
+    assert.equal(await preview.count(), 16);
+    assert.equal(await page.locator("#step-count").innerText(), "Schritte: 16 von 16");
     assert(await add.isDisabled());
     await undo.click();
-    assert.equal(await preview.count(), 7);
-    for (let i = 7; i > 1; i--) await remove(i).click();
+    assert.equal(await preview.count(), 15);
+    for (let i = 15; i > 1; i--) await remove(i).click();
     assert.equal(await preview.count(), 1);
     assert(await remove(1).isDisabled());
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
@@ -73,7 +76,7 @@ async function smokeSteps() {
     assert.equal(await page.getByRole("textbox", { name: "Titel", exact: true }).inputValue(), old.title);
     assert.deepEqual(await preview.allTextContents(), old.steps);
     assert.deepEqual(errors, []);
-    console.log("PASS: keyboard add, remove and undo, move and undo, saved 6 steps after reload, PDF/DOCX content, 1–8 limits, 320px.");
+    console.log("PASS: keyboard add, remove and undo, move and undo, saved expanded copy after reload, PDF/DOCX content, 1–16 limits, 320px.");
   } finally {
     await browser.close();
     rmSync(temp, { recursive: true, force: true });
