@@ -246,6 +246,7 @@
           <label for="template-select">Vorlage</label>
           <select id="template-select" aria-describedby="template-select-help"></select>
           <small id="template-select-help">Wähle eine der sechs eingebauten Vorlagen.</small>
+          <small id="draft-warning" hidden>Mindestens eine Kopie ist noch nicht gespeichert. Speichere sie, bevor du diese Seite verlässt.</small>
         </div>
         <h3 class="routine-title" id="original-title">Hände waschen</h3>
         <ol class="steps" id="original-steps"></ol>
@@ -431,15 +432,50 @@ function exportSnapshot() {
   };
 }
 
+function storedCopyMatches(copy, storedCopy) {
+  return copy.title === storedCopy.title &&
+    copy.steps.length === storedCopy.steps.length &&
+    copy.steps.every((step, index) => step.text === storedCopy.steps[index]);
+}
+
+function isUnsavedCopy(templateId, copy) {
+  const stored = storageFor(templateId).read();
+  return stored.status !== "ok" || !storedCopyMatches(copy, stored.copy);
+}
+
+function warnBeforeLeaving(event) {
+  event.preventDefault();
+  event.returnValue = true; // Required by older browsers.
+}
+
+function updateDraftWarning() {
+  const { currentTemplateId, copy, drafts } = state;
+  let unsaved = !!copy && isUnsavedCopy(currentTemplateId, copy);
+  if (!unsaved) {
+    for (const [templateId, draft] of drafts) {
+      if (templateId !== currentTemplateId && isUnsavedCopy(templateId, draft.copy)) {
+        unsaved = true;
+        break;
+      }
+    }
+  }
+
+  const warning = document.getElementById("draft-warning");
+  if (warning.hidden !== unsaved) return;
+  warning.hidden = !unsaved;
+  document.getElementById("template-select").setAttribute("aria-describedby",
+    unsaved ? "template-select-help draft-warning" : "template-select-help");
+  if (unsaved) window.addEventListener("beforeunload", warnBeforeLeaving);
+  else window.removeEventListener("beforeunload", warnBeforeLeaving);
+}
+
 function updateLocalSaveStatus() {
   const { copy, currentTemplateId } = state;
   if (!copy) return;
   const stored = storageFor(currentTemplateId).read();
   let label = "Noch nicht lokal gespeichert.";
   if (stored.status === "ok") {
-    const matches = copy.title === stored.copy.title &&
-      copy.steps.length === stored.copy.steps.length &&
-      copy.steps.every((step, index) => step.text === stored.copy.steps[index]);
+    const matches = storedCopyMatches(copy, stored.copy);
     label = matches ? "Lokal gespeichert." : "Ungespeicherte Änderungen.";
   } else if (stored.status === "unavailable") {
     label = "Lokales Speichern ist nicht verfügbar.";
@@ -452,6 +488,7 @@ function updateLocalSaveStatus() {
 
 function renderPreview() {
   updateLocalSaveStatus();
+  updateDraftWarning();
   const { title, steps } = exportSnapshot();
   const previewTitle = document.getElementById("preview-title");
   const printTitle = document.getElementById("print-title");
@@ -804,6 +841,7 @@ function loadTemplate(templateId) {
   } else {
     note.textContent = "";
   }
+  updateDraftWarning();
 }
 
 function copyTemplate() {
@@ -833,6 +871,7 @@ function saveCopy() {
   } else {
     status.textContent = "Speichern hat nicht geklappt. Deine Bearbeitung bleibt offen; PDF und DOCX sind weiter möglich.";
   }
+  updateDraftWarning();
 }
 
 function forgetCopy() {
@@ -848,6 +887,7 @@ function forgetCopy() {
   document.getElementById("save-status").textContent = "";
   note.textContent = "Gespeicherte Kopie entfernt.";
   updateLocalSaveStatus();
+  updateDraftWarning();
 }
 
 function requestPrint() {

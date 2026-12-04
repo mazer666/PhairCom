@@ -45,6 +45,7 @@ async function smokeStorage() {
     page.once("dialog", dialog => dialog.accept());
     await forget.click();
     assert.equal(await title(page).inputValue(), "Lokal gesicherte Beispielroutine");
+    page.once("dialog", dialog => dialog.accept());
     await page.reload();
     assert.equal(await title(page).count(), 0);
     assert.equal(await page.evaluate(() => window.localStorage.getItem("other-key")), "unchanged");

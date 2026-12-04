@@ -39,6 +39,7 @@ const { pathToFileURL } = require("node:url");
     await check("Ungespeicherte Änderungen.");
     await page.locator("#undo-structure-button").click();
     await check("Lokal gespeichert.");
+    page.once("dialog", dialog => dialog.accept());
     await page.reload();
     await check("Lokal gespeichert.");
     page.once("dialog", dialog => dialog.accept());

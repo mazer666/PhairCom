@@ -45,6 +45,7 @@ async function smokeTemplates() {
     await select.selectOption(defaultId);
     assert.equal(await title.inputValue(), "Waschbeispiel nicht gespeichert");
     assert.equal(await page.locator("#original-title").innerText(), "Hände waschen");
+    page.once("dialog", dialog => dialog.accept());
     await page.reload();
     await select.selectOption(defaultId);
     assert.equal(await title.inputValue(), "Waschbeispiel gespeichert");

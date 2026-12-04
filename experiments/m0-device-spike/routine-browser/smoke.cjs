@@ -104,6 +104,7 @@ async function smoke() {
     await page.pdf({ path: maxPdf, preferCSSPageSize: true });
     const maxText = execFileSync("pdftotext", [maxPdf, "-"], { encoding: "utf8" });
     assert.equal((maxText.match(/W/g) || []).length, 510);
+    page.once("dialog", dialog => dialog.accept());
     await page.reload();
     assert.equal(await page.getByRole("textbox", { name: "Titel", exact: true }).count(), 0);
     assert.deepEqual(errors, []);

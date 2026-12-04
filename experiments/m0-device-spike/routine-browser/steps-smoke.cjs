@@ -68,6 +68,7 @@ async function smokeSteps() {
       steps: ["Eins", "Zwei", "Drei", "Vier", "Fünf"] };
     await page.evaluate(record => localStorage.setItem("phaircom.m0.routine.wash-hands.v1",
       JSON.stringify(record)), old);
+    page.once("dialog", dialog => dialog.accept());
     await page.reload();
     assert.equal(await page.getByRole("textbox", { name: "Titel", exact: true }).inputValue(), old.title);
     assert.deepEqual(await preview.allTextContents(), old.steps);
