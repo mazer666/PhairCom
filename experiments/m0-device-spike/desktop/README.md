@@ -21,7 +21,7 @@ Der Befehl erzeugt und prüft auf dem Mac ein lokales `.app`-Paket unter `deskto
 - **Physisches Gerät: NOT RUN.** Erststart ohne Netz aus dem Finder, 16 feste Zellen, alle fünf Designs, Tastatur und VoiceOver. App beenden und neu öffnen: gewähltes Design bleibt, letzte Äußerung nicht. macOS-/WebKit-Version, Gerätekategorie und Ergebnisse ohne Kennungen erfassen.
 - Lokale Stimme, Dateioperationen, Druck und Update-Recovery bleiben getrennte Aufgaben. Der Desktop-Spike erfüllt diese Kriterien nicht.
 
-Der optionale GitHub-Workflow ist ausschließlich manuell, auf dem Standard-Runner `macos-15` für das öffentliche Repository. Er prüft nur den Build und überträgt keine App-Artefakte. Ein Lauf dort ersetzt keinen echten Gerätetest.
+The manual [macOS runner test #2](https://github.com/mazer666/PhairCom/actions/runs/47377084252) passed on 4 December 2026: it built and started the ARM64 bundle and observed the embedded WebView load without publishing artifacts. See the [physical Mac device check](../../../docs/05-quality/device-spike/MACOS-DEVICE-CHECK.md) for the separate Finder, VoiceOver and Safari print cases.
 
 ## Linux-Starttest (getrennter Beleg)
 
