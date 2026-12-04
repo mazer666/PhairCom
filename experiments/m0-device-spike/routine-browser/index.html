@@ -127,7 +127,8 @@
     font-weight: 750;
     cursor: pointer;
   }
-  .button:hover { background: #103f42; }
+  .button:disabled { opacity: .6; cursor: default; }
+  .button:hover:not(:disabled) { background: #103f42; }
   .button.secondary { background: transparent; color: var(--petrol); }
   .button.secondary:hover { background: var(--petrol-hell); }
   .button.print { width: 100%; min-height: 50px; }
@@ -166,6 +167,7 @@
     font-weight: 800;
   }
   .step-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .structural-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
   .move-button { min-width: 118px; }
   .preview {
     margin-top: 20px;
@@ -253,13 +255,17 @@
             <h2 id="copy-heading">Routine bearbeiten</h2>
           </div>
         </div>
-        <p class="help">Fünf feste Schritte. Titel und kurze Beschriftungen sind direkt bearbeitbar.</p>
+        <p class="help">Ein bis acht Schritte. Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage mit ihren fünf Schritten bleibt unverändert.</p>
         <div class="field">
           <label for="copy-title">Titel</label>
           <input id="copy-title" type="text" maxlength="60" autocomplete="off" aria-describedby="copy-title-help">
           <small id="copy-title-help">Maximal 60 Zeichen. Der Titel wird auf A4 ausgegeben.</small>
         </div>
         <div id="step-editors"></div>
+        <div class="structural-controls" role="group" aria-label="Schritte bearbeiten">
+          <button class="button secondary" id="add-step-button" type="button">Schritt hinzufügen</button>
+          <button class="button secondary" id="undo-structure-button" type="button" disabled>Schrittänderung rückgängig</button>
+        </div>
         <button class="button" id="save-button" type="button">Kopie lokal speichern</button>
         <p id="save-status" class="status" role="status"></p>
       </section>
@@ -272,7 +278,7 @@
           <h2 id="print-heading">A4 · Hochformat · Graustufen</h2>
         </div>
       </div>
-      <p class="help">Auf dem Papier stehen nur der bearbeitete Titel und die fünf geordneten, nummerierten Schritte.</p>
+      <p class="help">Auf dem Papier stehen nur der bearbeitete Titel und die nummerierten Schritte in deiner Reihenfolge.</p>
       <div class="preview">
         <div class="paper-preview" aria-label="Vorschau des Druckergebnisses">
           <h3 id="preview-title">Hände waschen</h3>
@@ -313,7 +319,12 @@ const ORIGINAL = Object.freeze({
   ])
 });
 
-const state = { copy: null };
+let nextStepId = 1;
+const state = { copy: null, undoAction: null };
+
+function createStep(text) {
+  return { id: nextStepId++, text: typeof text === "string" ? text : "" };
+}
 
 function setStatus(message) {
   document.getElementById("status").textContent = message;
@@ -339,7 +350,7 @@ function renderOriginal() {
 function exportSnapshot() {
   return {
     title: state.copy.title.trim() || "Ohne Titel",
-    steps: state.copy.steps.map((step) => step.trim() || "Ohne Beschriftung")
+    steps: state.copy.steps.map((step) => step.text.trim() || "Ohne Beschriftung")
   };
 }
 
@@ -370,6 +381,26 @@ function makeMoveButton(label, action, index) {
   return button;
 }
 
+function updateStructuralControls() {
+  const addButton = document.getElementById("add-step-button");
+  const undoButton = document.getElementById("undo-structure-button");
+  addButton.disabled = state.copy.steps.length >= 8;
+  undoButton.disabled = !state.undoAction;
+  document.querySelectorAll('[data-action="remove"]').forEach((button) => {
+    button.disabled = state.copy.steps.length <= 1;
+  });
+}
+
+function makeRemoveButton(index) {
+  const button = createTextElement("button", "button secondary", "Schritt entfernen");
+  button.type = "button";
+  button.dataset.action = "remove";
+  button.dataset.step = String(index);
+  button.setAttribute("aria-label", `Schritt ${index + 1} entfernen`);
+  button.addEventListener("click", () => removeStep(index));
+  return button;
+}
+
 function renderStepEditors() {
   const container = document.getElementById("step-editors");
   container.replaceChildren();
@@ -387,11 +418,11 @@ function renderStepEditors() {
     input.id = `step-${index}`;
     input.type = "text";
     input.maxLength = 90;
-    input.value = step;
+    input.value = step.text;
     input.autocomplete = "off";
     input.setAttribute("aria-describedby", "step-length-help");
     input.addEventListener("input", () => {
-      state.copy.steps[index] = input.value;
+      state.copy.steps[index].text = input.value;
       document.getElementById("save-status").textContent = "";
       renderPreview();
     });
@@ -401,7 +432,8 @@ function renderStepEditors() {
     const controls = createTextElement("div", "step-controls");
     controls.append(
       makeMoveButton("Nach oben", "up", index),
-      makeMoveButton("Nach unten", "down", index)
+      makeMoveButton("Nach unten", "down", index),
+      makeRemoveButton(index)
     );
     row.appendChild(controls);
     container.appendChild(row);
@@ -410,6 +442,78 @@ function renderStepEditors() {
   const help = createTextElement("p", "help", "Jede Schrittbeschreibung ist auf 90 Zeichen begrenzt.");
   help.id = "step-length-help";
   container.appendChild(help);
+  updateStructuralControls();
+}
+
+function addStep() {
+  if (!state.copy) return;
+  if (state.copy.steps.length >= 8) {
+    setStatus("Es sind bereits acht Schritte vorhanden.");
+    return;
+  }
+
+  document.getElementById("save-status").textContent = "";
+  const step = createStep("");
+  state.copy.steps.push(step);
+  state.undoAction = { type: "add", stepId: step.id };
+  renderStepEditors();
+  renderPreview();
+
+  const input = document.getElementById(`step-${state.copy.steps.length - 1}`);
+  if (input) input.focus();
+  setStatus("Ein leerer Schritt wurde hinzugefügt.");
+}
+
+function removeStep(index) {
+  if (!state.copy) return;
+  if (state.copy.steps.length <= 1) {
+    setStatus("Mindestens ein Schritt muss erhalten bleiben.");
+    return;
+  }
+
+  document.getElementById("save-status").textContent = "";
+  const removed = state.copy.steps.splice(index, 1)[0];
+  state.undoAction = { type: "remove", index, step: removed };
+  renderStepEditors();
+  renderPreview();
+
+  const focusIndex = Math.min(index, state.copy.steps.length - 1);
+  const focusButton = document.querySelector(`[data-action="remove"][data-step="${focusIndex}"]`);
+  if (focusButton && !focusButton.disabled) {
+    focusButton.focus();
+  } else {
+    document.getElementById("add-step-button").focus();
+  }
+  setStatus(`Schritt „${removed.text.trim() || "ohne Beschriftung"}“ wurde entfernt.`);
+}
+
+function undoStructuralChange() {
+  if (!state.copy || !state.undoAction) return;
+
+  document.getElementById("save-status").textContent = "";
+  const action = state.undoAction;
+
+  if (action.type === "add") {
+    const index = state.copy.steps.findIndex((step) => step.id === action.stepId);
+    if (index >= 0) state.copy.steps.splice(index, 1);
+  } else if (action.type === "remove") {
+    const insertAt = Math.min(action.index, state.copy.steps.length);
+    state.copy.steps.splice(insertAt, 0, action.step);
+  } else if (action.type === "reorder") {
+    const currentIndex = state.copy.steps.findIndex((step) => step.id === action.stepId);
+    if (currentIndex >= 0) {
+      const [moved] = state.copy.steps.splice(currentIndex, 1);
+      state.copy.steps.splice(Math.min(action.fromIndex, state.copy.steps.length), 0, moved);
+    }
+  }
+
+  state.undoAction = null;
+  renderStepEditors();
+  renderPreview();
+  const restoredIndex = action.type === "reorder" ? action.fromIndex : action.index;
+  const focusTarget = action.type === "add" ? "add-step-button" : `step-${restoredIndex}`;
+  document.getElementById(focusTarget)?.focus();
+  setStatus("Die letzte Schrittänderung wurde rückgängig gemacht.");
 }
 
 function moveStep(index, direction) {
@@ -423,12 +527,17 @@ function moveStep(index, direction) {
   document.getElementById("save-status").textContent = "";
   const moved = state.copy.steps.splice(index, 1)[0];
   state.copy.steps.splice(target, 0, moved);
+  state.undoAction = {
+    type: "reorder",
+    stepId: moved.id,
+    fromIndex: index
+  };
   renderStepEditors();
   renderPreview();
 
   const focusButton = document.querySelector(`[data-action="${direction}"][data-step="${target}"]`);
   if (focusButton) focusButton.focus();
-  setStatus(`Schritt „${moved.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
+  setStatus(`Schritt „${moved.text.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
 }
 
 function createRoutineStorage(getStore) {
@@ -437,12 +546,12 @@ function createRoutineStorage(getStore) {
   const KEY = "phaircom.m0.routine.wash-hands.v1";
   const TEMPLATE_ID = "wash-hands";
   const SCHEMA_VERSION = 1;
-  const MAX_RAW_LENGTH = 4096;
+  const MAX_RAW_LENGTH = 6144;
   const STORED_KEYS = ["schemaVersion", "templateId", "title", "steps"];
 
   function validateCopy(copy) {
     if (!copy || typeof copy.title !== "string" || copy.title.length > 60 ||
-        !Array.isArray(copy.steps) || copy.steps.length !== 5) return null;
+        !Array.isArray(copy.steps) || copy.steps.length < 1 || copy.steps.length > 8) return null;
     const steps = Array.from(copy.steps);
     if (!steps.every(step => typeof step === "string" && step.length <= 90)) return null;
     return { title: copy.title, steps };
@@ -500,7 +609,11 @@ function createRoutineStorage(getStore) {
 }
 
 function openCopy(copy, focusTitle) {
-  state.copy = { title: copy.title, steps: copy.steps.slice() };
+  state.copy = {
+    title: copy.title,
+    steps: copy.steps.map(createStep)
+  };
+  state.undoAction = null;
   document.getElementById("copy-area").hidden = false;
   document.getElementById("editor").hidden = false;
   document.getElementById("print-sheet").hidden = false;
@@ -536,7 +649,7 @@ function showStoredCopy() {
 
 function saveCopy() {
   if (!state.copy) return;
-  const result = localRoutineStorage.save(state.copy);
+  const result = localRoutineStorage.save({ title: state.copy.title, steps: state.copy.steps.map(step => step.text) });
   const status = document.getElementById("save-status");
   if (result.status === "ok") {
     status.textContent = "Kopie lokal gespeichert.";
@@ -761,6 +874,8 @@ function downloadDocx() {
 }
 
 document.getElementById("copy-button").addEventListener("click", copyTemplate);
+document.getElementById("add-step-button").addEventListener("click", addStep);
+document.getElementById("undo-structure-button").addEventListener("click", undoStructuralChange);
 document.getElementById("print-button").addEventListener("click", requestPrint);
 document.getElementById("docx-button").addEventListener("click", downloadDocx);
 const localRoutineStorage = createRoutineStorage(() => window.localStorage);
