@@ -474,6 +474,7 @@ function makeMoveButton(label, action, index) {
   button.dataset.action = action;
   button.dataset.step = String(index);
   button.setAttribute("aria-label", `Schritt ${index + 1}: ${label}`);
+  button.disabled = action === "up" ? index === 0 : index === state.copy.steps.length - 1;
   button.addEventListener("click", () => moveStep(index, action));
   return button;
 }
@@ -632,8 +633,11 @@ function moveStep(index, direction) {
   renderStepEditors();
   renderPreview();
 
-  const focusButton = document.querySelector(`[data-action="${direction}"][data-step="${target}"]`);
-  if (focusButton) focusButton.focus();
+  const opposite = direction === "up" ? "down" : "up";
+  const enabledMove = (action) =>
+    document.querySelector(`[data-action="${action}"][data-step="${target}"]:not(:disabled)`);
+  const nextFocus = enabledMove(direction) ?? enabledMove(opposite) ?? document.getElementById(`step-${target}`);
+  nextFocus?.focus();
   setStatus(`Schritt „${moved.text.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
 }
 

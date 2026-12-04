@@ -30,10 +30,34 @@ async function smoke() {
     await page.getByRole("textbox", { name: "Schritt 2", exact: true }).fill("Seife vom Spender nehmen");
     await page.getByRole("button", { name: "Schritt 2: Nach oben" }).focus();
     await page.keyboard.press("Space");
-    const firstUp = page.getByRole("button", { name: "Schritt 1: Nach oben" });
-    assert(await firstUp.evaluate((node) => node === document.activeElement));
+    const move = (n, direction) => page.getByRole("button", {
+      name: `Schritt ${n}: Nach ${direction}`, exact: true
+    });
+    const focused = locator => locator.evaluate(node => node === document.activeElement);
+    const step = n => page.getByRole("textbox", { name: `Schritt ${n}`, exact: true });
+    const undo = page.getByRole("button", { name: /rückgängig/i }).first();
+    assert(await move(1, "oben").isDisabled());
+    assert(await focused(move(1, "unten")));
+    assert.match(await page.locator("#status").innerText(), /auf Position 1 verschoben/);
+    await page.keyboard.press("Tab");
+    assert(await focused(page.getByRole("button", { name: "Schritt 1 entfernen", exact: true })));
+
+    await move(3, "unten").focus();
     await page.keyboard.press("Enter");
-    assert.match(await page.locator("#status").innerText(), /bereits ganz oben/);
+    assert(await focused(move(4, "unten")), "The same arrow remains focused on an interior move");
+    await page.keyboard.press("Space");
+    assert(await move(5, "unten").isDisabled());
+    assert(await focused(move(5, "oben")));
+    assert.equal(await step(5).inputValue(), original[2]);
+    assert.match(await page.locator("#status").innerText(), /auf Position 5 verschoben/);
+    await page.keyboard.press("Tab");
+    assert(await focused(page.getByRole("button", { name: "Schritt 5 entfernen", exact: true })));
+    await undo.focus();
+    await page.keyboard.press("Enter");
+    assert(await focused(step(4)));
+    assert.equal(await step(4).inputValue(), original[2]);
+    await move(4, "oben").focus();
+    await page.keyboard.press("Enter");
     const expected = ["Seife vom Spender nehmen", original[0], ...original.slice(2)];
     assert.deepEqual(await page.locator("#preview-steps li").allTextContents(), expected);
     assert.deepEqual(await page.locator("#original-steps li").allTextContents(), original);
