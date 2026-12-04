@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>PhairCom – Entwurfsprüfung</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f5f2;
+      --surface: #ffffff;
+      --text: #20211f;
+      --muted: #5d615c;
+      --border: #c9cbc5;
+      --accent: #176b4d;
+      --accent-text: #ffffff;
+      --focus: #005fcc;
+      --error: #9b1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(100%, 64rem);
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.55rem, 5vw, 2.25rem);
+    }
+
+    h2 {
+      margin: 1.75rem 0 0.75rem;
+      font-size: 1.25rem;
+    }
+
+    p {
+      margin: 0.5rem 0;
+    }
+
+    .intro,
+    .facilitator-note,
+    .status {
+      color: var(--muted);
+    }
+
+    section,
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 1rem;
+    }
+
+    .controls {
+      grid-template-columns: minmax(0, 1fr);
+      display: grid;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      padding: 0.75rem;
+    }
+
+    legend {
+      padding: 0 0.35rem;
+      font-weight: 650;
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+    }
+
+    .choice,
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2rem;
+    }
+
+    input[type="radio"],
+
+    input[type="file"] {
+      accent-color: var(--accent);
+    }
+
+    .file-label { display: grid; width: 100%; }
+
+    input[type="file"] {
+      max-width: 100%;
+      min-width: 0;
+      width: 100%;
+    }
+
+    button {
+      min-height: 2.75rem;
+      border: 1px solid var(--accent);
+      border-radius: 0.35rem;
+      padding: 0.55rem 0.9rem;
+      background: var(--accent);
+      color: var(--accent-text);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .status {
+      min-height: 1.5rem;
+    }
+
+    .status[data-kind="error"] {
+      color: var(--error);
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .tile {
+      min-width: 0;
+      padding: 0.85rem;
+    }
+
+    .tile h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+    }
+
+    .image-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    canvas {
+      display: block;
+      flex: 0 0 auto;
+      width: 72px !important;
+      height: 72px !important;
+      border: 1px solid var(--border);
+      background: #eeeeeb;
+    }
+
+    .answer-fields {
+      flex: 1 1 12rem;
+      min-width: 0;
+    }
+
+    .answer-fields fieldset {
+      padding: 0.55rem;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 5.5rem;
+      margin-top: 0.6rem;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 0.3rem;
+      padding: 0.5rem;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    textarea:disabled {
+      background: #eceeea;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    .result p {
+      margin: 0.25rem 0;
+    }
+
+    .result-label {
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 1rem 0 2rem;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 24rem) {
+      main {
+        padding: 0.65rem;
+      }
+
+      section,
+      .tile {
+        padding: 0.75rem;
+      }
+
+      .image-row {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>PhairCom – Entwurfsprüfung</h1>
+      <p class="intro">Kurzer, visueller Test zur Erfassung unmittelbarer Bildbedeutungen.</p>
+    </header>
+
+    <section aria-labelledby="setup-title">
+      <h2 id="setup-title">Vorbereitung</h2>
+      <p>
+        Wählen Sie das Darstellungsformat vor der ersten Bilddarbietung.
+        Beim Vergleich von Farbe und Graustufen bevorzugen Sie nach Möglichkeit neue Teilnehmende,
+        damit die erste Darstellung die zweite Bedingung nicht beeinflusst.
+      </p>
+
+      <div class="controls">
+        <fieldset id="format-fieldset">
+          <legend>Darstellungsformat</legend>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="variant" value="color">
+              Farbe
+            </label>
+            <label class="choice">
+              <input type="radio" name="variant" value="grayscale">
+              Graustufen
+            </label>
+          </div>
+        </fieldset>
+
+        <div>
+          <label class="file-label" for="file-input">
+            Lokale Datei:
+            <input id="file-input" type="file" accept="image/png,.png" disabled>
+          </label>
+          <p class="intro">Erwartet wird die quadratische PNG-Datei mit vier Motiven in einem 2×2-Raster.</p>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="test-section" aria-labelledby="test-title" hidden>
+      <h2 id="test-title">Motive</h2>
+      <p>
+        Geben Sie für jedes Bild eine kurze Beschreibung an oder wählen Sie „Unsicher“.
+        Eine Beschreibung ist freiwillig und darf leer bleiben.
+      </p>
+
+      <div id="tile-grid" class="tile-grid"></div>
+
+      <div class="actions">
+        <button id="reveal-button" type="button">Antworten und Bedeutungen aufdecken</button>
+        <button id="restart-button" class="secondary" type="button">Test zurücksetzen</button>
+      </div>
+    </section>
+
+    <div id="reset-actions" class="actions" hidden>
+      <button id="empty-restart-button" class="secondary" type="button">Test zurücksetzen</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const meanings = [
+        { text: "Hilfe", position: "oben links" },
+        { text: "Stopp", position: "oben rechts" },
+        { text: "Toilette als Ort", position: "unten links" },
+        { text: "Toilettengang als Handlung", position: "unten rechts" }
+      ];
+
+      const formatInputs = Array.from(document.querySelectorAll('input[name="variant"]'));
+      const fileInput = document.getElementById("file-input");
+      const status = document.getElementById("status");
+      const testSection = document.getElementById("test-section");
+      const tileGrid = document.getElementById("tile-grid");
+      const revealButton = document.getElementById("reveal-button");
+      const restartButton = document.getElementById("restart-button");
+      const emptyRestartButton = document.getElementById("empty-restart-button");
+      const resetActions = document.getElementById("reset-actions");
+
+      let variant = null;
+      let formatLocked = false;
+      let loading = false;
+      let loadToken = 0;
+      let presentationOrder = [];
+      let revealed = false;
+
+      function setStatus(message, kind = "info") {
+        status.textContent = message;
+        status.dataset.kind = kind;
+      }
+
+      function updateControls() {
+        formatInputs.forEach(input => {
+          input.disabled = formatLocked || loading;
+        });
+        fileInput.disabled = variant === null || loading || formatLocked;
+      }
+
+      function shuffle(items) {
+        const result = items.slice();
+        for (let i = result.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+
+      function makeElement(tag, text, className) {
+        const element = document.createElement(tag);
+        if (text !== undefined) element.textContent = text;
+        if (className) element.className = className;
+        return element;
+      }
+
+      function createCard(image, sourceIndex, position) {
+        const card = makeElement("article", undefined, "tile");
+        card.setAttribute("aria-labelledby", "image-heading-" + position);
+
+        const heading = makeElement("h3", "Bild " + position, undefined);
+        heading.id = "image-heading-" + position;
+        card.append(heading);
+
+        const imageRow = makeElement("div", undefined, "image-row");
+        const canvas = document.createElement("canvas");
+        canvas.width = 72;
+        canvas.height = 72;
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", "Bild " + position);
+        canvas.textContent = "Bild " + position;
+
+        const sourceWidth = image.naturalWidth / 2;
+        const sourceHeight = image.naturalHeight / 2;
+        const sourceX = (sourceIndex % 2) * sourceWidth;
+        const sourceY = Math.floor(sourceIndex / 2) * sourceHeight;
+        const context = canvas.getContext("2d");
+        context.drawImage(
+          image,
+          sourceX,
+          sourceY,
+          sourceWidth,
+          sourceHeight,
+          0,
+          0,
+          72,
+          72
+        );
+
+        if (variant === "grayscale") {
+          canvas.style.filter = "grayscale(1)";
+        }
+
+        const answerFields = makeElement("div", undefined, "answer-fields");
+        const fieldset = document.createElement("fieldset");
+        const legend = makeElement("legend", "Antwort für Bild " + position);
+        fieldset.append(legend);
+
+        const descriptionRadio = document.createElement("input");
+        descriptionRadio.type = "radio";
+        descriptionRadio.name = "answer-" + position;
+        descriptionRadio.value = "description";
+        descriptionRadio.checked = true;
+
+        const descriptionLabel = makeElement("label", undefined, "choice");
+        descriptionLabel.append(descriptionRadio, document.createTextNode("Kurze Beschreibung"));
+
+        const unsureRadio = document.createElement("input");
+        unsureRadio.type = "radio";
+        unsureRadio.name = "answer-" + position;
+        unsureRadio.value = "unsure";
+
+        const unsureLabel = makeElement("label", undefined, "choice");
+        unsureLabel.append(unsureRadio, document.createTextNode("Unsicher"));
+
+        const choices = makeElement("div", undefined, "choices");
+        choices.append(descriptionLabel, unsureLabel);
+
+        const textareaLabel = makeElement("label", "Optionale Beschreibung zu Bild " + position);
+        const textareaId = "description-" + position;
+        textareaLabel.htmlFor = textareaId;
+
+        const textarea = document.createElement("textarea");
+        textarea.id = textareaId;
+        textarea.name = "description-" + position;
+        textarea.rows = 3;
+        textarea.maxLength = 180;
+        textarea.placeholder = "Worum geht es?";
+        textarea.setAttribute("aria-describedby", "description-help-" + position);
+
+        const help = makeElement(
+          "div",
+          "Höchstens 180 Zeichen. Das Klicken auf „Unsicher“ deaktiviert das Textfeld.",
+          "intro"
+        );
+        help.id = "description-help-" + position;
+
+        unsureRadio.addEventListener("change", () => {
+          textarea.disabled = unsureRadio.checked;
+          if (unsureRadio.checked) textarea.value = "";
+        });
+
+        descriptionRadio.addEventListener("change", () => {
+          textarea.disabled = false;
+        });
+
+        fieldset.append(choices, textareaLabel, textarea, help);
+        answerFields.append(fieldset);
+
+        const result = makeElement("div", undefined, "result");
+        result.hidden = true;
+        result.setAttribute("role", "group");
+        result.setAttribute("aria-label", "Aufgedeckte Bedeutung für Bild " + position);
+
+        imageRow.append(canvas, answerFields);
+        card.append(imageRow, result);
+        return card;
+      }
+
+      function renderCards(image) {
+        tileGrid.replaceChildren();
+        presentationOrder = shuffle([0, 1, 2, 3]);
+
+        presentationOrder.forEach((sourceIndex, index) => {
+          tileGrid.append(createCard(image, sourceIndex, index + 1));
+        });
+
+        testSection.hidden = false;
+        resetActions.hidden = true;
+        revealButton.disabled = false;
+        revealButton.textContent = "Antworten und Bedeutungen aufdecken";
+        revealed = false;
+      }
+
+      function reveal() {
+        if (revealed) return;
+
+        const cards = Array.from(tileGrid.querySelectorAll(".tile"));
+        cards.forEach((card, index) => {
+          const sourceIndex = presentationOrder[index];
+          const expected = meanings[sourceIndex];
+          const radios = card.querySelectorAll('input[type="radio"]');
+          const selected = Array.from(radios).find(radio => radio.checked);
+          const textarea = card.querySelector("textarea");
+          const result = card.querySelector(".result");
+
+          result.replaceChildren();
+
+          const expectedLabel = makeElement("span", "Erwartete Bedeutung: ", "result-label");
+          const meaning = makeElement("p");
+          meaning.append(expectedLabel, document.createTextNode(expected.text));
+          result.append(meaning);
+
+          const position = makeElement("p");
+          position.append(
+            makeElement("span", "Originalposition: ", "result-label"),
+            document.createTextNode(expected.position)
+          );
+          result.append(position);
+
+          let responseText = "Keine Angabe";
+          if (selected && selected.value === "unsure") {
+            responseText = "Unsicher";
+          } else if (textarea && textarea.value.trim()) {
+            responseText = textarea.value.trim();
+          }
+
+          const response = makeElement("p");
+          response.append(
+            makeElement("span", "Erfasste Antwort: ", "result-label"),
+            document.createTextNode(responseText)
+          );
+          result.append(response);
+          result.hidden = false;
+        });
+
+        revealed = true;
+        revealButton.disabled = true;
+        revealButton.textContent = "Bedeutungen aufgedeckt";
+      }
+
+      function reset() {
+        loadToken += 1;
+        variant = null;
+        formatLocked = false;
+        loading = false;
+        revealed = false;
+        presentationOrder = [];
+
+        formatInputs.forEach(input => {
+          input.checked = false;
+          input.disabled = false;
+        });
+
+        fileInput.value = "";
+        tileGrid.replaceChildren();
+        testSection.hidden = true;
+        resetActions.hidden = true;
+        revealButton.disabled = true;
+        revealButton.textContent = "Antworten und Bedeutungen aufdecken";
+        setStatus("Wählen Sie das Format und laden Sie anschließend die Bilddatei.");
+        updateControls();
+      }
+
+      formatInputs.forEach(input => {
+        input.addEventListener("change", () => {
+          if (formatLocked || loading) return;
+          variant = input.value;
+          setStatus("Format gewählt. Laden Sie jetzt die Bilddatei.");
+          updateControls();
+        });
+      });
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        if (file.type && file.type !== "image/png") {
+          setStatus("Die ausgewählte Datei ist keine PNG-Datei.", "error");
+          return;
+        }
+
+        const token = ++loadToken;
+        const objectUrl = URL.createObjectURL(file);
+        const image = new Image();
+
+        loading = true;
+        updateControls();
+        setStatus("Bild wird geladen …");
+
+        image.addEventListener("load", () => {
+          URL.revokeObjectURL(objectUrl);
+
+          if (token !== loadToken) return;
+
+          if (image.naturalWidth !== image.naturalHeight || image.naturalWidth < 144 || image.naturalWidth > 4096) {
+            loading = false;
+            updateControls();
+            setStatus("Das PNG muss quadratisch und 144 bis 4096 Pixel breit sein.", "error");
+            return;
+          }
+
+          formatLocked = true;
+          loading = false;
+          updateControls();
+          renderCards(image);
+          setStatus("Vier Motive geladen. Wählen Sie Antworten oder „Unsicher“ und decken Sie anschließend die Bedeutungen auf.");
+        });
+
+        image.addEventListener("error", () => {
+          URL.revokeObjectURL(objectUrl);
+          if (token !== loadToken) return;
+
+          loading = false;
+          updateControls();
+          setStatus("Die PNG-Datei konnte nicht geladen werden.", "error");
+        });
+
+        image.src = objectUrl;
+      });
+
+      revealButton.addEventListener("click", reveal);
+      restartButton.addEventListener("click", reset);
+      emptyRestartButton.addEventListener("click", reset);
+
+      setStatus("Wählen Sie das Format und laden Sie anschließend die Bilddatei.");
+      updateControls();
+    })();
+  </script>
+</body>
+</html>

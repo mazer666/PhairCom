@@ -1,0 +1,43 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+(async () => {
+  const b = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE || undefined, args:['--no-sandbox']});
+  try {
+    const page = await b.newPage({viewport:{width:320,height:680},offline:true});
+    const errors = [];
+    const remote = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('request', r => {if (/^https?:/.test(r.url())) remote.push(r.url())});
+    await page.goto(pathToFileURL(process.argv[2]).href);
+    assert(await page.locator('#file-input').isDisabled());
+    await page.locator('[value=grayscale]').check();
+    await page.locator('#file-input').setInputFiles({name:'invalid.png',mimeType:'image/png',buffer:Buffer.from('bad')});
+    await page.getByText('Die PNG-Datei konnte nicht geladen werden.').waitFor();
+    await page.locator('#file-input').setInputFiles(process.argv[3]);
+    await page.locator('canvas').last().waitFor();
+    assert.equal(await page.locator('canvas').count(),4);
+    assert(await page.locator('#file-input').isDisabled());
+    assert(await page.locator('[value=color]').isDisabled());
+    assert(await page.locator('canvas').evaluateAll(nodes=>nodes.every((c,i)=>c.getBoundingClientRect().width===72&&getComputedStyle(c).filter==='grayscale(1)'&&c.getAttribute('aria-label')==='Bild '+(i+1))));
+    assert(!/Toilettengang|Stopp/.test(await page.locator('body').innerText()));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('#description-1').fill('<b>Nur Text</b>');
+    await page.locator('[name=answer-2][value=unsure]').check();
+    assert(await page.locator('#description-2').isDisabled());
+    await page.locator('#reveal-button').click();
+    assert.equal(await page.locator('.result').count(),4);
+    assert((await page.locator('.result').first().innerText()).includes('<b>Nur Text</b>'));
+    assert((await page.locator('.result').nth(1).innerText()).includes('Unsicher'));
+    assert.deepEqual((await page.locator('.result').allTextContents()).map(s=>s.split('Originalposition:')[0].replace('Erwartete Bedeutung: ','')).sort(),['Hilfe','Stopp','Toilette als Ort','Toilettengang als Handlung']);
+    await page.locator('#restart-button').click();
+    assert.equal(await page.locator('canvas, textarea').count(),0);
+    await page.locator('[value=color]').check();
+    await page.locator('#file-input').setInputFiles(process.argv[3]);
+    await page.locator('canvas').last().waitFor();
+    assert(await page.locator('canvas').evaluateAll(list=>list.every(c=>getComputedStyle(c).filter==='none')));
+    assert.deepEqual(remote,[]);
+    assert.deepEqual(errors,[]);
+    console.log('PASS: offline 320px, input rejection, four 72px tiles, blind color/grayscale, reveal, restart; no network requests or page errors');
+  } finally { await b.close(); }
+})().catch(err=>{console.error(err);process.exit(1)});
