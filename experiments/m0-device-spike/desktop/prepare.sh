@@ -6,7 +6,7 @@ browser_fixture="$(cd -- "$app_root/.." && pwd)"
 mkdir -p "$app_root"/{dist,src-tauri/icons}
 cp "$browser_fixture"/{index.html,style.css,app.js} "$app_root/dist/"
 cp "$browser_fixture/android/src-tauri/icons/icon.png" "$app_root/src-tauri/icons/icon.png"
-python3 - "$app_root" <<'PY'
+"${PYTHON:-python3}" - "$app_root" <<'PY'
 from pathlib import Path
 import sys
 

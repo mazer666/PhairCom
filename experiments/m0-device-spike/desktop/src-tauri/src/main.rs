@@ -20,7 +20,7 @@ fn run_restart_probe<R: tauri::Runtime>(webview: &tauri::Webview<R>, phase: &'st
 fn main() {
     let builder = tauri::Builder::default();
 
-    #[cfg(all(any(target_os = "linux", target_os = "macos"), debug_assertions))]
+    #[cfg(all(any(target_os = "linux", target_os = "macos", target_os = "windows"), debug_assertions))]
     let builder = {
         let start_probe = std::env::var_os("PHAIRCOM_M0_START_PROBE").is_some();
         #[cfg(target_os = "linux")]
@@ -30,15 +30,21 @@ fn main() {
             Ok("fresh") => Some("fresh"),
             _ => None,
         };
-        #[cfg(target_os = "macos")]
+        #[cfg(not(target_os = "linux"))]
         let restart_phase: Option<&str> = None;
 
         if start_probe || restart_phase.is_some() {
             builder.on_page_load(move |webview, payload| {
                 let url = payload.url();
+                #[cfg(target_os = "windows")]
+                let embedded_origin = url.scheme() == "http" && url.host_str() == Some("tauri.localhost");
+                #[cfg(not(target_os = "windows"))]
+                let embedded_origin = url.scheme() == "tauri" && url.host_str() == Some("localhost");
+
                 if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
-                    && url.scheme() == "tauri"
-                    && url.host_str() == Some("localhost")
+                    && embedded_origin
+                    && url.port().is_none()
+                    && url.query().is_none()
                     && matches!(url.path(), "" | "/" | "/index.html")
                 {
                     if start_probe {
@@ -48,7 +54,7 @@ fn main() {
                     if let Some(phase) = restart_phase {
                         run_restart_probe(webview, phase);
                     }
-                    #[cfg(target_os = "macos")]
+                    #[cfg(not(target_os = "linux"))]
                     let _ = webview;
                 }
             })

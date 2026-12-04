@@ -1,0 +1,36 @@
+name: PhairCom M0B Windows native start check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage embedded assets
+        shell: bash
+        env:
+          PYTHON: python
+        run: bash experiments/m0-device-spike/desktop/prepare.sh
+      - name: Build locked x64 console test executable
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.1
+          CARGO_TARGET_DIR: ${{ runner.temp }}/phaircom-windows-target
+        run: |
+          Write-Host "Windows build $([Environment]::OSVersion.Version); architecture $([Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"
+          rustup toolchain install 1.100.1 --profile minimal --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --manifest-path experiments/m0-device-spike/desktop/src-tauri/Cargo.toml --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Launch native app and verify its embedded WebView2 page
+        shell: pwsh
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/phaircom-windows-target
+        run: |
+          $binary = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/debug/phaircom-m0-desktop.exe'
+          & ./experiments/m0-device-spike/desktop/launch-windows.ps1 -Binary $binary

@@ -52,3 +52,13 @@ Tauri commands, development server or external endpoints. Synthetic DOM
 activation is not proof of keyboard access, Orca, or physical-device behavior.
 
 **PASS on the virtual Linux runner, 4 December 2026:** [manual run #2](https://github.com/mazer666/PhairCom/actions/runs/47394645614) at `b48bcf6`, WebKitGTK 2.52.6. The native startup and all three restart phases passed; no artifacts were published. The repeated profile preserved only the selected theme, and the fresh profile started with the default. Physical hardware, Orca and native keyboard interaction remain untested.
+
+### Windows x64 start check
+
+The manual `m0b-windows-launch.yml` workflow stages the embedded board, builds
+the locked debug executable and checks the native window and embedded
+WebView2 load on the standard Windows Server 2022 x64 runner. The runner
+does not publish binaries. The Windows icon is a 32 px ICO rendition of
+the existing synthetic test icon, not final branding. An installer,
+physical Windows hardware, Narrator, offline isolation, persistence,
+voice, print and updates are outside this check.
