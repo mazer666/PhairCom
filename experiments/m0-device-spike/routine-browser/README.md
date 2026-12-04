@@ -10,4 +10,6 @@ Run `node steps-smoke.cjs` to check keyboard insertion, step removal and reorder
 
 Run `node templates-smoke.cjs` to check all six originals, separate drafts, selected-template PDF and DOCX exports, and no network at a 320 px viewport.
 
+Run `node match-exports-smoke.cjs` to verify that an eight-step saved copy renders without horizontal overflow at 320 CSS px, and that the preview order, two A4 PDF pages, and editable DOCX agree. The long fixture includes Unicode and forced wrapping; physical print and Word are not checked.
+
 This experiment has six immutable examples, one explicitly saved copy per template, a single de-AT UI, no symbols, and monochrome print. No screen-reader, physical mobile browser, physical printer, backup, or long multi-template acceptance is claimed.
