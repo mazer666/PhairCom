@@ -132,6 +132,17 @@
   .button.secondary { background: transparent; color: var(--petrol); }
   .button.secondary:hover { background: var(--petrol-hell); }
   .button.print { width: 100%; min-height: 50px; }
+  #forget-dialog {
+    width: min(100% - 32px, 430px);
+    border: 1px solid var(--petrol);
+    border-radius: 16px;
+    padding: 20px;
+    color: inherit;
+    background: white;
+  }
+  #forget-dialog::backdrop { background: rgb(0 0 0 / .4); }
+  #forget-dialog form { display: flex; flex-wrap: wrap; gap: 8px; }
+  #forget-heading { font-size: 1.2rem; margin-top: 0; }
   #docx-button, #forget-button { margin-top: 8px; }
   .editor { margin-top: 22px; }
   .editor[hidden], .copy-area[hidden] { display: none; }
@@ -300,6 +311,15 @@
     </section>
   </main>
 
+  <dialog id="forget-dialog" aria-labelledby="forget-heading" aria-describedby="forget-description">
+    <h2 id="forget-heading">Gespeicherte Kopie entfernen?</h2>
+    <p id="forget-description">Die Kopie wird aus diesem Browserprofil entfernt. Eine geöffnete Bearbeitung bleibt bestehen.</p>
+    <form method="dialog">
+      <button class="button secondary" type="submit" value="cancel" autofocus>Abbrechen</button>
+      <button class="button" type="submit" id="confirm-forget" value="forget">Kopie entfernen</button>
+    </form>
+  </dialog>
+
   <footer>
     <div class="footer-inner">
       <span>PhairCom M0B · synthetische Beispielinhalte</span>
@@ -391,6 +411,7 @@ const state = {
   currentTemplateId: "wash-hands",
   copy: null,
   undoAction: null,
+  storageRevision: undefined,
   drafts: new Map()
 };
 
@@ -714,20 +735,22 @@ function createRoutineStorage(getStore, templateId) {
       if (!KEY) return { status: "unavailable" };
       try {
         const raw = getStore().getItem(KEY);
-        if (raw === null) return { status: "empty" };
+        if (raw === null) return { status: "empty", revision: null };
         const copy = parseStoredRecord(raw);
-        return copy ? { status: "ok", copy } : { status: "invalid" };
+        return copy ? { status: "ok", copy, revision: raw } : { status: "invalid", revision: raw };
       } catch {
         return { status: "unavailable" };
       }
     },
-    save(copy) {
+    // An optimistic check, not an atomic transaction across browser tabs.
+    save(copy, expectedRevision) {
       if (!KEY) return { status: "unavailable" };
       const valid = validateCopy(copy);
       if (!valid) return { status: "invalid" };
       try {
         const store = getStore();
         const raw = store.getItem(KEY);
+        if (raw !== expectedRevision) return { status: "changed" };
         if (raw !== null && !parseStoredRecord(raw)) return { status: "conflict" };
         const serialized = JSON.stringify({
           schemaVersion: SCHEMA_VERSION,
@@ -736,15 +759,17 @@ function createRoutineStorage(getStore, templateId) {
         });
         if (serialized.length > MAX_RAW_LENGTH) return { status: "invalid" };
         store.setItem(KEY, serialized);
-        return { status: "ok" };
+        return { status: "ok", revision: serialized };
       } catch {
         return { status: "unavailable" };
       }
     },
-    clear() {
+    clear(expectedRevision) {
       if (!KEY) return { status: "unavailable" };
       try {
-        getStore().removeItem(KEY);
+        const store = getStore();
+        if (store.getItem(KEY) !== expectedRevision) return { status: "changed" };
+        store.removeItem(KEY);
         return { status: "ok" };
       } catch {
         return { status: "unavailable" };
@@ -794,7 +819,8 @@ function captureDraft() {
   if (!state.copy) return;
   state.drafts.set(state.currentTemplateId, {
     copy: state.copy,
-    undoAction: state.undoAction
+    undoAction: state.undoAction,
+    storageRevision: state.storageRevision
   });
 }
 
@@ -817,6 +843,7 @@ function loadTemplate(templateId) {
   if (draft) {
     state.copy = draft.copy;
     state.undoAction = draft.undoAction;
+    state.storageRevision = draft.storageRevision;
     showEditor();
     document.getElementById("copy-title").value = state.copy.title;
     renderStepEditors();
@@ -829,6 +856,7 @@ function loadTemplate(templateId) {
 
   state.copy = null;
   state.undoAction = null;
+  state.storageRevision = stored.revision;
   hideEditor();
 
   if (stored.status === "ok") {
@@ -859,13 +887,17 @@ function saveCopy() {
   const result = storageFor(state.currentTemplateId).save({
     title: state.copy.title,
     steps: state.copy.steps.map(step => step.text)
-  });
+  }, state.storageRevision);
   const status = document.getElementById("save-status");
   if (result.status === "ok") {
+    state.storageRevision = result.revision;
     status.textContent = "Kopie lokal gespeichert.";
     updateLocalSaveStatus();
     document.getElementById("forget-button").hidden = false;
     captureDraft();
+  } else if (result.status === "changed") {
+    status.textContent = "In einem anderen Tab geändert. Exportiere deine Bearbeitung als DOCX oder PDF, bevor du diese Seite neu lädst.";
+    updateLocalSaveStatus();
   } else if (result.status === "conflict") {
     status.textContent = "Die nicht lesbare gespeicherte Kopie wurde nicht überschrieben.";
   } else {
@@ -875,9 +907,14 @@ function saveCopy() {
 }
 
 function forgetCopy() {
-  if (!window.confirm("Gespeicherte Kopie aus diesem Browserprofil entfernen? Eine geöffnete Bearbeitung bleibt bestehen.")) return;
-  const result = storageFor(state.currentTemplateId).clear();
+  const result = storageFor(state.currentTemplateId).clear(state.storageRevision);
   const note = document.getElementById("storage-note");
+  if (result.status === "changed") {
+    note.textContent = "In einem anderen Tab geändert. Die gespeicherte Kopie wurde nicht entfernt.";
+    updateLocalSaveStatus();
+    updateDraftWarning();
+    return;
+  }
   if (result.status !== "ok") {
     note.textContent = "Die gespeicherte Kopie konnte nicht entfernt werden.";
     return;
@@ -886,6 +923,7 @@ function forgetCopy() {
   document.getElementById("forget-button").hidden = true;
   document.getElementById("save-status").textContent = "";
   note.textContent = "Gespeicherte Kopie entfernt.";
+  state.storageRevision = null;
   updateLocalSaveStatus();
   updateDraftWarning();
 }
@@ -1104,7 +1142,15 @@ document.getElementById("copy-title").addEventListener("input", (event) => {
   renderPreview();
 });
 document.getElementById("save-button").addEventListener("click", saveCopy);
-document.getElementById("forget-button").addEventListener("click", forgetCopy);
+// A nonblocking dialog lets other tabs update storage before confirmation.
+const forgetDialog = document.getElementById("forget-dialog");
+document.getElementById("forget-button").addEventListener("click", () => {
+  forgetDialog.returnValue = "";
+  forgetDialog.showModal();
+});
+forgetDialog.addEventListener("close", () => {
+  if (forgetDialog.returnValue === "forget") forgetCopy();
+});
 
 const templateSelect = document.getElementById("template-select");
 TEMPLATE_DEFS.forEach(template => {

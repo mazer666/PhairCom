@@ -38,12 +38,13 @@ async function smokeStorage() {
     assert.equal(await page.locator("#preview-steps li").first().innerText(), "Seife nehmen");
     assert.equal(await page.locator("#original-steps li").first().innerText(), "Hände nass machen");
     const forget = page.getByRole("button", { name: "Gespeicherte Kopie entfernen" });
-    page.once("dialog", dialog => dialog.dismiss());
     await forget.click();
+    await page.getByRole("button", { name: "Abbrechen", exact: true }).click();
     assert.notEqual(await page.evaluate(k => window.localStorage.getItem(k), key), null);
     await page.evaluate(() => window.localStorage.setItem("other-key", "unchanged"));
-    page.once("dialog", dialog => dialog.accept());
     await forget.click();
+    await page.locator("#confirm-forget").click();
+    await page.locator("#storage-note").getByText("Gespeicherte Kopie entfernt.").waitFor();
     assert.equal(await title(page).inputValue(), "Lokal gesicherte Beispielroutine");
     page.once("dialog", dialog => dialog.accept());
     await page.reload();

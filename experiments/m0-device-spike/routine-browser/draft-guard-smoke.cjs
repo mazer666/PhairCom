@@ -70,7 +70,9 @@ const { pathToFileURL } = require("node:url");
     assert(await notice.isHidden());
 
     await page.locator("#forget-button").click();
-    assert.deepEqual(dialogTypes, ["beforeunload", "beforeunload", "confirm"]);
+    await page.locator("#confirm-forget").click();
+    await page.locator("#storage-note").getByText("Gespeicherte Kopie entfernt.").waitFor();
+    assert.deepEqual(dialogTypes, ["beforeunload", "beforeunload"]);
     assert(await notice.isVisible(), "Removing persistence does not close the editor");
     assert.equal(await title.inputValue(), savedTitle);
     await save();
