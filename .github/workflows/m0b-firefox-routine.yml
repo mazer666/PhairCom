@@ -1,0 +1,32 @@
+name: PhairCom M0B Firefox routine check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firefox-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Install Playwright and Firefox
+        run: |
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/playwright-1.62.1"
+          mkdir -p "$PLAYWRIGHT_DIR"
+          npm install --prefix "$PLAYWRIGHT_DIR" --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$PLAYWRIGHT_DIR/node_modules/.bin/playwright" install --with-deps firefox
+
+      - name: Stage public demo
+        run: python3 deploy/cloudflare-preview/stage.py --public-demo
+
+      - name: Run Firefox smoke
+        env:
+          NODE_PATH: ${{ runner.temp }}/playwright-1.62.1/node_modules
+        run: node experiments/m0-device-spike/routine-browser/browser-engine-smoke.cjs firefox deploy/cloudflare-preview/dist/index.html

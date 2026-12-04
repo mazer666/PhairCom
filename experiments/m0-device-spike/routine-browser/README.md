@@ -37,3 +37,7 @@ reordering, local save/reopen, the print button's handoff, and the downloaded
 editable DOCX. Playwright WebKit is engine coverage, not a physical Safari
 or iPhone result. The print handoff is not a PDF, system print-dialog,
 or physical print test.
+
+The separate **PhairCom M0B Firefox routine check** in GitHub Actions can run
+the Firefox case manually on a standard Ubuntu runner. It does not publish
+files or deploy the demo.
