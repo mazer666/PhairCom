@@ -32,3 +32,14 @@ override or point automatic deployment at it. A live promotion still
 requires an authorized Cloudflare deployment session in the correct account.
 Record the commit and deployed version, then repeat the signed-out and
 signed-in checks above. A local dry run is not evidence of live Access.
+
+## Explicitly approved public demo
+
+The default staging output is still private test copy. To promote the
+public prototype on the existing Worker after owner approval, prepare with
+`--confirm-owner-access --public-demo` while the existing Access policy is
+still enabled. The public copy displays a prototype notice and asks visitors
+not to enter personal or sensitive data. It does not publish by itself.
+Keep extra Worker preview URLs disabled. Remove Access only from the demo
+after verifying the new deployment and then verify the exact public URL
+works without authentication. The public demo is not a product release.

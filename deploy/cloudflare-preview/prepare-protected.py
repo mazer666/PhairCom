@@ -17,7 +17,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--confirm-owner-access", action="store_true",
                         help="You verified owner-only Access on the exact existing Worker URL.")
-    if not parser.parse_args().confirm_owner_access:
+    parser.add_argument("--public-demo", action="store_true",
+                        help="Stage the explicitly approved public demo copy, while Access is still enabled.")
+    args = parser.parse_args()
+    if not args.confirm_owner_access:
         parser.error("Verify owner-only Access first. This tool cannot check it for you.")
 
     here = Path(__file__).resolve().parent
@@ -42,7 +45,10 @@ def main():
        or checked_in["observability"]["enabled"] is not False:
         raise ValueError("Baseline changed. Review the Worker and asset scope before preparing an override.")
 
-    subprocess.run([sys.executable, str(stage)], check=True)
+    stage_command = [sys.executable, str(stage)]
+    if args.public_demo:
+        stage_command.append("--public-demo")
+    subprocess.run(stage_command, check=True)
     assets = list(dist.iterdir())
     if dist.is_symlink() or {p.name for p in assets} != {"index.html", "_headers"} \
        or any(p.is_symlink() or not p.is_file() for p in assets):
