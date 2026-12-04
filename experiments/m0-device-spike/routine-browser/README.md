@@ -17,3 +17,23 @@ Run `node draft-guard-smoke.cjs` to exercise real Chromium reload prompts, cance
 Run `node tab-conflict-smoke.cjs` to check two offline Chromium tabs share storage without stale saves or stale deletion, even if a revision changes during the confirmation prompt. It also checks that a blocked draft can still be exported.
 
 This experiment has six immutable examples, one explicitly saved copy per template, a single de-AT UI, no symbols, and monochrome print. No screen-reader, physical mobile browser, physical printer, backup, or long multi-template acceptance is claimed.
+
+## Browser-engine check against the staged demo
+
+From the repository root, stage the demo copy without publishing it, then use
+the same workflow on each installed Playwright browser:
+
+```sh
+python3 deploy/cloudflare-preview/stage.py --public-demo
+node experiments/m0-device-spike/routine-browser/browser-engine-smoke.cjs webkit deploy/cloudflare-preview/dist/index.html
+```
+
+Replace `webkit` with `firefox` or `chromium` for the other engines.
+Install the corresponding Playwright browser and host dependencies first.
+Set `PHAIRCOM_BROWSER_EXECUTABLE` only if a compatible Playwright executable
+must be selected explicitly. The test serves just the selected HTML on
+loopback and refuses outside requests from the page. It checks keyboard
+reordering, local save/reopen, the print button's handoff, and the downloaded
+editable DOCX. Playwright WebKit is engine coverage, not a physical Safari
+or iPhone result. The print handoff is not a PDF, system print-dialog,
+or physical print test.
