@@ -38,3 +38,15 @@ Der ausschließlich manuelle Linux-Workflow baut auf dem Ubuntu-Standardrunner. 
 ### Desktop asset restart regression on Linux
 
 With Playwright and Chromium available, run `bash prepare.sh && node restart-smoke.cjs` from this directory. The test opens the exact staged desktop files offline without a server. Three fresh Chromium processes show that the same profile keeps its selected theme without keeping the last visual utterance, and a separate profile starts with the default theme. The test also checks the board order, actual storage keys and absence of external page requests. This is Chromium evidence on Linux, not a native WebKitGTK restart or Orca test.
+
+### Native WebKitGTK restart test
+
+The manual Linux workflow now also runs three independent processes on fresh
+virtual X11 displays after the existing start check, using a single debug
+build. The first process selects the contrast theme through the board's
+normal change handler and triggers a synthetic utterance. The second process
+uses the same isolated XDG profile and checks that only the theme remains.
+The third uses a new profile and checks the default theme and empty storage.
+The probe is opt-in and compiled only on Linux debug builds. It uses no
+Tauri commands, development server or external endpoints. Synthetic DOM
+activation is not proof of keyboard access, Orca, or physical-device behavior.

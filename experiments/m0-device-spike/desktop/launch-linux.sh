@@ -40,3 +40,5 @@ timeout 65s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' bash -c '
   echo "Timed out waiting for both a visible native window and embedded page completion." >&2
   exit 1
 ' _ "$CARGO_TARGET_DIR/debug/phaircom-m0-desktop" "$data"
+
+bash "$here/restart-linux.sh" "$CARGO_TARGET_DIR/debug/phaircom-m0-desktop"
