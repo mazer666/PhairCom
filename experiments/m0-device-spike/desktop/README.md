@@ -50,3 +50,5 @@ The third uses a new profile and checks the default theme and empty storage.
 The probe is opt-in and compiled only on Linux debug builds. It uses no
 Tauri commands, development server or external endpoints. Synthetic DOM
 activation is not proof of keyboard access, Orca, or physical-device behavior.
+
+**PASS on the virtual Linux runner, 4 December 2026:** [manual run #2](https://github.com/mazer666/PhairCom/actions/runs/47394645614) at `b48bcf6`, WebKitGTK 2.52.6. The native startup and all three restart phases passed; no artifacts were published. The repeated profile preserved only the selected theme, and the fresh profile started with the default. Physical hardware, Orca and native keyboard interaction remain untested.
