@@ -6,7 +6,7 @@ PhairCom is an open augmentative and alternative communication (AAC) project for
 
 **Target platforms:** Installable apps for macOS, Windows, Linux, Android, and iOS/iPadOS, plus [independent browser support](docs/03-features/F-07-platform-delivery.md). These are targets, not a list of supported releases.
 
-**Planned app languages:** Austrian German (de-AT) first, then English, French, Italian, and Spanish. The interface and the language of a routine or printout can be chosen separately. [Follow the localization work](https://github.com/mazer666/PhairCom/issues/18).
+**Planned app languages:** Austrian German (de-AT) first, German (de-DE) then English, French, Italian, and Spanish. The interface and the language of a routine or printout can be chosen separately. [Follow the localization work](https://github.com/mazer666/PhairCom/issues/18).
 
 - [Product requirements and acceptance criteria](docs/01-product/PRODUCT-REQUIREMENTS.md)
 - [Editable routines, starter examples, and A4 printing](docs/03-features/F-03-visual-routines-and-locales.md)
