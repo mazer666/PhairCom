@@ -38,6 +38,15 @@ editable DOCX. Playwright WebKit is engine coverage, not a physical Safari
 or iPhone result. The print handoff is not a PDF, system print-dialog,
 or physical print test.
 
+Add `--touch` after the staged HTML path to run at 320 CSS px with
+[Playwright mobile emulation](https://playwright.dev/docs/emulation#ismobile)
+in Chromium or WebKit. It verifies six actual emulated tap events on the
+copy, add, reorder, save, print, and DOCX buttons, each at least 44 × 44 CSS
+px. The test reopens the saved copy, checks screen and A4 print markup,
+and checks the downloaded editable DOCX against the full step order. The
+native template picker, mobile keyboard, mobile file picker, and system
+print panel are not emulated. Firefox continues to use the keyboard profile.
+
 The separate **PhairCom M0B Firefox routine check** in GitHub Actions can run
 the Firefox case manually on a standard Ubuntu runner. It does not publish
 files or deploy the demo.
