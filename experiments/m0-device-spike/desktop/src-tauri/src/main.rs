@@ -1,4 +1,8 @@
 #[cfg(all(target_os = "linux", debug_assertions))]
+#[path = "renderer-probe.rs"]
+mod renderer_probe;
+
+#[cfg(all(target_os = "linux", debug_assertions))]
 fn run_restart_probe<R: tauri::Runtime>(webview: &tauri::Webview<R>, phase: &'static str) {
     // phase is one of three fixed test cases; no arbitrary script or data crosses the boundary.
     let script = format!("({})('{phase}')", include_str!("restart-probe.js"));
@@ -66,6 +70,12 @@ fn main() {
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         let restart_phase: Option<&str> = None;
 
+        #[cfg(target_os = "linux")]
+        let renderer_probe = start_probe
+            && restart_phase.is_none()
+            && matches!(std::env::var("PHAIRCOM_M0_RENDERER_PROBE").as_deref(), Ok("1"))
+            && matches!(std::env::var("GITHUB_ACTIONS").as_deref(), Ok("true"))
+            && matches!(std::env::var("RUNNER_ENVIRONMENT").as_deref(), Ok("github-hosted"));
         if start_probe || restart_phase.is_some() {
             builder.on_page_load(move |webview, payload| {
                 let url = payload.url();
@@ -82,6 +92,10 @@ fn main() {
                 {
                     if start_probe {
                         println!("PHAIRCOM_M0_EMBEDDED_PAGE_FINISHED");
+                    }
+                    #[cfg(target_os = "linux")]
+                    if renderer_probe {
+                        renderer_probe::arm(webview);
                     }
                     #[cfg(any(target_os = "linux", target_os = "macos"))]
                     if let Some(phase) = restart_phase {

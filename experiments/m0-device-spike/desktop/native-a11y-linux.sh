@@ -19,13 +19,13 @@ mkdir -p "$profile"/{data,config,cache}
 timeout --kill-after=5s 110s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' \
   env -u NO_AT_BRIDGE -u PHAIRCOM_M0_RESTART_PROBE \
   HOME="$profile" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" \
-  XDG_CACHE_HOME="$profile/cache" GDK_BACKEND=x11 PHAIRCOM_M0_START_PROBE=1 \
+  XDG_CACHE_HOME="$profile/cache" GDK_BACKEND=x11 PHAIRCOM_M0_START_PROBE=1 PHAIRCOM_M0_RENDERER_PROBE=1 \
   bash -s -- "$here" "$profile" "$binary" <<'INNER'
 set -euo pipefail
 here="$1" profile="$2" binary="$3"
 "$binary" >"$profile/app.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; grep -E "^PHAIRCOM_M0_RENDERER_PROBE_(READY|MASK:[0-7]|INSTALL_ERROR|READ_ERROR)$" "$profile/app.log" || true' EXIT
 xdo() { timeout --kill-after=1s 2s xdotool "$@"; }
 matching_window() {
   xdo search --all --onlyvisible --pid "$pid" --name '^PhairCom Desktop M0 Test$'
@@ -34,7 +34,8 @@ matching_window() {
 window=
 for ((attempt=0; attempt<70; attempt++)); do
   kill -0 "$pid" || { cat "$profile/app.log" >&2; exit 1; }
-  if grep -Fqx 'PHAIRCOM_M0_EMBEDDED_PAGE_FINISHED' "$profile/app.log"; then
+  if grep -Fqx 'PHAIRCOM_M0_EMBEDDED_PAGE_FINISHED' "$profile/app.log" &&
+      grep -Fqx 'PHAIRCOM_M0_RENDERER_PROBE_READY' "$profile/app.log"; then
     window="$(matching_window || true)"
     [[ -z "$window" ]] || break
   fi
