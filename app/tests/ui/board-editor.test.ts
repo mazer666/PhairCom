@@ -93,13 +93,24 @@ test("the replacement keeps the cell id and the position", () => {
   assert.equal(result.label, CHANGE_LABELS.cellReplaced);
 });
 
-test("the replacement takes the text of a symbol of the catalogue", () => {
+test("a chosen symbol changes only the picture of the cell", () => {
   const state = testState();
   const result = replaceBoardCell(state, BOARD_ID, "K-05", { symbolId: "cross.danke" });
 
   const tile = tileOf(boardOf(result), "K-05");
-  assert.equal(tile.label, "Danke");
+  assert.equal(tile.label, "Ja", "the label of the cell stays");
+  assert.equal(tile.speechText, "Ja", "the spoken text of the cell stays");
+  assert.equal(tile.artwork?.id, "art.phaircom.cross.danke.fill", "the cell shows the chosen symbol");
+});
+
+test("a new cell with a symbol takes the text of the symbol", () => {
+  const state = testState();
+  const result = addBoardCell(state, BOARD_ID, { symbolId: "cross.danke" });
+
+  const tile = tileOf(boardOf(result), "K-06");
+  assert.equal(tile.label, "Danke", "the label comes from the catalogue");
   assert.equal(tile.speechText, "Danke.");
+  assert.equal(tile.artwork?.id, "art.phaircom.cross.danke.fill");
 });
 
 test("the replacement refuses a symbol that does not exist", () => {

@@ -120,7 +120,7 @@ export function searchSymbols(state: AppState, query: string): Concept[] {
   return matches;
 }
 /** Turns a draft into the content of a cell, using the catalogue for a symbol. */
-function resolveContent(state: AppState, draft: CellDraft): CellContent | string {
+function resolveContent(state: AppState, draft: CellDraft, existing?: Tile): CellContent | string {
   let concept: Concept | null = null;
   if (draft.symbolId !== undefined && draft.symbolId.trim() !== "") {
     concept = findSymbol(state, draft.symbolId);
@@ -128,11 +128,16 @@ function resolveContent(state: AppState, draft: CellDraft): CellContent | string
       return "Dieses Symbol gibt es im Katalog nicht.";
     }
   }
-  const label = (draft.label ?? "").trim() || concept?.label || "";
+  // The text of the cell comes first, then the text the cell already has,
+  // then the text of the symbol. A chosen symbol therefore changes only the
+  // picture and never the label or the spoken text of the cell (SYM-01).
+  const label = (draft.label ?? "").trim() || existing?.label || concept?.label || "";
   if (label === "") {
     return "Eine Zelle braucht einen Text.";
   }
-  const speechText = (draft.speechText ?? "").trim() || concept?.speechText || label;
+  const speechText =
+    (draft.speechText ?? "").trim() || existing?.speechText || existing?.label ||
+    concept?.speechText || label;
   return {
     label,
     speechText,
@@ -150,14 +155,13 @@ export function replaceBoardCell(
   if (!("board" in found)) {
     return found;
   }
-  const content = resolveContent(state, draft);
+  const content = resolveContent(state, draft, found.tile);
   if (typeof content === "string") {
     return refuse(content);
   }
   // The symbol of the cell survives a change of the text: only a new
   // symbol replaces it (SYM-01).
-  const existing = found.board.tiles.find((tile) => tile.id === tileId);
-  const artwork = content.artwork ?? existing?.artwork;
+  const artwork = content.artwork ?? found.tile.artwork;
   const changed = replaceTile(found.board, tileId, {
     label: content.label,
     speechText: content.speechText,
