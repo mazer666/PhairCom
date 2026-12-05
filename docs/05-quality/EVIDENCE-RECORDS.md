@@ -1,6 +1,6 @@
 # PhairCom · Evidence Records
 
-**Status:** technical verification records of the M1 browser profile, 5 December 2026, for commit `4a3fb4b`.
+**Status:** technical verification records of the M1 browser profile, 5 December 2026, for commit `4a3fb4b`. The format follows QA-01.
 **Rule:** technical verification and moderated usage tasks are recorded separately. No person-related evidence enters this repository, so the moderated section is empty and says so.
 
 **Replacement note:** an earlier draft of this file described runs of a working tree that was never committed and named a commit that does not exist. Those records are replaced by the ones below. Each of them was run from a fresh clone of `4a3fb4b`.
