@@ -60,6 +60,7 @@ const { chromium } = require("playwright");
     const english = await capture();
     assert.equal(english.steps[0], "Go to the toilet");
     assert.equal(english.steps[9], "Press the flush button");
+    assert.equal(english.steps[10], "Open the door if needed. Go to the sink.");
     assert.equal(english.steps[14], "Dry your hands");
     await page.locator("#copy-button").click();
     assert.equal(await copyTitle.inputValue(), english.title);

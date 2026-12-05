@@ -12,19 +12,22 @@ const { chromium } = require("playwright");
       titles: ["Lávese las manos", "Use el inodoro", "Cepíllese los dientes", "Salga de casa", "Prepare un aperitivo", "Vuelva a casa"],
       warning: "No introduzca información personal ni sensible.",
       copy: "Copiar plantilla", save: "Guardar la copia localmente", download: "Descargar DOCX",
-      action: "Desabroche sus pantalones si es necesario."
+      action: "Desabroche sus pantalones si es necesario.",
+      nextLocation: "Abra la puerta si hace falta. Vaya al lavabo."
     },
     it: {
       titles: ["Lavati le mani", "Usa il bagno", "Lavati i denti", "Esci di casa", "Prepara uno spuntino", "Torna a casa"],
       warning: "Non inserire informazioni personali o sensibili.",
       copy: "Copia il modello", save: "Salva la copia localmente", download: "Scarica DOCX",
-      action: "Apri la chiusura dei pantaloni, se necessario"
+      action: "Apri la chiusura dei pantaloni, se necessario",
+      nextLocation: "Apri la porta, se serve. Vai al lavandino."
     },
     fr: {
       titles: ["Se laver les mains", "Utiliser les toilettes", "Se brosser les dents", "Quitter le domicile", "Préparer une collation", "Rentrer à la maison"],
       warning: "N’indiquez aucune information personnelle ou sensible.",
       copy: "Copier le modèle", save: "Enregistrer la copie localement", download: "Télécharger le DOCX",
-      action: "Défaites la fermeture de votre pantalon si nécessaire"
+      action: "Défaites la fermeture de votre pantalon si nécessaire",
+      nextLocation: "Ouvrez la porte si besoin. Allez au lavabo."
     }
   };
   const expected = fixtures[process.argv[3]];
@@ -58,6 +61,7 @@ const { chromium } = require("playwright");
     await selector.selectOption("using-the-toilet");
     const steps = await page.locator("#original-steps li").allTextContents();
     assert.equal(steps[2], expected.action);
+    assert.equal(steps[10], expected.nextLocation);
     await page.getByRole("button", { name: expected.copy, exact: true }).click();
     await page.getByRole("button", { name: expected.save, exact: true }).click();
     const before = await page.evaluate(() => JSON.stringify(localStorage));

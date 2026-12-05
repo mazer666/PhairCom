@@ -56,6 +56,7 @@ async function smokeTemplates() {
     assert.equal(await title.inputValue(), "Toilettenbeispiel gespeichert");
     const toiletSteps = originals.get(toilet.id);
     assert.equal(toiletSteps.length, 15);
+    assert.equal(toiletSteps[10], "Tür bei Bedarf öffnen. Zum Waschbecken gehen.");
     assert(toiletSteps.some(step => /spülen/.test(step)) && toiletSteps.some(step => /Seife/.test(step)));
     assert.deepEqual(await page.locator("#original-steps li").allTextContents(), toiletSteps);
 
