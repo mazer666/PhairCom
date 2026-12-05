@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PUHrbasipVvMAe0H7jfzq3u/UYDGev+r2Do9wRStlVM='; style-src 'sha256-1qFRJ6osvgn18UnkzUDNR95VOpZSLasbya0yzBi9mak='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhairCom #18 Vocabulary Pack Lab</title>
+  <style>
+    body {
+      max-width: 46rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font: 1rem/1.5 system-ui, sans-serif;
+      color: #17202a;
+    }
+    fieldset {
+      border: 1px solid #9aa4af;
+      border-radius: .35rem;
+      margin: 0 0 1rem;
+      padding: 1rem;
+    }
+    label { display: block; margin: .75rem 0 .25rem; }
+    input, button { font: inherit; }
+    input[type="file"] { max-width: 100%; }
+    button { margin-top: 1rem; }
+    #status { min-height: 1.5rem; font-weight: 600; }
+    #status[data-kind="error"] { color: #a01818; }
+    #status[data-kind="success"] { color: #176b2c; }
+    #preview { border-top: 1px solid #9aa4af; margin-top: 1rem; padding-top: 1rem; }
+    dl { margin: 0; }
+    dt { font-weight: 700; }
+    dd { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+    .note { color: #52606d; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PhairCom #18 vocabulary pack lab</h1>
+    <p class="note">
+      Isolated browser preview only. This is a synthetic local format, not a proposed stable product schema.
+    </p>
+
+    <fieldset>
+      <legend>Local preview input</legend>
+
+      <label for="pack">Vocabulary pack JSON</label>
+      <input id="pack" type="file" accept=".json,application/json">
+
+
+      <button id="cancel" type="button">Cancel preview</button>
+    </fieldset>
+
+    <p id="status" role="status" aria-live="polite">Choose a JSON file to preview.</p>
+
+    <section id="preview" aria-labelledby="preview-heading" hidden>
+      <h2 id="preview-heading">Vocabulary preview</h2>
+      <dl id="entries"></dl>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const fileInput = document.getElementById("pack");
+      const cancelButton = document.getElementById("cancel");
+      const status = document.getElementById("status");
+      const preview = document.getElementById("preview");
+      const entryList = document.getElementById("entries");
+      const localeAllowlist = new Set(["de-AT", "en", "fr", "it", "es"]);
+      const idPattern = /^demo-[a-z0-9-]{1,24}$/;
+      const maxBytes = 16 * 1024;
+      let selectionVersion = 0;
+
+      function setStatus(message, kind = "info") {
+        status.textContent = message;
+        status.dataset.kind = kind;
+      }
+
+      function clearPreview() {
+        preview.hidden = true;
+        entryList.replaceChildren();
+      }
+
+      function hasExactKeys(value, expected) {
+        if (value === null || typeof value !== "object" || Array.isArray(value)) {
+          return false;
+        }
+        const actual = Object.keys(value);
+        return actual.length === expected.length &&
+          expected.every(key => Object.prototype.hasOwnProperty.call(value, key));
+      }
+
+      function validatePack(pack) {
+        if (!hasExactKeys(pack, ["version", "locale", "entries"])) {
+          throw new Error('The top level must contain exactly "version", "locale", and "entries".');
+        }
+        if (pack.version !== 1) {
+          throw new Error('"version" must be 1.');
+        }
+        if (!localeAllowlist.has(pack.locale)) {
+          throw new Error('"locale" must be one of de-AT, en, fr, it, or es.');
+        }
+        if (!Array.isArray(pack.entries) || pack.entries.length < 1 || pack.entries.length > 8) {
+          throw new Error('"entries" must contain between one and eight entries.');
+        }
+
+        const ids = new Set();
+        for (const entry of pack.entries) {
+          if (!hasExactKeys(entry, ["id", "label"])) {
+            throw new Error('Every entry must contain exactly "id" and "label".');
+          }
+          if (typeof entry.id !== "string" || !idPattern.test(entry.id)) {
+            throw new Error("Entry IDs must match demo-[a-z0-9-]{1,24}.");
+          }
+          if (ids.has(entry.id)) {
+            throw new Error(`Entry ID "${entry.id}" is duplicated.`);
+          }
+          ids.add(entry.id);
+
+          if (typeof entry.label !== "string") {
+            throw new Error("Every entry label must be a string.");
+          }
+          const length = Array.from(entry.label).length;
+          if (length < 1 || length > 64 || entry.label.trim().length === 0) {
+            throw new Error("Entry labels must contain 1–64 Unicode code points and must not be blank.");
+          }
+        }
+      }
+
+      const demoCatalog = Object.freeze([Object.freeze({id:"demo-existing",label:"Original label"})]);
+      function planPreviewMerge(existing, pack) {
+        // --- 1. index existing (first occurrence wins; ids assumed unique per validation) ---
+        const base = new Map();
+        for (const e of existing) if (!base.has(e.id)) base.set(e.id, e.label);
+
+        // --- 2. scan pack for label conflicts (existing-vs-pack and pack-vs-pack) ---
+        const packLabels = new Map();
+        const packOrder = [];
+        const conflicts = [];
+
+        for (const p of pack) {
+          if (packLabels.has(p.id)) {
+            if (packLabels.get(p.id) !== p.label) {
+              conflicts.push({
+                id: p.id,
+                existingLabel: base.has(p.id) ? base.get(p.id) : "",
+                packLabel: p.label
+              });
+            }
+            continue;
+          }
+          packLabels.set(p.id, p.label);
+          packOrder.push(p.id);
+
+          if (base.has(p.id) && base.get(p.id) !== p.label) {
+            conflicts.push({ id: p.id, existingLabel: base.get(p.id), packLabel: p.label });
+          }
+        }
+
+        // --- 3. any conflict rejects the ENTIRE plan: nothing proposed, nothing marked applied ---
+        if (conflicts.length > 0) {
+          return {
+            status: "conflict",
+            proposed: [],
+            unchanged: [],
+            inserted: [],
+            conflicts,
+            counts: {
+              existing: existing.length,
+              pack: pack.length,
+              proposed: 0,
+              unchanged: 0,
+              inserted: 0,
+              conflicts: conflicts.length
+            }
+          };
+        }
+
+        // --- 4. conflict-free: build distinct-id proposal (existing order, then new pack ids) ---
+        const proposed = [];
+        const unchanged = [];
+        const inserted = [];
+        const emitted = new Set();
+
+        for (const e of existing) {
+          if (emitted.has(e.id)) continue;
+          emitted.add(e.id);
+          proposed.push({ id: e.id, label: e.label });
+        }
+
+        for (const id of packOrder) {
+          const label = packLabels.get(id);
+          if (emitted.has(id)) {
+            unchanged.push({ id: id, label: label });   // identical id + identical label
+            continue;
+          }
+          emitted.add(id);
+          const rec = { id: id, label: label };
+          inserted.push(rec);
+          proposed.push(rec);
+        }
+
+        return {
+          status: "ok",
+          proposed,
+          unchanged,
+          inserted,
+          conflicts: [],
+          counts: {
+            existing: existing.length,
+            pack: pack.length,
+            proposed: proposed.length,
+            unchanged: unchanged.length,
+            inserted: inserted.length,
+            conflicts: 0
+          }
+        };
+      }
+      function render(pack) {
+        entryList.replaceChildren();
+        for (const entry of pack.entries) {
+          const term = document.createElement("dt");
+          term.textContent = entry.id;
+          const definition = document.createElement("dd");
+          definition.lang = pack.locale;
+          definition.dir = "auto";
+          definition.textContent = entry.label;
+          entryList.append(term, definition);
+        }
+        preview.hidden = false;
+      }
+
+      fileInput.addEventListener("cancel", () => {
+        selectionVersion++;
+        fileInput.value = "";
+        clearPreview();
+        setStatus("No new file selected. The previous preview was cleared.");
+      });
+
+      fileInput.addEventListener("change", async () => {
+        const version = ++selectionVersion;
+        clearPreview();
+        const file = fileInput.files && fileInput.files[0];
+
+        if (!file) {
+          setStatus("No file selected. The previous preview was cleared.");
+          return;
+        }
+
+        if (file.size > maxBytes) {
+          setStatus(`Rejected "${file.name}": the file is larger than 16 KB.`, "error");
+          return;
+        }
+
+        try {
+          const text = await file.text();
+          if (version !== selectionVersion) return;
+
+          let pack;
+          try {
+            pack = JSON.parse(text);
+          } catch {
+            throw new Error("The selected file is not valid JSON.");
+          }
+
+          validatePack(pack);
+          if (version !== selectionVersion) return;
+
+          const plan = planPreviewMerge(pack.locale === "en" ? demoCatalog : [], pack.entries);
+          if (plan.status === "conflict") {
+            setStatus("Conflict: an existing ID has a different label. Nothing was added or changed.", "error");
+            return;
+          }
+          render({locale: pack.locale, entries: plan.inserted});
+          if (plan.inserted.length === 0) preview.hidden = true;
+          setStatus(plan.inserted.length === 0
+            ? "All entries already match. Nothing was added or changed."
+            : `${plan.inserted.length} new entries ready for preview. Nothing was installed or saved.`, "success");
+        } catch (error) {
+          if (version !== selectionVersion) return;
+          clearPreview();
+          setStatus(`Rejected "${file.name}": ${error.message}`, "error");
+        }
+      });
+
+      cancelButton.addEventListener("click", () => {
+        selectionVersion++;
+        fileInput.value = "";
+        clearPreview();
+        setStatus("Preview cancelled. Choose a file to begin again.");
+        fileInput.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
