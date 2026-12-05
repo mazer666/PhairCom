@@ -24,3 +24,5 @@ Linux x86_64, Headless Chromium 158.0.8127.0; 320 × 740 and 390 × 844 CSS pixe
 Next step: record the actual devices and versions, the installed local German voice, and the print route; separately test launchable Android/macOS app shells and the browser run against the complete criteria. Do not make an architectural decision based solely on this browser experiment.
 
 **Keyboard repeat:** Holding Enter on a focused tile activates it once. Separate Enter presses, Space and click still activate it repeatedly when intended. The isolated browser test counts visible updates and verifies focus; it does not verify audible announcements or physical assistive devices.
+
+**Large text:** At 320 CSS px, doubling the CSS root text size leaves sixteen buttons in their original 4×4 slots and the first four core messages reachable in keyboard order. The theme picker wraps instead of forcing the entire page to scroll sideways. This is a layout check, not browser-zoom, physical screen-reader, or device acceptance.

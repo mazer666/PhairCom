@@ -116,6 +116,44 @@ async function checkVisualOutput(page) {
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [key]);
 }
 
+async function checkLargeText(page) {
+  const size = page.viewportSize();
+  try {
+    await page.setViewportSize({ width: 320, height: 740 });
+    const grid = () => page.locator(".board button").evaluateAll(buttons => buttons.map(button => {
+      const rect = button.getBoundingClientRect();
+      return { label: button.textContent, left: rect.left, top: rect.top, right: rect.right,
+        width: rect.width, height: rect.height, font: Number.parseFloat(getComputedStyle(button).fontSize),
+        fits: button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight };
+    }));
+    const normal = await grid();
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    const enlarged = await grid();
+    assert.equal(enlarged.length, 16);
+    assert.deepEqual(enlarged.map(t => t.label), normal.map(t => t.label));
+    assert.deepEqual(enlarged.slice(0, 4).map(t => t.label), ["Nein", "Stopp", "Hilfe", "Pause"]);
+    const columns = [...new Set(enlarged.map(t => t.left))].sort((a, b) => a - b);
+    const rows = [...new Set(enlarged.map(t => t.top))].sort((a, b) => a - b);
+    assert.equal(columns.length, 4);
+    assert.equal(rows.length, 4);
+    assert(enlarged.every((t, i) => t.left === columns[i % 4] && t.top === rows[Math.floor(i / 4)]));
+    assert(enlarged.every((t, i) => t.width >= 44 && t.height >= 44 &&
+      t.left >= 0 && t.right <= 320 && t.font >= 2 * normal[i].font - 0.1 && t.fits));
+    assert.deepEqual(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [320, 320]);
+    await page.getByLabel("Design").focus();
+    for (const label of ["Nein", "Stopp", "Hilfe", "Pause"]) {
+      await page.keyboard.press("Tab");
+      const tile = page.getByRole("button", { name: label, exact: true });
+      assert(await tile.evaluate(node => node === document.activeElement));
+    }
+    await page.keyboard.press("Space");
+    assert.equal(await page.locator("#utterance").textContent(), "Pause");
+  } finally {
+    await page.evaluate(() => { document.documentElement.style.removeProperty("font-size"); });
+    await page.setViewportSize(size);
+  }
+}
+
 async function checkPrint(page) {
   await page.emulateMedia({media:"print"});
   assert(!(await page.getByLabel("Design").isVisible()));
@@ -142,6 +180,8 @@ async function run() {
     console.log("PASS: 5 themes, fixed 4×4 slots, 44 px, focus and selected static contrast pairs");
     await checkVisualOutput(page);
     console.log("PASS: keyboard visual output, deliberate repeat, no saved utterance");
+    await checkLargeText(page);
+    console.log("PASS: 200% root text size at 320 CSS px, stable slots and keyboard path");
     await checkPrint(page);
     console.log("PASS: grayscale print CSS with settings and utterance hidden");
     await context.close();

@@ -27,6 +27,8 @@ body { margin:0; color:var(--ink); background:var(--canvas); font:1rem/1.5 syste
 header, main { inline-size:min(100%, 55rem); margin-inline:auto; padding-inline:clamp(.65rem,3vw,2rem) }
 header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; padding-block:1rem; border-bottom:1px solid var(--edge) }
 .brand, .theme { display:flex; align-items:center; gap:.5rem }
+.theme { flex-wrap:wrap; min-inline-size:0; max-inline-size:100% }
+.theme select { min-inline-size:0; max-inline-size:100% }
 .brand { font-weight:750; font-size:1.2rem }
 .brand svg { color:var(--accent); inline-size:2rem }
 main { padding-block:1.4rem 2rem }
