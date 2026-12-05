@@ -1,15 +1,15 @@
-> PhairCom liefert die beauftragten Arbeiten direkt auf `main`; für neue Arbeitspakete keinen PR eröffnen. Die folgende Checkliste gilt zur Einordnung bereits vorhandener PRs.
+> PhairCom delivers the commissioned work directly on `main`; do not open a PR for new work packages. The following checklist is intended to classify existing PRs.
 
-## Ziel und Issue
+## Objective and Issue
 Refs #
  
-## Lieferobjekte, Requirement-IDs und Dateibesitz
+## Deliverables, Requirement IDs, and File Ownership
 
-## Prüfungen und tatsächliche Ergebnisse
-Positive, negative und Recovery-Nachweise. Offene Prüfungen: NOT RUN mit Grund.
+## Checks and Actual Results
+Positive, negative, and recovery evidence. Open checks: NOT RUN with the reason.
 
-## Auswirkungen
-Accessibility, Datenschutz, Performance, Interoperabilität, Lizenzen, Doku.
+## Impact
+Accessibility, privacy, performance, interoperability, licenses, documentation.
 
-## Entscheidung oder Blocker
-Keine sensiblen Daten; nur synthetische Beispiele.
+## Decision or Blocker
+No sensitive data; synthetic examples only.

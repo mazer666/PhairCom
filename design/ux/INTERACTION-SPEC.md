@@ -1,57 +1,57 @@
-# PhairCom · Gestaltungsübergabe und Abnahme
+# PhairCom · Design Handoff and Acceptance
 
-**Stand:** Entwurf zu [#15](https://github.com/mazer666/PhairCom/issues/15). Referenz sind die bereits erstellten Ansichten „Leinen & Petrol v2“ für Tablet, Handy, Editor und A4. Die private Figma-Datei ist nicht Voraussetzung, um diese Spezifikation zu lesen. Die neue Palette ist ein Vorschlag, kein aus Figma exportiertes Token-Set. Klickpfade, Screenreader und Gerätetests sind nicht als bestanden bestätigt.
+**Status:** Draft for [#15](https://github.com/mazer666/PhairCom/issues/15). The reference is the already-created “Leinen & Petrol v2” views for tablet, phone, editor, and A4. The private Figma file is not required to read this specification. The new palette is a proposal, not a token set exported from Figma. Click paths, screen readers, and device tests have not been confirmed as passing.
 
-## 1. Zwei Richtungen
+## 1. Two Directions
 
-| Richtung | Umsetzung | Erwartung / was zu prüfen ist |
+| Direction | Implementation | Expectation / what to verify |
 | --- | --- | --- |
-| **A · Leinen & Petrol, empfohlen** | Warmes Leinen als ruhiger Hintergrund, weiße Kacheln mit feiner definierter Kontur, dunkle Typografie. Petrol ausschließlich für Auswahl und Hauptaktion. Gleichmäßige Abstände, keine dekorativen Hintergründe oder Illustrationen zwischen Sprechfeldern. | Ruhe auf Tablet und im Editor; Kacheln und Fokus müssen auch bei Graustufen sicher unterscheidbar bleiben. |
-| **B · Graphit & Kobalt, Alternative** | Kühler Hintergrund, weiße Kacheln, markantere Graphitkontur und geradlinige Felder. Kobalt für Hauptaktionen; Typografie und Kachelidentität bleiben gleich. | Vergleich bei Blendung und hohen Kontrastbedürfnissen; nicht automatisch als barrierefreier bewerten. Visuelle Dichteeffekte und Fokus unter realen Bedingungen prüfen. |
+| **A · Leinen & Petrol, recommended** | Warm “Leinen” as a calm background, white tiles with a fine, clearly defined outline, and dark typography. Use “Petrol” exclusively for selection and primary actions. Even spacing, with no decorative backgrounds or illustrations between speech fields. | Calmness on tablet and in the editor; tiles and focus must remain clearly distinguishable even in grayscale. |
+| **B · Graphite & Cobalt, alternative** | Cooler background, white tiles, a more prominent graphite outline, and straight-edged fields. Use “Cobalt” for primary actions; typography and tile identity remain unchanged. | Compare under glare and when high contrast is needed; do not automatically consider it accessible. Verify density effects and focus under real conditions. |
 
-Für die Entscheidung dieselbe synthetische Tafel, Aufgaben und Gerätegröße verwenden. A ist die Empfehlung für die Standardansicht. B ist eine Vergleichsvariante, keine zusätzliche Theme-Zusage vor Review. Zu beiden bleibt Druck neutral, ohne farbige Flächen als Bedeutungsträger.
+For the decision, use the same synthetic board, tasks, and device size. A is the recommendation for the default view. B is a comparison variant, not an additional theme commitment before review. Both keep printing neutral, without using colored surfaces as carriers of meaning.
 
-## 2. Tokens und Komponenten
+## 2. Tokens and Components
 
-| Token | Wert | Wirkung |
+| Token | Value | Effect |
 | --- | --- | --- |
-| `canvas.warm`, `surface` | #F6F1E8, #FFFFFF | Fläche, Kachel und Panel |
-| `ink`, `ink.secondary`, `outline` | #182B2A, #4E615E, #6F817D | Text, Hilfstext, erkennbare Grenze |
-| `action`, `selected.surface` | #145A53, #D9EDE7 | Hauptaktion, Auswahlfläche inkl. Symbol/Markierung |
-| `focus`, `error.ink`, `error.surface` | #123F97, #862B20, #FBE9E3 | Sichtbarer Fokus bzw. Fehler, nie nur Farbe |
-| `alt.canvas`, `alt.ink`, `alt.action` | #EEF1F5, #17202B, #153B91 | Vergleichsvariante B |
-| `type.label/body/title` | 16/18/24 als Startwerte; Zeilenhöhe ≥1,3 | Systemschrift, Textvergrößerung und Umbruch erlauben. Zahlen sind Designwerte, keine festen Grenzen. |
-| `space`, `radius`, `focus.width` | 4/8/12/16/24/32; Radius A 12, B 4; Fokusring 3 mit 2 Abstand | Logische Einheiten; Web in CSS-Pixeln, App-Mapping im Spike messen |
-| `target.board.minimum` | 44 × 44 CSS-Pixel gemäß ACC-01, App-Ziel entsprechend überprüfen | Layout muss mindestens diese aktive Fläche ermöglichen |
+| `canvas.warm`, `surface` | #F6F1E8, #FFFFFF | Background, tile, and panel |
+| `ink`, `ink.secondary`, `outline` | #182B2A, #4E615E, #6F817D | Text, secondary text, distinguishable boundary |
+| `action`, `selected.surface` | #145A53, #D9EDE7 | Primary action, selection surface including icon/mark |
+| `focus`, `error.ink`, `error.surface` | #123F97, #862B20, #FBE9E3 | Visible focus or error, never by color alone |
+| `alt.canvas`, `alt.ink`, `alt.action` | #EEF1F5, #17202B, #153B91 | Comparison variant B |
+| `type.label/body/title` | 16/18/24 as initial values; line height ≥1.3 | System font, allowing text enlargement and wrapping. Numbers are design values, not fixed limits. |
+| `space`, `radius`, `focus.width` | 4/8/12/16/24/32; radius A 12, B 4; focus ring 3 with 2 spacing | Logical units; web in CSS pixels, measure app mapping in the spike |
+| `target.board.minimum` | 44 × 44 CSS pixels according to ACC-01, verify the corresponding app target | Layout must provide at least this active area |
 
-Berechnete Kontrastpaare der vorgeschlagenen Palette nach [WCAG 2.2](https://www.w3.org/TR/WCAG22/): ink / leinen 13,17:1; muted / surface 6,57:1; surface / petrol 8,02:1; petrol / selected 6,58:1; outline / surface 4,11:1; outline / leinen 3,65:1; focus / surface 9,62:1; focus / selected 7,89:1; error / errorBg 7,51:1; graphite / cold 14,50:1; surface / cobalt 10,16:1. Statische RGB-Paare geprüft; kein Gesamturteil. Fokus auch gegen Akzentfläche mit hellem Abstand, auf dunklem Hintergrund und an Scrollkanten real prüfen.
+Calculated contrast pairs for the proposed palette according to [WCAG 2.2](https://www.w3.org/TR/WCAG22/): ink / Leinen 13.17:1; muted / surface 6.57:1; surface / Petrol 8.02:1; Petrol / selected 6.58:1; outline / surface 4.11:1; outline / Leinen 3.65:1; focus / surface 9.62:1; focus / selected 7.89:1; error / errorBg 7.51:1; graphite / cold 14.50:1; surface / Cobalt 10.16:1. Static RGB pairs checked; no overall assessment. Verify focus in practice against accent surfaces with a light gap, against dark backgrounds, and at scroll edges.
 
-| Element | Zustand und Reaktion | Nicht zulässig |
+| Element | State and response | Not permitted |
 | --- | --- | --- |
-| Sprechkachel | Normal: Symbol und optional sichtbares Label; aktiviert: lokale Aktion plus deutliche Rückmeldung; ausgewählt: persistent markiert nur wo semantisch passend; Fokus: separater Ring; leerer Slot bleibt frei und nicht fokussierbar. | Fokus löst keine Aussage aus. Ausgeblendete Felder rücken nicht nach. Keine zufällige Doppelaktivierung; absichtliches Wiederholen bleibt möglich. |
-| Satzleiste | Sprachaktion, letzten Baustein entfernen, Äußerung löschen. Leerer Entwurf sichtbar benannt; unerreichbare Aktion aktiv nur, wenn sinnvoll ausführbar. Bei fehlender Stimme bleibt Ausdruck sichtbar. | Keine Wiederherstellung der Satzleiste nach Neustart, keine Historie, kein Overlay über Kernfeldern. |
-| Navigation | Klarer Rückweg zur Haupttafel; Rücksprung an auslösendes Feld, andernfalls eindeutig benannten Ersatz fokussieren. | Keine vom Ablauf abhängige Erlaubnis zur Kommunikation. Kein Fokus in versteckte Elemente. |
-| Editor | Separater Entwurf, Vorschau, Rückgängig und „Tafel verwenden“. Geschützt: lesbare Erklärung und Rückweg. Im Fehlerfall bleiben aktive Tafel und letzter gültiger Stand verfügbar. | Kein Drag-Zwang und kein stilles Überschreiben des aktiven Stands. |
-| Status | Ikon plus Text, als Screenreader-Status ankündigen, ohne Fokus zu stehlen. Beispiel: „Keine Offline-Stimme verfügbar. Du kannst die Tafel weiter verwenden.“ Fehler nennt nächsten Schritt. | Keine Modalität im Kommunikationspfad, kein stiller Netzausweichweg, keine personenbezogenen Daten in Protokollen. |
-| A4 | Gleiche Tafelfassung, Slotabfolge, freie Felder, Labels und Symbole; Darstellung für Farbe/Graustufen. | Keine Sortierung, keine nachträgliche Textkürzung, keine Vorschau als Ersatz für den physischen Ausdruck. |
+| Speech tile | Normal: icon and optionally a visible label; activated: local action plus clear feedback; selected: persistently marked only where semantically appropriate; focus: separate ring; an empty slot remains free and is not focusable. | Focus must not trigger an utterance. Hidden fields must not move forward to fill space. No accidental double activation; deliberate repetition remains possible. |
+| Sentence bar | Voice action, remove the last building block, and clear the utterance. An empty draft is visibly identified; an inaccessible action is enabled only when it can meaningfully be performed. If no voice is available, the expression remains visible. | No restoration of the sentence bar after restart, no history, and no overlay over core fields. |
+| Navigation | Clear path back to the main board; return focus to the triggering field or, otherwise, focus a clearly named fallback. | No flow-dependent permission to communicate. No focus in hidden elements. |
+| Editor | Separate draft, preview, undo, and “Tafel verwenden.” Protected: readable explanation and a way back. In the event of an error, the active board and last valid state remain available. | No mandatory drag operation and no silent overwrite of the active state. |
+| Status | Icon plus text, announced as a screen-reader status without stealing focus. Example: “Keine Offline-Stimme verfügbar. Du kannst die Tafel weiter verwenden.” Errors name the next step. | No modality in the communication path, no silent network fallback, and no personal data in logs. |
+| A4 | Same board composition, slot order, empty fields, labels, and icons; presentation for color/grayscale. | No reordering, no subsequent text shortening, and no preview as a substitute for physical printing. |
 
-## 3. Raster und responsive Regeln
+## 3. Grid and Responsive Rules
 
-- **Tablet hoch/quer:** Überschrift und Haupttafel zuerst, Bedienelemente können zwischen Kopf/Fuß wechseln. Kachelposition, -ID und Zuordnung zur Zeile/Spalte bleiben gleich. Zwei Zustände mit identischem K4-Beleg vergleichen.
-- **Schmales Handy:** Den fit-fähigen 4×4-Startentwurf zuerst prüfen, Randabstände und Zierflächen reduzieren. Bei größerer Tafel oder Schrift einen klar gekennzeichneten Scroll-/Vergrößerungsbereich mit fester Ordnung anbieten, ohne Zielgrößen zu verkleinern. Der bewusst gewählte Alternativraster-Entwurf bleibt eine getrennte Tafelfassung, kein automatisches Umordnen. Kernäußerungen in allen beanspruchten Ansichten erreichbar halten; nicht gleichzeitig eine redundante Aktivierungsreihe und eine unklare zweite Fokusfolge einführen.
-- **Desktop-Editor:** Raster neben Eigenschaften; bei schmaler Breite Eigenschaften unterhalb oder in separatem Editorbereich. Tab-Reihenfolge folgt der sichtbaren Arbeitsreihenfolge und bleibt deterministisch. Tastaturweg für Position/Ersetzen unabhängig vom Zeigegerät. Kein modaler Editor über einer gerade benutzten Tafel.
-- **Große Schrift, ohne Farbe oder Ton:** Umbruch oder bewusstes alternatives Layout statt stiller Trunkierung. Für sehr lange Labels Anzeige und erreichbaren vollständigen Namen testen, darunter A4. Meldungen und Auswahl haben Text oder Formmarken. Überlappungen bei Zoom/Drehung oder abgeschnittene Fokusindikatoren sind Prüfblocker.
+- **Portrait/landscape tablet:** Heading and main board first; controls may move between the header and footer. Tile position, ID, and row/column association remain unchanged. Compare two states with identical K4 content.
+- **Narrow phone:** First verify the fit-capable 4×4 initial draft, reducing margins and decorative surfaces. For a larger board or larger text, provide a clearly identified scrolling/zooming area with a fixed order, without reducing target sizes. The deliberately selected alternative-grid draft remains a separate board composition, not automatic reflow. Keep core utterances reachable in every affected view; do not simultaneously introduce a redundant activation sequence and an unclear secondary focus order.
+- **Desktop editor:** Grid beside properties; at narrow widths, place properties below or in a separate editor area. Tab order follows the visible workflow and remains deterministic. Keyboard path for position/replacement is independent of the pointing device. No modal editor over a board currently in use.
+- **Large text, no color, or no sound:** Wrapping or a deliberate alternative layout instead of silent truncation. For very long labels, test the display and access to the complete name, including in A4. Messages and selections have text or shape marks. Overlaps during zoom/rotation or clipped focus indicators are review blockers.
 
-## 4. Ablaufkarten und Evidenz
+## 4. Flow Maps and Evidence
 
-Nutze für alle Abläufe K4/U4 aus der [Vergleichsbaseline](../../docs/09-research/benchmark-baseline.md). Vom Start auf direkte Auswahl bzw. „Vorbereiten“ abzweigen. Reine Fokusbewegung zählt nicht als Aktivierung. Beispiele sind altersneutral und synthetisch.
+For all flows, use K4/U4 from the [comparison baseline](../../docs/09-research/benchmark-baseline.md). Branch from the start to direct selection or “Vorbereiten.” Pure focus movement does not count as activation. Examples are age-neutral and synthetic.
 
-| Fall | Start → Handlung → Endzustand | Nachweis und Status |
+| Case | Start → action → end state | Evidence and status |
 | --- | --- | --- |
-| UX-01 · Ausdruck (COM-01/03) | Haupttafel → Nein/Hilfe/Pause, danach Äußerung korrigieren → Handlung sichtbar und absichtlich wiederholbar; kein Editor, Konto oder Dialog. | Tablet und schmales Handy, Touch sowie nach Umsetzung Tastatur/Screenreader. Aktivierungen und Fokusfolge dokumentieren. Praktisch NOT RUN. |
-| UX-02 · Zurück (COM-02/05, ACC-01) | Haupttafel → Untertafel → klar benannte Rückkehr → ursprüngliches Feld oder benannter Fallback im Fokus; Rasterposition unverändert. | Tablet Hoch/Quer, Zoom und schmale Ansicht; Slotliste vorher/nachher. Bewegung weder per Farbe noch Ton allein. Praktisch NOT RUN. |
-| UX-03 · Vorbereiten und drucken (EDU-01–03, GEN-01/02) | Editor → Vorlage duplizieren → eine Änderung rückgängig → A4-Vorschau → zurück zur unveränderten aktiven Tafel. | Selbstverwalteter Alltag und begleiteter Familienablauf separat; kein Drag-Zwang. Ausdruck und Graustufe separat in M1 prüfen. Praktisch NOT RUN. |
-| UX-04 · Ohne Stimme (COM-04, LOC-01) | Auf aktueller Tafel Offline-Stimme entziehen → Aussage auslösen → nicht blockierende Meldung; Ausdruck sichtbar, Wiederholung nach verfügbarer Stimme bewusst möglich. | Vorab Zustände zeigen; später Gerätetest mit kontrollierter Verfügbarkeit und Netzbeobachtung. Praktisch NOT RUN. |
-| UX-05 · Fehler und Wiederaufnahme (GEN-02, LOC-01) | Geschützten Editor öffnen oder Schreibfehler im Entwurf → Hinweis und Rückweg → letzte gültige Tafel nutzbar; keine überraschende Aktivierung. | Prüft Belege aus #2/#4: flüchtige Äußerung nicht exportierbar, Schreibabbruch getrennt von Browserprofilverlust. Praktisch NOT RUN. |
+| UX-01 · Expression (COM-01/03) | Main board → “Nein”/“Hilfe”/“Pause,” then correct the utterance → action visibly available and deliberately repeatable; no editor, account, or dialog. | Tablet and narrow phone, touch, and after implementation keyboard/screen reader. Document activations and focus order. In practice: NOT RUN. |
+| UX-02 · Back (COM-02/05, ACC-01) | Main board → sub-board → clearly named return → original field or named fallback in focus; grid position unchanged. | Portrait/landscape tablet, zoom, and narrow view; slot list before/after. Movement must not rely on color or sound alone. In practice: NOT RUN. |
+| UX-03 · Prepare and Print (EDU-01–03, GEN-01/02) | Editor → duplicate template → undo one change → A4 preview → return to the unchanged active board. | Self-managed routine and accompanied routine tested separately; no mandatory drag operation. Test printing and grayscale separately in M1. In practice: NOT RUN. |
+| UX-04 · Without Voice (COM-04, LOC-01) | Remove the offline voice from the current board → trigger an utterance → non-blocking message; expression remains visible, and repetition is deliberately possible once a voice is available. | Show initial states; later perform a device test with controlled availability and network observation. In practice: NOT RUN. |
+| UX-05 · Error and Recovery (GEN-02, LOC-01) | Open the protected editor or introduce a write error in the draft → notice and way back → last valid board remains usable; no unexpected activation. | Checks evidence from #2/#4: transient utterance cannot be exported; write interruption is separate from loss of the browser profile. In practice: NOT RUN. |
 
-**Offen vor #6:** Verifizierbarer Klicktest für alle vier Pflichtabläufe, insbesondere Tablet Hoch/Quer und Ausfallzustand; Freigabe der visuellen Richtung erst nach dem Designreview. Das vorhandene mobile und A4-Bildmaterial bestätigt statische Ansichten, keine verketteten Navigationen. Echte Bedienproben, Kontrast im gerenderten Produkt, unterstützte Bedienhilfen und A4-Ausgabe getrennt nach #7 bzw. M1. Die Vorschläge zu Zuverlässigkeit und Datenschutz sind mit den hier vorgesehenen Zuständen vereinbar; ihre kanonische Übernahme entscheidet #6.
+**Open before #6:** Verifiable click test for all four mandatory flows, particularly portrait/landscape tablet and the failure state; approval of the visual direction only after the design review. The existing mobile and A4 image material confirms static views, not connected navigation chains. Real interaction tests, contrast in the rendered product, supported assistive technologies, and A4 output are to be assessed separately according to #7 and M1, respectively. The reliability and privacy proposals are compatible with the states provided here; their canonical adoption is decided in #6.
