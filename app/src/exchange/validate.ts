@@ -90,15 +90,15 @@ function checkFieldValues(value: Record<string, unknown>, path: string, shape: S
     const fieldPath = `${path}.${name}`;
     if (!Object.prototype.hasOwnProperty.call(value, name)) {
       if (spec[1]) {
-        errors.push(issue("MISSING_FIELD", fieldPath, `The mandatory field "${fieldPath}" is missing.`));
+        errors.push(issue("MISSING_FIELD", fieldPath, `Das Pflichtfeld "${fieldPath}" fehlt.`));
       }
       continue;
     }
     const fieldValue = value[name];
     if (!matchesType(fieldValue, spec[0])) {
-      errors.push(issue("MALFORMED_STRUCTURE", fieldPath, `The field "${fieldPath}" has the wrong type.`));
+      errors.push(issue("MALFORMED_STRUCTURE", fieldPath, `Das Feld "${fieldPath}" hat den falschen Typ.`));
     } else if (spec[2] && !spec[2].includes(fieldValue as string)) {
-      errors.push(issue("MALFORMED_STRUCTURE", fieldPath, `The field "${fieldPath}" has an unsupported value.`));
+      errors.push(issue("MALFORMED_STRUCTURE", fieldPath, `Das Feld "${fieldPath}" hat einen nicht unterstützten Wert.`));
     }
   }
 }
@@ -121,12 +121,12 @@ function checkChildren(value: Record<string, unknown>, path: string, shape: Shap
 /** Check one object against the shape of the format. */
 function checkShape(value: unknown, path: string, shape: Shape, errors: ValidationIssue[], warnings: ValidationIssue[]): void {
   if (!isRecord(value)) {
-    errors.push(issue("MALFORMED_STRUCTURE", path, `The field "${path}" is missing or is not an object.`));
+    errors.push(issue("MALFORMED_STRUCTURE", path, `Das Feld "${path}" fehlt oder ist kein Objekt.`));
     return;
   }
   for (const key of Object.keys(value)) {
     if (!(key in shape.fields)) {
-      warnings.push(issue("LOSSY_FIELD", `${path}.${key}`, `The field "${path}.${key}" cannot be represented and would be lost.`));
+      warnings.push(issue("LOSSY_FIELD", `${path}.${key}`, `Das Feld "${path}.${key}" kann nicht dargestellt werden und würde verloren gehen.`));
     }
   }
   checkFieldValues(value, path, shape, errors);
@@ -157,15 +157,15 @@ function checkReference(reference: Record<string, unknown>, path: string, resolv
   const id = reference.id;
   const version = reference.version;
   if (typeof id !== "string" || id === "") {
-    errors.push(issue("MISSING_FIELD", `${path}.id`, `The symbol reference at "${path}" has no id.`));
+    errors.push(issue("MISSING_FIELD", `${path}.id`, `Der Symbolverweis an "${path}" hat keine Kennung.`));
     return;
   }
   if (typeof version !== "string" || version === "") {
-    errors.push(issue("MISSING_FIELD", `${path}.version`, `The symbol reference at "${path}" has no version.`));
+    errors.push(issue("MISSING_FIELD", `${path}.version`, `Der Symbolverweis an "${path}" hat keine Version.`));
     return;
   }
   if (resolver && !resolver({ id, version })) {
-    errors.push(issue("UNRESOLVABLE_SYMBOL", path, `The symbol reference "${id}" (version ${version}) cannot be resolved.`));
+    errors.push(issue("UNRESOLVABLE_SYMBOL", path, `Der Symbolverweis "${id}" (Version ${version}) kann nicht aufgelöst werden.`));
   }
 }
 
@@ -192,7 +192,7 @@ function checkProvenance(payload: Record<string, unknown>, errors: ValidationIss
     }
     const gap = missingProvenance([concept as unknown as Concept])[0];
     if (gap) {
-      errors.push(issue("MISSING_PROVENANCE", `payload.concepts[${index}]`, `The symbol "${gap.conceptId}" lacks the provenance fields: ${gap.missingFields.join(", ")}.`));
+      errors.push(issue("MISSING_PROVENANCE", `payload.concepts[${index}]`, `Dem Symbol "${gap.conceptId}" fehlen die Herkunftsangaben: ${gap.missingFields.join(", ")}.`));
     }
   });
 }
@@ -200,19 +200,19 @@ function checkProvenance(payload: Record<string, unknown>, errors: ValidationIss
 /** The envelope must name the known format, a supported version and a kind. */
 function readEnvelope(input: Record<string, unknown>, errors: ValidationIssue[]): { kind: NativePackageKind; payload: Record<string, unknown> } | null {
   if (input.format !== NATIVE_FORMAT_ID) {
-    errors.push(issue("UNKNOWN_FORMAT", "envelope.format", `The format id "${String(input.format)}" is unknown.`));
+    errors.push(issue("UNKNOWN_FORMAT", "envelope.format", `Die Formatkennung "${String(input.format)}" ist unbekannt.`));
   }
   if (input.version !== NATIVE_FORMAT_VERSION) {
-    errors.push(issue("UNSUPPORTED_VERSION", "envelope.version", `The package version ${String(input.version)} is not supported.`));
+    errors.push(issue("UNSUPPORTED_VERSION", "envelope.version", `Die Version ${String(input.version)} wird nicht unterstützt.`));
   }
   const kind = input.kind;
   if (typeof kind !== "string" || !(NATIVE_PACKAGE_KINDS as readonly string[]).includes(kind)) {
-    errors.push(issue("MALFORMED_STRUCTURE", "envelope.kind", "The envelope field \"kind\" names no known payload kind."));
+    errors.push(issue("MALFORMED_STRUCTURE", "envelope.kind", "Das Feld \"kind\" nennt keine bekannte Art von Inhalt."));
     return null;
   }
   const payload = input.payload;
   if (!isRecord(payload)) {
-    errors.push(issue("MALFORMED_STRUCTURE", "envelope.payload", "The envelope field \"payload\" is missing or is not an object."));
+    errors.push(issue("MALFORMED_STRUCTURE", "envelope.payload", "Das Feld \"payload\" fehlt oder ist kein Objekt."));
     return null;
   }
   return { kind: kind as NativePackageKind, payload };
@@ -224,11 +224,11 @@ function checkPayloadSize(payload: Record<string, unknown>, maxBytes: number, er
   try {
     payloadText = JSON.stringify(payload);
   } catch {
-    errors.push(issue("MALFORMED_STRUCTURE", "envelope.payload", "The payload cannot be represented as JSON."));
+    errors.push(issue("MALFORMED_STRUCTURE", "envelope.payload", "Der Inhalt kann nicht als JSON dargestellt werden."));
     return;
   }
   if (byteLength(payloadText) > maxBytes) {
-    errors.push(issue("PAYLOAD_TOO_LARGE", "envelope.payload", `The payload is larger than the allowed ${maxBytes} bytes.`));
+    errors.push(issue("PAYLOAD_TOO_LARGE", "envelope.payload", `Der Inhalt ist größer als die erlaubten ${maxBytes} Bytes.`));
   }
 }
 
@@ -237,7 +237,7 @@ export function validatePackage(input: unknown, options: ValidateOptions = {}): 
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
   if (!isRecord(input)) {
-    errors.push(issue("MALFORMED_STRUCTURE", "envelope", "The package is not a JSON object."));
+    errors.push(issue("MALFORMED_STRUCTURE", "envelope", "Die Datei enthält kein JSON-Objekt."));
     return { ok: false, errors, warnings };
   }
   checkShape(input, "envelope", { fields: ENVELOPE_FIELDS }, errors, warnings);
@@ -248,7 +248,7 @@ export function validatePackage(input: unknown, options: ValidateOptions = {}): 
   checkPayloadSize(envelope.payload, options.maxPayloadBytes ?? NATIVE_MAX_PAYLOAD_BYTES, errors);
   checkShape(envelope.payload, "payload", PAYLOAD_SHAPES[envelope.kind], errors, warnings);
   for (const violation of findActiveContent(input)) {
-    errors.push(issue("REMOTE_ASSET", violation.path, `The field "${violation.path}" contains ${violation.label} and cannot be imported.`));
+    errors.push(issue("REMOTE_ASSET", violation.path, `Das Feld "${violation.path}" enthält ${violation.label} und kann nicht eingelesen werden.`));
   }
   checkSymbolReferences(envelope.payload, "payload", options.resolver, errors);
   if (envelope.kind === "pack") {
@@ -282,7 +282,7 @@ export function adoptPackage(state: AppState, input: unknown, options: AdoptOpti
     const first = result.errors[0];
     return {
       ok: false,
-      reason: first ? first.message : "The package was rejected.",
+      reason: first ? first.message : "Die Datei wurde abgelehnt.",
       errors: result.errors,
       warnings: result.warnings,
     };
@@ -291,7 +291,7 @@ export function adoptPackage(state: AppState, input: unknown, options: AdoptOpti
     const names = result.warnings.map((entry) => entry.field).join(", ");
     return {
       ok: false,
-      reason: `The package contains fields that cannot be represented: ${names}. Confirm to adopt it or cancel.`,
+      reason: `Die Datei enthält Felder, die nicht dargestellt werden können: ${names}. Übernehmen oder abbrechen?`,
       errors: [],
       warnings: result.warnings,
     };

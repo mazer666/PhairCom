@@ -3,27 +3,40 @@
  *
  * The application owns no domain logic: it wires the domain, the local data
  * layer and the browser adapters together and renders the result (ADR M1-STACK).
+ *
+ * The gestures of the preparation workspace live in `ui/editor-controller.ts`
+ * and `ui/file-actions.ts`, so this file stays the place where the parts
+ * meet and where the state is owned.
  */
 
+import { startOfflinePreparation } from "./adapters/offline.js";
 import { BrowserStore } from "./adapters/local-storage.js";
 import { BrowserSpeech } from "./adapters/speech.js";
 import { createPilotBoard, createStarterRoutines } from "./core/seed.js";
-import { addStep, discardRoutineCopy, duplicateRoutine, findRoutine, moveStep, removeStep, renameRoutine, renameStep } from "./core/routine.js";
 import type { AppState, Locale, Routine, ThemeId, Tile } from "./core/types.js";
 import { LOCALES, THEMES } from "./core/types.js";
-import { createBackup, parseBackup, restoreBackup } from "./data/backup.js";
 import { LocalStateStorage } from "./data/storage.js";
-import { buildDocx, docxFileName } from "./export/docx.js";
+import { TEMPLATES } from "./routines/library.js";
 import { offerableVoices, selectVoice, voiceStatus } from "./speech/voice-policy.js";
 import { starterPack } from "./symbols/starter-pack.js";
 import { canEdit, protectionStatus } from "./ui/access-policy.js";
 import type { EditorAction } from "./ui/access-policy.js";
+import { announceBoard, announcePosition, focusFirst } from "./ui/accessibility.js";
 import { renderBoard } from "./ui/board-view.js";
 import { renderPrintArea, renderSteps, renderTemplates } from "./ui/editor-view.js";
+import { createEditorController } from "./ui/editor-controller.js";
+import { createFileActions } from "./ui/file-actions.js";
 import { showNotice } from "./ui/notices.js";
-import { downloadFile, exportBoardFile, importPackageText } from "./ui/package-transfer.js";
+import { OFFLINE_READY_CONFIRMATION } from "./ui/offline.js";
 import { renderSymbolResults } from "./ui/symbol-search.js";
-import { appendEntry, clearSentence, emptySentence, sentenceText, shouldStartOutput, undoEntry } from "./ui/sentence-state.js";
+import {
+  appendEntry,
+  clearSentence,
+  emptySentence,
+  sentenceText,
+  shouldStartOutput,
+  undoEntry,
+} from "./ui/sentence-state.js";
 import { renderVoiceOptions } from "./ui/voice-control.js";
 
 /** Repeated events of one gesture start one output; a later deliberate activation works (COM-09). */
@@ -38,9 +51,13 @@ function element<T extends HTMLElement>(id: string): T {
 }
 
 const notice = element<HTMLParagraphElement>("app-notice");
+const offlineNotice = element<HTMLParagraphElement>("offline-notice");
 const boardGrid = element<HTMLDivElement>("board-grid");
+const boardPosition = element<HTMLParagraphElement>("board-position");
 const sentenceTextNode = element<HTMLParagraphElement>("sentence-text");
 const templateSelect = element<HTMLSelectElement>("template-select");
+const templateLibrary = element<HTMLSelectElement>("template-library");
+const templateHint = element<HTMLParagraphElement>("template-hint");
 const routineTitle = element<HTMLInputElement>("routine-title");
 const stepList = element<HTMLOListElement>("step-list");
 const printTitle = element<HTMLHeadingElement>("print-title");
@@ -90,7 +107,7 @@ function selectedRoutine(): Routine | null {
   if (selectedRoutineId === null) {
     return null;
   }
-  return findRoutine(state.routines, selectedRoutineId) ?? null;
+  return state.routines.find((routine) => routine.id === selectedRoutineId) ?? null;
 }
 
 /** Writes the state and shows a visible notice when the write failed (LOC-03). */
@@ -107,15 +124,48 @@ function update(next: AppState): void {
   render();
 }
 
-/** Refuses an action while the editor is protected (GEN-02). */
+/** Asks whether an action is allowed while the editor is protected (GEN-02). */
 function allowed(action: EditorAction): boolean {
-  const decision = canEdit(state.preferences, action);
-  if (!decision.allowed) {
-    showNotice(notice, decision.reason ?? "Der Editor ist geschützt.");
-    return false;
-  }
-  return true;
+  return canEdit(state.preferences, action).allowed;
 }
+
+/**
+ * The reason of a refusal, in plain words.
+ *
+ * The action reports the reason itself, so the message is shown at the place
+ * where the refusal happens (GEN-02).
+ */
+function refusalReason(action: EditorAction): string | null {
+  return canEdit(state.preferences, action).reason;
+}
+
+function notify(message: string): void {
+  showNotice(notice, message);
+}
+
+const editor = createEditorController({
+  state: () => state,
+  update,
+  selected: selectedRoutine,
+  select: (routineId) => {
+    selectedRoutineId = routineId;
+  },
+  notify,
+  allowed,
+  refusalReason,
+  confirm: (question) => window.confirm(question),
+});
+
+const files = createFileActions({
+  state: () => state,
+  update,
+  notify,
+  allowed,
+  refusalReason,
+  confirm: (question) => window.confirm(question),
+  selectedRoutine,
+  currentBoard,
+});
 
 /** One activation per gesture; a deliberate repetition after the window works (COM-09). */
 function acceptsGesture(tileId: string, source: string): boolean {
@@ -162,6 +212,29 @@ function renderBoardView(): void {
     onActivate,
     onOpenBoard: () => showNotice(notice, "Diese Tafel gehört zu einem späteren Schritt."),
   });
+  // The name of the board names the visible cells, so a screen reader learns
+  // the same content that the board shows (ACC-01).
+  boardGrid.setAttribute("aria-label", announceBoard(board));
+}
+
+/**
+ * Announces the cell that has the focus.
+ *
+ * The position is spoken and shown as text, because the position is what a
+ * person needs to find the cell again (ACC-01).
+ */
+function onBoardFocus(event: FocusEvent): void {
+  const target = event.target as HTMLElement | null;
+  const slot = target?.dataset["slot"];
+  const board = currentBoard();
+  if (slot === undefined || board === undefined) {
+    return;
+  }
+  const tile = board.tiles.find((entry) => entry.id === slot);
+  if (tile === undefined) {
+    return;
+  }
+  boardPosition.textContent = announcePosition(tile);
 }
 
 function renderEditor(): void {
@@ -173,12 +246,12 @@ function renderEditor(): void {
   routineTitle.value = routine?.title ?? "";
   renderSteps(stepList, routine, {
     onSelectTemplate: () => undefined,
-    onCopyTemplate: copyRoutine,
-    onDeleteRoutine: deleteRoutine,
-    onTitleChange: changeTitle,
-    onStepChange: changeStep,
-    onStepMove: moveRoutineStep,
-    onStepRemove: removeRoutineStep,
+    onCopyTemplate: editor.copyRoutine,
+    onDeleteRoutine: editor.deleteRoutine,
+    onTitleChange: editor.changeTitle,
+    onStepChange: editor.changeStep,
+    onStepMove: editor.moveStepBy,
+    onStepRemove: editor.removeStepBy,
   });
   renderPrintArea(printTitle, printSteps, routine);
 }
@@ -197,167 +270,7 @@ function render(): void {
   renderEditor();
 }
 
-function copyRoutine(): void {
-  if (!allowed("duplicate-routine")) {
-    return;
-  }
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  const copy = duplicateRoutine(routine, routine.id + "-kopie-" + Date.now());
-  update({ ...state, routines: [...state.routines, copy] });
-  selectedRoutineId = copy.id;
-  renderEditor();
-}
-
-function deleteRoutine(): void {
-  if (!allowed("delete-copy")) {
-    return;
-  }
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  if (!window.confirm("Diese Kopie wirklich löschen? Die Tafel bleibt unverändert.")) {
-    return;
-  }
-  update(discardRoutineCopy(state, routine.id));
-  selectedRoutineId = state.routines[0]?.id ?? null;
-  renderEditor();
-}
-
-function changeTitle(title: string): void {
-  if (!allowed("change-title")) {
-    return;
-  }
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  update({ ...state, routines: state.routines.map((entry) => (entry.id === routine.id ? renameRoutine(entry, title) : entry)) });
-}
-
-function changeStep(stepId: string, text: string): void {
-  if (!allowed("change-step")) {
-    return;
-  }
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  update({ ...state, routines: state.routines.map((entry) => (entry.id === routine.id ? renameStep(entry, stepId, text) : entry)) });
-}
-
-function moveRoutineStep(stepId: string, offset: number): void {
-  if (!allowed("move-step")) {
-    return;
-  }
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  const index = routine.steps.findIndex((step) => step.id === stepId);
-  const target = index + offset;
-  if (index < 0 || target < 0 || target >= routine.steps.length) {
-    return;
-  }
-  update({ ...state, routines: state.routines.map((entry) => (entry.id === routine.id ? moveStep(entry, stepId, target) : entry)) });
-}
-
-function removeRoutineStep(stepId: string): void {
-  if (!allowed("remove-step")) {
-    return;
-  }
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  update({ ...state, routines: state.routines.map((entry) => (entry.id === routine.id ? removeStep(entry, stepId) : entry)) });
-}
-
-function addRoutineStep(): void {
-  if (!allowed("add-step")) {
-    return;
-  }
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  update({ ...state, routines: state.routines.map((entry) => (entry.id === routine.id ? addStep(entry, { text: "Neuer Schritt" }) : entry)) });
-}
-
-function exportBackup(): void {
-  const envelope = createBackup(state, { scope: "full" });
-  downloadFile(envelope.name + ".phy", JSON.stringify(envelope, null, 2), "application/json");
-  showNotice(notice, "Sicherung erstellt: " + envelope.name);
-}
-
-async function importBackupFile(file: File): Promise<void> {
-  const parsed = parseBackup(await file.text());
-  if (!parsed.ok) {
-    showNotice(notice, parsed.reason);
-    return;
-  }
-  const result = restoreBackup(parsed.envelope, state);
-  if (!result.ok) {
-    showNotice(notice, result.reason ?? "Die Sicherung wurde nicht übernommen.");
-    return;
-  }
-  update(result.state);
-  showNotice(notice, "Sicherung eingelesen. Vorhandene Kopien bleiben erhalten.");
-}
-
-function exportDocx(): void {
-  const routine = selectedRoutine();
-  if (routine === null) {
-    return;
-  }
-  downloadFile(
-    docxFileName(routine),
-    buildDocx(routine),
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  );
-  showNotice(notice, "Word-Datei erstellt.");
-}
-
-function exportPackage(): void {
-  const board = currentBoard();
-  if (board === undefined) {
-    return;
-  }
-  showNotice(notice, "Tafel exportiert: " + exportBoardFile(board));
-}
-
-async function importPackageFile(file: File): Promise<void> {
-  if (!allowed("import-package")) {
-    return;
-  }
-  const text = await file.text();
-  const first = importPackageText(text, state);
-  if (first.needsConfirmation) {
-    const confirmed = window.confirm(first.reason + "\n\nTrotzdem übernehmen?");
-    if (!confirmed) {
-      showNotice(notice, "Import abgebrochen. Es wurde nichts verändert.");
-      return;
-    }
-    const second = importPackageText(text, state, true);
-    if (!second.ok) {
-      showNotice(notice, second.reason);
-      return;
-    }
-    update(second.state ?? state);
-    showNotice(notice, "Paket übernommen.");
-    return;
-  }
-  if (!first.ok) {
-    showNotice(notice, first.reason);
-    return;
-  }
-  update(first.state ?? state);
-  showNotice(notice, "Paket übernommen.");
-}
-
+/** Fills the lists of the settings with the known values. */
 function fillSelects(): void {
   for (const locale of LOCALES) {
     localeSelect.append(new Option(locale, locale));
@@ -366,13 +279,33 @@ function fillSelects(): void {
   for (const theme of THEMES) {
     themeSelect.append(new Option(theme, theme));
   }
+  for (const template of TEMPLATES) {
+    templateLibrary.append(new Option(template.title, template.id));
+  }
+  showTemplateHint();
 }
 
+/** Shows what the selected template of the library is good for (EDU-02). */
+function showTemplateHint(): void {
+  const template = TEMPLATES.find((entry) => entry.id === templateLibrary.value);
+  templateHint.textContent = template?.description ?? "";
+}
+
+/**
+ * Shows one of the two workspaces.
+ *
+ * The focus follows the visible workspace, so a keyboard user is never left
+ * in the area that is now hidden (GEN-04).
+ */
 function showWorkspace(name: "communicate" | "prepare"): void {
-  element<HTMLElement>("workspace-communicate").hidden = name !== "communicate";
-  element<HTMLElement>("workspace-prepare").hidden = name !== "prepare";
+  const communicate = element<HTMLElement>("workspace-communicate");
+  const prepare = element<HTMLElement>("workspace-prepare");
+  communicate.hidden = name !== "communicate";
+  prepare.hidden = name !== "prepare";
+  focusFirst(name === "communicate" ? communicate : prepare, "button, input, select");
 }
 
+/** Connects the controls with the actions. */
 function wireControls(): void {
   element<HTMLButtonElement>("open-communicate").addEventListener("click", () => showWorkspace("communicate"));
   element<HTMLButtonElement>("open-prepare").addEventListener("click", () => showWorkspace("prepare"));
@@ -387,9 +320,12 @@ function wireControls(): void {
     sentence = clearSentence(sentence);
     sentenceTextNode.textContent = sentenceText(sentence);
   });
-  element<HTMLButtonElement>("copy-template").addEventListener("click", copyRoutine);
-  element<HTMLButtonElement>("delete-routine").addEventListener("click", deleteRoutine);
-  element<HTMLButtonElement>("add-step").addEventListener("click", addRoutineStep);
+  element<HTMLButtonElement>("copy-template").addEventListener("click", editor.copyRoutine);
+  element<HTMLButtonElement>("delete-routine").addEventListener("click", editor.deleteRoutine);
+  element<HTMLButtonElement>("add-step").addEventListener("click", editor.addStepText);
+  element<HTMLButtonElement>("load-template").addEventListener("click", () => {
+    editor.loadTemplate(templateLibrary.value);
+  });
   element<HTMLButtonElement>("save-routine").addEventListener("click", () => {
     persist();
     showNotice(notice, "Gespeichert.");
@@ -398,22 +334,22 @@ function wireControls(): void {
     renderPrintArea(printTitle, printSteps, selectedRoutine());
     window.print();
   });
-  element<HTMLButtonElement>("export-docx").addEventListener("click", exportDocx);
-  element<HTMLButtonElement>("export-backup").addEventListener("click", exportBackup);
-  element<HTMLButtonElement>("export-package").addEventListener("click", exportPackage);
+  element<HTMLButtonElement>("export-docx").addEventListener("click", files.exportDocx);
+  element<HTMLButtonElement>("export-backup").addEventListener("click", files.exportBackup);
+  element<HTMLButtonElement>("export-package").addEventListener("click", files.exportPackage);
   importInput.addEventListener("change", () => {
     const file = importInput.files?.[0];
     if (file !== undefined) {
-      void importBackupFile(file);
+      void files.importBackupFile(file);
     }
   });
   packageInput.addEventListener("change", () => {
     const file = packageInput.files?.[0];
     if (file !== undefined) {
-      void importPackageFile(file);
+      void files.importPackageFile(file);
     }
   });
-  routineTitle.addEventListener("change", () => changeTitle(routineTitle.value));
+  routineTitle.addEventListener("change", () => editor.changeTitle(routineTitle.value));
   symbolSearch.addEventListener("input", () => renderSymbolResults(symbolResults, pack, symbolSearch.value));
   localeSelect.addEventListener("change", () => {
     update({ ...state, preferences: { ...state.preferences, locale: localeSelect.value as Locale } });
@@ -436,13 +372,19 @@ function wireControls(): void {
   protectionToggle.addEventListener("click", () => {
     update({ ...state, preferences: { ...state.preferences, protectedEditor: !state.preferences.protectedEditor } });
   });
+  templateLibrary.addEventListener("change", showTemplateHint);
 }
 
 fillSelects();
 wireControls();
 render();
+boardGrid.addEventListener("focusin", onBoardFocus);
 window.speechSynthesis.addEventListener("voiceschanged", () => {
   renderVoiceOptions(voiceSelect, offerableVoices(speech.voices()), state.preferences.speechVoiceUri);
+});
+startOfflinePreparation((status) => {
+  offlineNotice.textContent = status.notice ?? OFFLINE_READY_CONFIRMATION;
+  offlineNotice.hidden = false;
 });
 const startup = voiceStatus(speech.voices());
 if (!startup.usable) {

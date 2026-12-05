@@ -15,6 +15,12 @@ class RequirementsViewsTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         shutil.copytree(tool.ROOT / "docs", self.root / "docs")
+        # The evidence column names the file where the ID appears, so the
+        # sources of the application belong to the copy as well.
+        for part in ("src", "tests", "e2e"):
+            source = tool.ROOT / "app" / part
+            if source.is_dir():
+                shutil.copytree(source, self.root / "app" / part)
 
     def change_metadata(self, action):
         file = self.root / tool.METADATA

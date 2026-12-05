@@ -1,0 +1,13 @@
+{
+  "name": "PhairCom",
+  "short_name": "PhairCom",
+  "description": "Offline-first communication board for the browser pilot profile (PLT-02).",
+  "lang": "de-AT",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1f6f6b",
+  "background_color": "#f6f4ef"
+}

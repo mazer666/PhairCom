@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PhairCom</title>
     <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
     <a class="skip-link" href="#workspace-communicate">Zum Inhalt springen</a>
@@ -38,9 +39,11 @@
     </nav>
 
     <p id="app-notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <p id="offline-notice" class="notice notice-offline" role="status" aria-live="polite" hidden></p>
 
     <main id="workspace-communicate" class="workspace" aria-label="Kommunikationstafel">
       <h2 class="visually-hidden">Aktive Tafel</h2>
+      <p id="board-position" class="board-position" aria-live="polite"></p>
       <div id="board-grid" class="board-grid" role="group" aria-label="Tafel"></div>
       <div class="sentence-bar" id="sentence-bar">
         <p id="sentence-text" class="sentence-text" aria-live="polite"></p>
@@ -55,6 +58,15 @@
 
     <main id="workspace-prepare" class="workspace" aria-label="Vorbereiten" hidden>
       <h2>Routinen und Vorlagen</h2>
+
+      <section class="editor-section" aria-label="Vorlagenbibliothek">
+        <label class="control">
+          <span>Vorlage aus der Bibliothek</span>
+          <select id="template-library"></select>
+        </label>
+        <p id="template-hint" class="template-hint"></p>
+        <button type="button" id="load-template">Vorlage hinzufügen</button>
+      </section>
 
       <section class="editor-section">
         <label class="control">

@@ -149,28 +149,28 @@ export function readPackage(text: string): ReadResult {
   try {
     parsed = JSON.parse(text) as unknown;
   } catch {
-    return failure("NOT_JSON", "The package is not valid JSON.");
+    return failure("NOT_JSON", "Die Datei ist keine gültige JSON-Datei.");
   }
   if (!isRecord(parsed)) {
-    return failure("NOT_AN_OBJECT", "The package is not a JSON object.");
+    return failure("NOT_AN_OBJECT", "Die Datei enthält kein JSON-Objekt.");
   }
-  if (typeof parsed.format !== "string") return failure("MISSING_FIELD", "The envelope field \"format\" is missing or is not a string.");
+  if (typeof parsed.format !== "string") return failure("MISSING_FIELD", "Das Feld \"format\" fehlt oder ist keine Zeichenkette.");
   if (parsed.format !== NATIVE_FORMAT_ID) {
-    return failure("UNKNOWN_FORMAT", `The format id "${parsed.format}" is unknown.`);
+    return failure("UNKNOWN_FORMAT", `Die Formatkennung "${parsed.format}" ist unbekannt.`);
   }
-  if (typeof parsed.version !== "number" || !Number.isFinite(parsed.version)) return failure("MISSING_FIELD", "The envelope field \"version\" is missing or is not a number.");
+  if (typeof parsed.version !== "number" || !Number.isFinite(parsed.version)) return failure("MISSING_FIELD", "Das Feld \"version\" fehlt oder ist keine Zahl.");
   if (parsed.version !== NATIVE_FORMAT_VERSION) {
-    return failure("UNSUPPORTED_VERSION", `The package version ${parsed.version} is not supported.`);
+    return failure("UNSUPPORTED_VERSION", `Die Version ${parsed.version} wird nicht unterstützt.`);
   }
   const kind = parsed.kind;
   if (typeof kind !== "string" || !(NATIVE_PACKAGE_KINDS as readonly string[]).includes(kind)) {
-    return failure("UNKNOWN_KIND", "The envelope field \"kind\" names no known payload kind.");
+    return failure("UNKNOWN_KIND", "Das Feld \"kind\" nennt keine bekannte Art von Inhalt.");
   }
   if (parsed.timestamp !== undefined && typeof parsed.timestamp !== "string") {
-    return failure("MALFORMED_STRUCTURE", "The envelope field \"timestamp\" is not a string.");
+    return failure("MALFORMED_STRUCTURE", "Das Feld \"timestamp\" ist keine Zeichenkette.");
   }
   if (!isRecord(parsed.payload)) {
-    return failure("MALFORMED_STRUCTURE", "The envelope field \"payload\" is missing or is not an object.");
+    return failure("MALFORMED_STRUCTURE", "Das Feld \"payload\" fehlt oder ist kein Objekt.");
   }
   return { ok: true, envelope: parsed as unknown as NativeEnvelope };
 }
@@ -249,11 +249,11 @@ export const PAYLOAD_SHAPES: Record<NativePackageKind, Shape> = {
 
 /** Patterns that mark externally loaded or active content (SEC-01). */
 const ACTIVE_CONTENT_PATTERNS: readonly { pattern: RegExp; label: string }[] = [
-  { pattern: /[a-z][a-z0-9+.-]*:\/\//i, label: "an external address" },
-  { pattern: /^(?:https?|ftp|ftps|file|blob|ws|wss|data):/i, label: "an external address" },
-  { pattern: /^javascript:/i, label: "active content" },
-  { pattern: /<\s*(?:script|iframe|object|embed|link|img)\b/i, label: "active content" },
-  { pattern: /\son[a-z]{3,}\s*=/i, label: "active content" },
+  { pattern: /[a-z][a-z0-9+.-]*:\/\//i, label: "eine externe Adresse" },
+  { pattern: /^(?:https?|ftp|ftps|file|blob|ws|wss|data):/i, label: "eine externe Adresse" },
+  { pattern: /^javascript:/i, label: "aktiven Inhalt" },
+  { pattern: /<\s*(?:script|iframe|object|embed|link|img)\b/i, label: "aktiven Inhalt" },
+  { pattern: /\son[a-z]{3,}\s*=/i, label: "aktiven Inhalt" },
 ];
 
 /** A field of the package that carries active or external content. */

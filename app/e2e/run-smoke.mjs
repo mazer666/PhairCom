@@ -66,6 +66,19 @@ function check(id, name, fn) {
   checks.push({ id, name, fn });
 }
 
+/**
+ * Makes sure that the editor is self-managed.
+ *
+ * A check that protects the editor leaves the protection on, so every check
+ * that changes prepared content has to ask for the state it needs.
+ */
+async function ensureUnprotected(page) {
+  const pressed = await page.getAttribute("#toggle-protection", "aria-pressed");
+  if (pressed === "true") {
+    await page.click("#toggle-protection");
+  }
+}
+
 check("ACC-01", "targets are at least 44 by 44 CSS pixels and stay inside the viewport", async (page) => {
   const tiles = page.locator("#board-grid .tile");
   assert.equal(await tiles.count(), 16, "the pilot board has 16 cells");
@@ -189,6 +202,56 @@ check("INT-01", "a board package is written with the documented envelope", async
   assert.equal(parsed.format, "phaircom.native");
   assert.equal(parsed.version, 1);
   assert.equal(parsed.payload.tiles.length, 16, "every cell travels with the package");
+});
+
+check("PLT-02", "the offline preparation registers the worker and shows a visible state", async (page) => {
+  await page.waitForFunction(
+    () => (document.getElementById("offline-notice")?.textContent ?? "").length > 0,
+    undefined,
+    { timeout: 20000 },
+  );
+  const text = await page.locator("#offline-notice").innerText();
+  assert.match(text, /Offline/i, "the state of the preparation is visible");
+  const registrations = await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
+  assert.ok(registrations > 0, "the service worker is registered");
+});
+
+check("PLT-02", "the prepared profile starts again without a network", async (page, context) => {
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, { timeout: 20000 });
+  await context.setOffline(true);
+  try {
+    await page.reload();
+    await page.waitForSelector("#board-grid .tile", { timeout: 15000 });
+    assert.equal(await page.locator("#board-grid .tile").count(), 16, "the board is there without a network");
+  } finally {
+    await context.setOffline(false);
+  }
+});
+
+check("EDU-02", "the template library adds routines and keeps the open one", async (page) => {
+  await page.click("#open-prepare");
+  await ensureUnprotected(page);
+  const before = await page.locator("#template-select option").count();
+  const openTitle = await page.inputValue("#routine-title");
+  await page.selectOption("#template-library", "now-next");
+  await page.click("#load-template");
+  const after = await page.locator("#template-select option").count();
+  assert.ok(after > before, "the routines of the template are added");
+  assert.equal(await page.inputValue("#routine-title"), openTitle, "the open routine stays the same");
+  const options = await page.locator("#template-select option").allTextContents();
+  assert.ok(options.some((entry) => entry.includes("Jetzt")), "the now-next template is in the list");
+});
+
+check("ACC-01", "the focused cell is announced with its position", async (page) => {
+  await page.click("#return-to-board");
+  await page.getByRole("button", { name: "Hilfe", exact: true }).first().focus();
+  await page.waitForFunction(
+    () => (document.getElementById("board-position")?.textContent ?? "").length > 0,
+    undefined,
+    { timeout: 10000 },
+  );
+  const text = await page.locator("#board-position").innerText();
+  assert.match(text, /Zelle 1, 3: Hilfe/);
 });
 
 async function main() {

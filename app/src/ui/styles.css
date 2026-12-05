@@ -157,6 +157,23 @@ button:hover {
   background: var(--surface-strong);
 }
 
+.board-position {
+  margin: 0 0 var(--gap);
+  min-height: 1.2rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.template-hint {
+  margin: 0.25rem 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.notice-offline {
+  border-left-color: var(--focus);
+}
+
 .board-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(var(--tile-size), 1fr));

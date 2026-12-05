@@ -3,9 +3,12 @@
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_requirement_coverage as coverage  # noqa: E402  the sibling tool supplies the code trace
 PRODUCT = Path("docs/01-product")
 FEATURES = Path("docs/03-features")
 SOURCE = PRODUCT / "PRODUCT-REQUIREMENTS.md"
@@ -62,6 +65,27 @@ def markdown_table(title, header, rows):
     return "\n".join(lines) + "\n"
 
 
+def trace_hint(root, key):
+    """Say what the code offers for one ID, without claiming a verification.
+
+    The hint names the file where the ID appears. It is a pointer for the
+    reviewer, not a proof: the check itself stays NOT RUN until a record
+    exists.
+    """
+    traces = coverage.traces_in(root)
+    files = traces.get(key, set())
+    implementation = sorted(f for f in files if f.startswith(coverage.IMPLEMENTATION_DIR.as_posix()))
+    tests = sorted(f for f in files if f.startswith("app/tests") or f.startswith("app/e2e"))
+    process = sorted(f for f in files if f in [p.as_posix() for p in coverage.PROCESS_FILES])
+    if implementation:
+        return "NOT RUN · code trace: " + ", ".join(implementation[:2])
+    if tests:
+        return "NOT RUN · test trace: " + tests[0]
+    if process:
+        return "NOT RUN · process record: " + process[0]
+    return "NOT RUN · no code trace yet"
+
+
 def render_views(root):
     """Build complementary views without duplicating a second normative catalog."""
     rows, metadata = read_requirements(root)
@@ -75,7 +99,7 @@ def render_views(root):
         feature = f"[{item['feature'].split('-', 2)[0]}-{item['feature'].split('-', 2)[1]}](../03-features/{item['feature']})"
         index_rows.append((key, priority[0], feature, item["milestone"], item["status"]))
         trace_rows.append((key, feature, item["milestone"], item["area"], item["verification"],
-                           item["evidence"] or "NOT RUN · no product code yet", item["status"]))
+                           item["evidence"] or trace_hint(root, key), item["status"]))
     return {
         INDEX: markdown_table("Requirements index", ("ID", "Priority", "Feature", "Milestone", "Status"), index_rows),
         MATRIX: markdown_table("Traceability matrix", ("ID", "Feature", "Milestone", "Area", "Method", "Evidence", "Status"), trace_rows),

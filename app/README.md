@@ -28,7 +28,7 @@ target of M1. The five app shells stay M3 (PLT-01).
 ## Checks
 
     npm run typecheck    # TypeScript, no emit
-    npm run test:unit    # 89 unit tests on the compiled output
+    npm run test:unit    # unit tests on the compiled output
     npm run test:browser # browser checks against the built application
 
 ## Layout
@@ -41,8 +41,11 @@ target of M1. The five app shells stay M3 (PLT-01).
 | `src/exchange/` | The local exchange format and its validation. |
 | `src/symbols/` | Symbol catalog, search, provenance. |
 | `src/speech/` | Which voices may be offered. |
-| `src/adapters/` | Browser adapters: local storage and speech. |
-| `src/ui/` | Board view, preparation workspace, policies. |
+| `src/export/` | Word export and the zip writer of the package format. |
+| `src/routines/` | The template library with the four templates of EDU-02. |
+| `src/adapters/` | Browser adapters: local storage, speech, offline preparation. |
+| `src/ui/` | Board view, preparation workspace, accessibility helpers, policies. |
+| `public/` | Service worker and web manifest of the offline preparation. |
 | `src/main.ts` | Wiring of the application. |
 | `tests/` | Unit tests, one folder per area. |
 | `e2e/` | Browser checks. |
@@ -56,3 +59,5 @@ target of M1. The five app shells stay M3 (PLT-01).
   are recorded in the license review.
 - The application never sends data out of the device. There is no account, no
   telemetry and no cloud speech.
+- The service worker caches the application shell only. The board data stays in
+  the local storage of the page and is never written into the cache.
