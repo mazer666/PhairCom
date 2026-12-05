@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PhairCom</title>
     <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/src/ui/settings.css" />
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
@@ -31,6 +32,15 @@
         </label>
         <button type="button" id="toggle-protection" aria-pressed="false" data-i18n="button.protect">Editor schützen</button>
         <button type="button" id="open-help" data-i18n="button.help">Hilfe öffnen</button>
+        <button type="button" id="open-settings" class="icon-button" data-i18n-aria="button.settings">
+          <svg viewBox="0 0 24 24" class="gear-icon" aria-hidden="true" focusable="false">
+            <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"></path>
+            <circle cx="15" cy="7" r="2.2"></circle>
+            <circle cx="9" cy="12" r="2.2"></circle>
+            <circle cx="15" cy="17" r="2.2"></circle>
+          </svg>
+          <span class="visually-hidden" data-i18n="button.settings">Einstellungen</span>
+        </button>
       </div>
     </header>
 
@@ -158,6 +168,115 @@
         <ol id="print-steps" class="print-steps"></ol>
         <div id="print-pages" class="print-pages"></div>
       </section>
+    </main>
+
+    <main id="workspace-settings" class="workspace settings-page" aria-label="Einstellungen" data-i18n-aria="settings.title" hidden>
+      <h2 data-i18n="settings.title">Einstellungen</h2>
+      <div class="settings-tabs" role="tablist" aria-label="Abschnitte der Einstellungen" data-i18n-aria="settings.sections">
+        <button type="button" role="tab" id="settings-tab-presentation" class="settings-tab" aria-controls="settings-panel-presentation" aria-selected="true" data-settings-tab="presentation" data-i18n="settings.section.presentation">Darstellung und Sprache</button>
+        <button type="button" role="tab" id="settings-tab-symbols" class="settings-tab" aria-controls="settings-panel-symbols" aria-selected="false" tabindex="-1" data-settings-tab="symbols" data-i18n="settings.section.symbols">Symbole</button>
+        <button type="button" role="tab" id="settings-tab-print" class="settings-tab" aria-controls="settings-panel-print" aria-selected="false" tabindex="-1" data-settings-tab="print" data-i18n="settings.section.print">Druck und Export</button>
+        <button type="button" role="tab" id="settings-tab-data" class="settings-tab" aria-controls="settings-panel-data" aria-selected="false" tabindex="-1" data-settings-tab="data" data-i18n="settings.section.data">Daten und Datenschutz</button>
+        <button type="button" role="tab" id="settings-tab-operation" class="settings-tab" aria-controls="settings-panel-operation" aria-selected="false" tabindex="-1" data-settings-tab="operation" data-i18n="settings.section.operation">Bedienung</button>
+      </div>
+
+      <section id="settings-panel-presentation" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-presentation" data-settings-panel="presentation">
+        <label class="control">
+          <span data-i18n="control.locale">Sprache</span>
+          <select id="settings-locale"></select>
+        </label>
+        <label class="control">
+          <span data-i18n="control.contentLocale">Inhaltssprache</span>
+          <select id="settings-content-locale"></select>
+        </label>
+        <label class="control">
+          <span data-i18n="control.theme">Design</span>
+          <select id="settings-theme"></select>
+        </label>
+        <label class="control">
+          <span data-i18n="control.voice">Stimme</span>
+          <select id="settings-voice"></select>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="settings-protected" />
+          <span data-i18n="settings.protectEditor">Editor schützen</span>
+        </label>
+        <p class="settings-hint" data-i18n="settings.languageHint">Die Sprache der Oberfläche ändert die Inhalte der Tafeln nicht.</p>
+      </section>
+
+      <section id="settings-panel-symbols" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-symbols" data-settings-panel="symbols" hidden>
+        <label class="control">
+          <span data-i18n="settings.symbolStyle">Stil der Symbole</span>
+          <select id="settings-symbol-style">
+            <option value="fill" data-i18n="settings.styleFill">Ruhige Farbflächen</option>
+            <option value="outline" data-i18n="settings.styleOutline">Klare Konturen</option>
+          </select>
+        </label>
+        <label class="control">
+          <span data-i18n="settings.symbolSize">Größe der Symbole</span>
+          <select id="settings-symbol-size">
+            <option value="small" data-i18n="settings.sizeSmall">Klein</option>
+            <option value="medium" data-i18n="settings.sizeMedium">Mittel</option>
+            <option value="large" data-i18n="settings.sizeLarge">Groß</option>
+          </select>
+        </label>
+        <label class="control">
+          <span data-i18n="settings.symbolFormat">Format der Bilddatei</span>
+          <select id="settings-symbol-format">
+            <option value="svg" data-i18n="settings.formatSvg">SVG (Vektor)</option>
+            <option value="png" data-i18n="settings.formatPng">PNG (Bild)</option>
+          </select>
+        </label>
+        <p class="settings-hint" data-i18n="settings.symbolFormatHint">Das Format gilt nur für diese Sitzung und wird nicht gespeichert.</p>
+        <div class="editor-actions">
+          <button type="button" id="settings-save-symbol" data-i18n="settings.saveSymbol">Symbolbild speichern</button>
+        </div>
+        <p class="settings-hint" data-i18n="settings.symbolDraftHint">Die Symbole sind ein Entwurf. Sie sind noch nicht von Personen geprüft.</p>
+      </section>
+      <section id="settings-panel-print" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-print" data-settings-panel="print" hidden>
+        <label class="control">
+          <span data-i18n="settings.printFontSize">Schriftgröße im Druck</span>
+          <select id="settings-print-font">
+            <option value="small" data-i18n="settings.sizeSmall">Klein</option>
+            <option value="medium" data-i18n="settings.sizeMedium">Mittel</option>
+            <option value="large" data-i18n="settings.sizeLarge">Groß</option>
+          </select>
+        </label>
+        <p class="settings-hint" data-i18n="settings.printHint">Der Druck zeigt die Schritte in der Reihenfolge der Routine, mit dem Symbol jedes Schrittes.</p>
+      </section>
+
+      <section id="settings-panel-data" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-data" data-settings-panel="data" hidden>
+        <p class="settings-hint" data-i18n="settings.dataHint">Alle Daten bleiben auf diesem Gerät. Es gibt keine Konten, keine Telemetrie und keine Übertragung an andere Geräte.</p>
+        <div class="editor-actions">
+          <button type="button" id="settings-export-backup" data-i18n="button.exportBackup">Sicherung exportieren</button>
+          <button type="button" id="settings-reset" data-i18n="button.reset">Gerät zurücksetzen</button>
+        </div>
+        <p class="settings-hint" data-i18n="settings.dataStored">Gespeichert sind die Tafeln, die Routinen, das Symbolpaket und diese Einstellungen.</p>
+      </section>
+
+      <section id="settings-panel-operation" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-operation" data-settings-panel="operation" hidden>
+        <label class="switch">
+          <input type="checkbox" id="settings-keyboard" />
+          <span data-i18n="settings.keyboardShortcuts">Tastaturkürzel</span>
+        </label>
+        <label class="control">
+          <span data-i18n="settings.speechRate">Sprechtempo</span>
+          <span class="rate-row">
+            <input id="settings-speech-rate" type="range" min="0.5" max="1.5" step="0.1" />
+            <output id="settings-speech-rate-value">1</output>
+          </span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="settings-large-targets" />
+          <span data-i18n="settings.largeTargets">Große Schaltflächen</span>
+        </label>
+        <p class="settings-hint" data-i18n="settings.operationHint">Tastaturkürzel: Leertaste spricht, Esc leert die Satzleiste.</p>
+      </section>
+
+      <div class="editor-actions settings-actions">
+        <button type="button" id="settings-reset-all" data-i18n="settings.resetAll">Alle Einstellungen zurücksetzen</button>
+        <button type="button" id="settings-back" data-i18n="settings.back">Zurück</button>
+      </div>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

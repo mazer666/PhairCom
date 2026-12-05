@@ -4,3 +4,4 @@ __pycache__/
 node_modules/
 app/dist/
 app/dist-app/
+app/build/

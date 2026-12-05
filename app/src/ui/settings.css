@@ -1,0 +1,162 @@
+/* PhairCom settings page. The page is quiet: one column, big targets, no decoration. */
+
+/* The gear in the header opens the settings. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--surface-strong);
+}
+
+.gear-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* The page with the sections of the settings. */
+.settings-page {
+  max-width: 40rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/* The hidden page stays hidden, even with the layout of the page. */
+.settings-page[hidden] {
+  display: none;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.settings-tab {
+  flex: 1 1 8rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.settings-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: 0.75rem;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+/* A switch is a checkbox with its name next to it. */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.switch input {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.settings-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.rate-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rate-row input {
+  flex: 1 1 auto;
+  min-height: 2.25rem;
+}
+
+.rate-row output {
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+.settings-actions {
+  margin-top: 0.5rem;
+}
+
+/* Larger targets for people who need them (ACC-01). */
+[data-large-targets="on"] .board-grid .tile {
+  min-height: 6.5rem;
+}
+
+[data-large-targets="on"] button {
+  min-height: 3rem;
+}
+
+[data-large-targets="on"] .tile-label {
+  font-size: 1.05rem;
+}
+
+/* The size of the drawings on the board follows the setting (SYM-01). */
+[data-symbol-size="small"] .board-grid .tile-with-symbol .symbol-image {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+[data-symbol-size="large"] .board-grid .tile-with-symbol .symbol-image {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* The font size of the print follows the setting (EDU-05). */
+@media print {
+  [data-print-size="small"] .print-steps {
+    font-size: 0.75rem;
+  }
+
+  [data-print-size="medium"] .print-steps {
+    font-size: 0.9rem;
+  }
+
+  [data-print-size="large"] .print-steps {
+    font-size: 1.15rem;
+  }
+
+  .settings-page {
+    display: none;
+  }
+}

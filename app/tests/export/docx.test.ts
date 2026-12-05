@@ -20,6 +20,7 @@ import {
   docxFileName,
   routineText,
 } from "../../src/export/index.js";
+import type { DocxPicture } from "../../src/export/index.js";
 
 const routine: Routine = {
   id: "routine-1",
@@ -275,4 +276,30 @@ test("the file name names the routine and the date", () => {
 test("the format description names the parts of the export", () => {
   assert.ok(DOCX_FORMAT_DESCRIPTION.includes("word/document.xml"));
   assert.ok(DOCX_FORMAT_DESCRIPTION.includes("EDU-03"));
+});
+
+test("a picture of a symbol is embedded with an alternative text", async () => {
+  const picture: DocxPicture = {
+    stepId: "routine-1-S01",
+    conceptId: "cross.ja",
+    bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    alt: "Ja",
+  };
+  const bytes = await writeAndRead("routine.docx", buildDocx(routine, [picture]));
+  const entries = readEntries(bytes);
+  const media = entries.find((entry) => entry.name === "word/media/image1.png");
+  assert.ok(media !== undefined, "the picture is a part of the package");
+  assert.deepEqual([...media.data], [...picture.bytes], "the bytes are the picture");
+  const xml = decoder.decode(entries.find((entry) => entry.name === "word/document.xml")?.data ?? new Uint8Array());
+  assert.ok(xml.includes("<w:drawing>"), "the document places the picture");
+  assert.ok(xml.includes("descr=\"Ja\""), "the picture carries its alternative text");
+  assert.ok(xml.includes("r:embed=\"rId2\""), "the picture points at its media part");
+  const rels = decoder.decode(
+    entries.find((entry) => entry.name === "word/_rels/document.xml.rels")?.data ?? new Uint8Array(),
+  );
+  assert.ok(rels.includes("Target=\"media/image1.png\""), "the relationship names the media part");
+  const types = decoder.decode(
+    entries.find((entry) => entry.name === "[Content_Types].xml")?.data ?? new Uint8Array(),
+  );
+  assert.ok(types.includes("Extension=\"png\""), "the package declares the picture type");
 });

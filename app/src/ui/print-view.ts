@@ -4,10 +4,20 @@
  * The module draws the pages of the print profile and the warnings that have
  * to be shown before printing. The rules live in `print/print-profile.ts`;
  * this module only draws them.
+ *
+ * A step that carries a symbol shows its drawing above the text, so the
+ * sheet carries the same picture as the screen (SYM-01).
  */
 
 import { buildPrintReport, planPrint } from "../print/print-profile.js";
-import type { Routine } from "../core/types.js";
+import { artworkElement } from "./symbol-image.js";
+import type { ArtworkStyle } from "../symbols/geometry/svg.js";
+import type { ArtworkRef, Routine } from "../core/types.js";
+
+/** The artwork of the step with the given id, or nothing when it has none. */
+function artworkOfStep(routine: Routine, stepId: string): ArtworkRef | undefined {
+  return routine.steps.find((step) => step.id === stepId)?.artwork;
+}
 
 /**
  * Draws the preview of a routine.
@@ -20,6 +30,7 @@ export function drawPrintPreview(
   pages: HTMLElement,
   warning: HTMLElement,
   languageWarning: string | null = null,
+  style?: ArtworkStyle,
 ): void {
   pages.replaceChildren();
   warning.hidden = true;
@@ -35,7 +46,14 @@ export function drawPrintPreview(
     const list = document.createElement("ol");
     for (const step of page.steps) {
       const item = document.createElement("li");
-      item.textContent = step.text;
+      const drawing = artworkElement(artworkOfStep(routine, step.stepId), 24, style);
+      if (drawing !== undefined) {
+        item.classList.add("print-step-with-symbol");
+        item.append(drawing);
+      }
+      const text = document.createElement("span");
+      text.textContent = step.text;
+      item.append(text);
       list.append(item);
     }
     box.append(list);

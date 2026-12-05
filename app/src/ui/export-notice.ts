@@ -264,7 +264,7 @@ function contentsText(kind: ExportKind, options: ExportNoticeOptions): string {
     const steps = routine?.steps.length ?? 0;
     return `Die Datei enthält die Routine „${routine?.title ?? "ohne Titel"}“ mit ` +
       `${steps} ${steps === 1 ? "Schritt" : "Schritten"} und den zugehörigen Sprachtexten. ` +
-      "Symbole stehen als Text in der Datei, es werden keine Bilder eingebettet.";
+      "Die Symbole stehen als Text in der Datei und werden als Bild eingebettet.";
   }
   const counts = options.backup?.counts;
   const boards = counts?.boards ?? 0;

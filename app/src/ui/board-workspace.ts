@@ -17,6 +17,7 @@ import {
 } from "./board-navigation.js";
 import type { NavigationState } from "./board-navigation.js";
 import { renderBoard } from "./board-view.js";
+import { symbolSizeOf, symbolStyleOf } from "./symbol-settings.js";
 import {
   appendEntry,
   clearSentence,
@@ -56,13 +57,25 @@ export interface BoardWorkspaceDeps {
   redraw(): void;
 }
 
+/** The communication board of the application. */
+export interface BoardWorkspace {
+  /** Draws the board again; the application calls it after every change. */
+  draw(): void;
+  /** Speaks the text of the sentence bar (COM-03). */
+  speak(): void;
+  /** Clears the sentence bar (COM-03). */
+  clear(): void;
+  /** The text of the sentence bar. */
+  text(): string;
+}
+
 /**
  * Wires the communication board.
  *
- * The returned function draws the board again; the application calls it after
- * every change of the state.
+ * The returned workspace draws the board again; the application calls it
+ * after every change of the state.
  */
-export function createBoardWorkspace(deps: BoardWorkspaceDeps): () => void {
+export function createBoardWorkspace(deps: BoardWorkspaceDeps): BoardWorkspace {
   const boardGrid = element<HTMLDivElement>("board-grid");
   const boardPosition = element<HTMLParagraphElement>("board-position");
   const sentenceTextNode = element<HTMLParagraphElement>("sentence-text");
@@ -153,6 +166,8 @@ export function createBoardWorkspace(deps: BoardWorkspaceDeps): () => void {
       onActivate: onCellActivate,
       onOpenBoard: (destinationBoardId) =>
         applyNavigation(openBoardById(deps.state(), deps.navigation(), destinationBoardId)),
+      symbolStyle: symbolStyleOf(deps.state().preferences),
+      symbolSize: symbolSizeOf(deps.state().preferences),
     });
     // The name of the board names the visible cells, so a screen reader learns
     // the same content that the board shows (ACC-01).
@@ -184,8 +199,23 @@ export function createBoardWorkspace(deps: BoardWorkspaceDeps): () => void {
     boardGrid.addEventListener("focusin", onBoardFocus);
   }
 
+  /** Speaks the text of the sentence bar (COM-03). */
+  function speakSentence(): void {
+    const text = sentenceText(sentence);
+    if (text === "") {
+      return;
+    }
+    deps.speak(text);
+  }
+
+  /** Clears the sentence bar (COM-03). */
+  function clearSentenceBar(): void {
+    sentence = clearSentence(sentence);
+    sentenceTextNode.textContent = sentenceText(sentence);
+  }
+
   wire();
   draw();
-  return draw;
+  return { draw, speak: speakSentence, clear: clearSentenceBar, text: () => sentenceText(sentence) };
 }
 

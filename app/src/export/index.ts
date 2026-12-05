@@ -13,3 +13,13 @@ export {
   docxFileName,
   routineText,
 } from "./docx.js";
+export {
+  DRAWING_NAMESPACES,
+  PICTURE_SIZE_EMU,
+  mediaEntry,
+  mediaName,
+  pictureRun,
+  relationshipId,
+  relationshipXml,
+} from "./docx-media.js";
+export type { DocxPicture } from "./docx-media.js";

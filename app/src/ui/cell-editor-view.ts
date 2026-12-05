@@ -16,6 +16,7 @@ import {
   showBoardCell,
 } from "./board-editor.js";
 import { text } from "./texts.js";
+import { conceptOfVariant } from "../symbols/artwork.js";
 import type { AppState, Board, Tile } from "../core/types.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
@@ -30,13 +31,23 @@ function element<T extends HTMLElement>(id: string): T {
 /** The result of a change of the board editor. */
 type EditOutcome = { ok: true; state: AppState; label: string } | { ok: false; reason: string };
 
+/** What the application gets from the cell editor. */
+export interface CellEditor {
+  /** Draws the editor again; the application calls it after every change. */
+  draw(): void;
+  /** Writes a symbol of the catalogue into the selected cell (EDU-01). */
+  applySymbol(conceptId: string): void;
+  /** The concept of the symbol of the selected cell, or null (SYM-01). */
+  selectedConcept(): string | null;
+}
+
 /**
  * Wires the cell editor.
  *
- * The returned function draws the editor again; the application calls it after
+ * The returned editor draws itself again; the application calls it after
  * every change of the state.
  */
-export function createCellEditor(deps: WorkspaceDeps): () => void {
+export function createCellEditor(deps: WorkspaceDeps): CellEditor {
   const cellSelect = element<HTMLSelectElement>("cell-select");
   const cellLabel = element<HTMLInputElement>("cell-label");
   const cellSpeech = element<HTMLInputElement>("cell-speech");
@@ -223,6 +234,36 @@ export function createCellEditor(deps: WorkspaceDeps): () => void {
     );
   }
 
+  /**
+   * The concept of the symbol of the selected cell, or null when the cell
+   * has no symbol. The settings page uses it to save the picture (SYM-01).
+   */
+  function selectedConcept(): string | null {
+    const tile = selectedCell();
+    if (tile?.artwork === undefined) {
+      return null;
+    }
+    return conceptOfVariant(tile.artwork.id) ?? null;
+  }
+
+  /**
+   * Writes a symbol of the catalogue into the selected cell.
+   *
+   * The cell keeps its place and its id; only the picture and the text
+   * change, so a cell that a person knows stays where it was (EDU-01,
+   * COM-02). The change can be taken back like every other change.
+   */
+  function applySymbol(conceptId: string): void {
+    const board = deps.currentBoard();
+    const tile = selectedCell();
+    if (board === undefined || tile === null) {
+      return;
+    }
+    applyEdit(() =>
+      replaceBoardCell(deps.state(), board.id, tile.id, { symbolId: conceptId }),
+    );
+  }
+
   /** Takes back the last change of the editor (EDU-01). */
   function undoEdit(): void {
     const result = deps.history().undo(deps.state());
@@ -246,6 +287,6 @@ export function createCellEditor(deps: WorkspaceDeps): () => void {
 
   wire();
   draw();
-  return draw;
+  return { draw, applySymbol, selectedConcept };
 }
 

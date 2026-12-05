@@ -154,10 +154,14 @@ export function replaceBoardCell(
   if (typeof content === "string") {
     return refuse(content);
   }
+  // The symbol of the cell survives a change of the text: only a new
+  // symbol replaces it (SYM-01).
+  const existing = found.board.tiles.find((tile) => tile.id === tileId);
+  const artwork = content.artwork ?? existing?.artwork;
   const changed = replaceTile(found.board, tileId, {
     label: content.label,
     speechText: content.speechText,
-    ...(content.artwork === undefined ? {} : { artwork: content.artwork }),
+    ...(artwork === undefined ? {} : { artwork }),
   });
   return { ok: true, state: withBoard(state, changed), label: CHANGE_LABELS.cellReplaced };
 }

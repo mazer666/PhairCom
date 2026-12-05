@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ARTWORK_ID_PREFIX } from "../../src/symbols/artwork.js";
 import {
   findAmbiguousMotifs,
   findDuplicateLabels,
@@ -84,12 +85,17 @@ test("every concept has a stable id, a label, a spoken text, variants and proven
   }
 });
 
-test("the pack is a draft text inventory without artwork (SYM-01)", () => {
+test("the pack stays a draft, now with the artwork of the pilot (SYM-01, F-04)", () => {
   const pack = starterPack();
 
   for (const concept of pack.concepts) {
     assert.equal(concept.reviewStatus, "draft", `"${concept.id}" must stay a draft`);
-    assert.equal(concept.artwork, undefined, `"${concept.id}" must not claim artwork`);
+    assert.ok(concept.artwork !== undefined, `"${concept.id}" must name its artwork`);
+    assert.ok(
+      (concept.artwork?.id ?? "").startsWith(ARTWORK_ID_PREFIX + "." + concept.id),
+      `"${concept.id}" must name the artwork of its own concept`,
+    );
+    assert.ok((concept.artwork?.version ?? "") !== "", "the artwork needs a version");
   }
   assert.deepEqual(missingProvenance(pack), []);
   assert.deepEqual(findDuplicateLabels(pack), []);

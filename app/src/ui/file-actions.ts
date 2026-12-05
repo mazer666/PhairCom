@@ -8,6 +8,7 @@
 
 import { createBackup, parseBackup, restoreBackup } from "../data/backup.js";
 import { buildDocx, docxFileName } from "../export/docx.js";
+import { routinePictures } from "./symbol-pictures.js";
 import { downloadFile, exportBoardFile, importPackageText } from "./package-transfer.js";
 import type { AppState, Board, Routine } from "../core/types.js";
 import type { EditorAction } from "./access-policy.js";
@@ -36,7 +37,7 @@ export interface FileActionDeps {
 export interface FileActions {
   exportBackup(): void;
   importBackupFile(file: File): Promise<void>;
-  exportDocx(): void;
+  exportDocx(): Promise<void>;
   exportPackage(): void;
   importPackageFile(file: File): Promise<void>;
 }
@@ -76,15 +77,21 @@ export function createFileActions(deps: FileActionDeps): FileActions {
     deps.notify("Sicherung eingelesen. Vorhandene Kopien bleiben erhalten.");
   }
 
-  /** Writes the prepared routine as an editable Word file (EDU-03). */
-  function exportDocx(): void {
+  /**
+   * Writes the prepared routine as an editable Word file (EDU-03).
+   *
+   * The steps that carry a symbol bring their picture with them (SYM-01).
+   */
+  async function exportDocx(): Promise<void> {
     const routine = deps.selectedRoutine();
     if (routine === null) {
       return;
     }
+    const concepts = deps.state().packs[0]?.concepts ?? [];
+    const pictures = await routinePictures(routine, concepts);
     downloadFile(
       docxFileName(routine),
-      buildDocx(routine),
+      buildDocx(routine, pictures),
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     );
     deps.notify("Word-Datei erstellt.");

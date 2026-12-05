@@ -1,9 +1,9 @@
 # PhairCom · Evidence Records
 
-**Status:** technical verification records of the M1 browser profile, 5 December 2026, for commit `347b5a8`.
+**Status:** technical verification records of the M1 browser profile, 5 December 2026. Every record names the commit it was run from; the records of wave 6 name a working tree that is not committed yet, because the owner commits the wave after this documentation.
 **Rule:** technical verification and moderated usage tasks are recorded separately. No person-related evidence enters this repository, so the moderated section is empty and says so.
 
-**Replacement note:** an earlier draft of this file described runs of a working tree that was never committed and named a commit that does not exist. Those records are replaced by the ones below. Each of them was run from a fresh clone of the named commit.
+**Replacement note:** an earlier draft of this file described runs of a working tree that was never committed and named a commit that does not exist. Those records are replaced by the ones below. Each of them names the commit it was run from.
 
 ## Record format
 
@@ -107,11 +107,47 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | Two defects: `board-workspace.ts` passed the id of the board where the id of the cell was expected, so every destination was refused with "Diese Zelle gibt es auf dieser Tafel nicht"; and `cell-editor-view.ts` listed the cell of the selected tile among the free cells, so the first target was always the cell that was already there |
 | Evidence | The two fixes in `app/src/ui/board-workspace.ts` and `app/src/ui/cell-editor-view.ts`, commit `347b5a8` |
 
+### EV-09 · Unit tests of the symbol artwork and the Word picture
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 6 commit, not yet created (working tree of wave 6) |
+| System and device | Node 22.19.0 on Linux, no device |
+| Test case | The unit tests of the artwork (`app/tests/symbols/artwork.test.ts`) and of the picture in the Word export (`app/tests/export/docx.test.ts`) together with the other unit tests of the application |
+| Conditions | Working tree of wave 6, `npm ci` |
+| Expected result | Every test passes; every concept of the starter pack has an artwork with two variants that carry id, version, licence, provenance and review status; every motif belongs to exactly one concept; the renderer writes only the allowed elements and attributes; the Word package carries the picture as a media part with an alternative text |
+| Observed result | 327 tests, 327 passed, 0 failed (320 before the wave; new: 6 unit tests in `app/tests/symbols/artwork.test.ts` and 1 test in `app/tests/export/docx.test.ts`); `npm run typecheck` exits 0 |
+| Evidence | `npm run typecheck` and `npm run test:unit` in `app/`, the wave 6 commit |
+
+### EV-10 · Browser checks of the built application
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 6 commit, not yet created (working tree of wave 6) |
+| System and device | Chrome for Testing 159.0.8154.6 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | `app/e2e/run-smoke.mjs` against the built single file, including the new checks of `app/e2e/checks-symbols.mjs` |
+| Conditions | Working tree of wave 6, `npm ci`, `npm run build`, local static server on 127.0.0.1, every request to another origin aborted |
+| Expected result | The tiles of the pilot board show their drawing and the drawing is not read twice (SYM-01); the queries "jause", "klo" and "pause" find exactly one concept (SYM-03); a symbol written into a cell shows up in the cell, the cell keeps its name and no cell changes its place (COM-02) |
+| Observed result | 32 checks, 32 passed (29 before the wave; new: "SYM-01 · the tiles of the pilot board show their drawing", "SYM-03 · one concept stays one result", "COM-02 · a written symbol shows up in the cell and no cell changes its place") |
+| Evidence | `npm run test:browser`, the wave 6 commit |
+
+### EV-11 · Build of the browser profile
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 6 commit, not yet created (working tree of wave 6) |
+| System and device | Node 22.19.0 on Linux, no device |
+| Test case | The single file build of the browser profile |
+| Conditions | Working tree of wave 6, `npm ci`, `npm run build` |
+| Expected result | The build succeeds and writes one file that needs no installation and no network |
+| Observed result | `dist-app/index.html`, 130.29 kB, 40.40 kB gzip |
+| Evidence | `npm run build` in `app/`, the wave 6 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.
 
 ## What is still NOT RUN
 
-Device tests, offline speech onset, physical printing, screen-reader speech, interrupted updates, the independent OBF and OBZ round trip, and the symbol comprehension study. The pilot device profiles are missing (DECISION-LOG D-009). The help has not been followed by a person yet (DOC-01). The text catalogue has not been checked by a fluent person, and the help topics and the content of the boards are still German only.
+Device tests, offline speech onset, physical printing, screen-reader speech, interrupted updates, the independent OBF and OBZ round trip, and the symbol comprehension study. The symbol artwork itself is a draft: the recognition of the motifs (F04-AC-01, F04-AC-02, SYM-02) and the grayscale and paper comparison of the artwork (device path of D-009) are NOT RUN, and the review sheet in [SYMBOL-REVIEW-SHEET.md](SYMBOL-REVIEW-SHEET.md) is not filled. The pilot device profiles are missing (DECISION-LOG D-009). The help has not been followed by a person yet (DOC-01). The text catalogue has not been checked by a fluent person, and the help topics and the content of the boards are still German only.
 

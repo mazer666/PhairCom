@@ -40,3 +40,39 @@ export {
   starterPack,
 } from "./starter-pack.js";
 export type { ConceptSeed } from "./starter-pack.js";
+
+export {
+  ARTWORK_AUTHOR,
+  ARTWORK_ENTRIES,
+  ARTWORK_ID_PREFIX,
+  ARTWORK_LICENSE,
+  ARTWORK_REVIEW_STATUS,
+  ARTWORK_SOURCE,
+  ARTWORK_VERSION,
+  artworkOf,
+  conceptOfVariant,
+  conceptSvg,
+  conceptsWithArtwork,
+  styleOfVariant,
+  variantId,
+  variantOf,
+} from "./artwork.js";
+export type { ArtworkEntry, ArtworkVariant } from "./artwork.js";
+
+export {
+  ACCENT_COLOR,
+  ARTWORK_STYLES,
+  BODY_COLOR,
+  GROUND_COLOR,
+  INK_COLOR,
+  artworkMarkup,
+  artworkSvg,
+} from "./geometry/svg.js";
+export type { ArtworkStyle } from "./geometry/svg.js";
+
+export { PNG_SIZE, SYMBOL_FORMATS, motifDocument, pngFileName } from "./geometry/png.js";
+export type { SymbolFormat } from "./geometry/png.js";
+
+export { CONCEPT_ART } from "./geometry/concepts.js";
+export { VIEW_BOX_SIZE, place } from "./geometry/shapes.js";
+export type { ConceptArt, Shape, ShapeRole } from "./geometry/shapes.js";

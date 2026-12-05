@@ -1,6 +1,8 @@
 # F-04 · Symbol System
 
-**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Symbol system and QA. **Milestone:** M1. **IDs:** SYM-01, SYM-02, SYM-03.
+**Status:** Draft v0.3, not approved. **Tests:** NOT RUN. **Role:** Symbol system and QA. **Milestone:** M1. **IDs:** SYM-01, SYM-02, SYM-03.
+
+**Wave 6 (5 December 2026):** the symbol artwork is built and integrated as a draft. The recognition of the motifs is a test with people and stays NOT RUN; see [Current state](#current-state-wave-6) and the [symbol review sheet](../05-quality/SYMBOL-REVIEW-SHEET.md).
 
 ## Purpose and Non-Goals
 
@@ -16,11 +18,33 @@ Symbols must also be distinguishable in grayscale. Critical and easily confused 
 
 Show one recommended artwork per concept by default. Offer alternatives only when they help someone recognise or choose a representation, and only after each alternative has passed the same rights, recognition and size checks as the recommended artwork. Do not require alternatives for every concept. A different meaning or grammatical role (for example offering versus requesting help) is not an artwork variant.
 
+The wave 6 implementation shows style A as the recommended artwork of every concept, and offers style B as the second variant of the same meaning. This is wider than the rule above: the rule asks that an alternative passes the same rights, recognition and size checks as the recommended artwork, and no variant has passed a recognition check yet. The deviation is deliberate and temporary — the review status stays `draft`, and the choice of the recommended variant is settled in the person test of the [symbol review sheet](../05-quality/SYMBOL-REVIEW-SHEET.md).
+
 Keep the stable concept ID, labels, spoken text, synonyms and tile slot separate from the artwork variant ID and version. Keep provenance, license and review evidence per variant; exactly one reviewed variant is recommended for a published concept. A search result remains one concept, not several near-identical results. In the editor, present the recommended artwork first and let users deliberately select, undo or restore the recommended artwork for that tile. Do not add a control, tap or tab stop to communication mode. A catalogue update may change the recommendation for new selections but must not silently replace any saved artwork choice.
 
 Use the selected artwork for screen and symbol-bearing printed or exported material, where the format supports it. Keep the selection local and persistent; test reopening, offline use, and what happens if a variant is unavailable. An unavailable variant must never hide the tile, change its label or speech, or silently change the saved reference. Treat the artwork identifier and version as part of the public catalogue reference for the separate Feedback area, never a personal board identifier.
 
 **Proposed checks (NOT RUN):** use a synthetic concept with one reviewed default, one reviewed alternative and one draft. Verify that only reviewed art can be chosen, keyboard and screen-reader access in the editor, undo/default restore, position/label/speech unchanged, offline restart, unchanged old boards after a recommendation update, and the same selected picture in a real supported export. Confirm recognisability without labels at actual tile size, in colour and grayscale, and on paper before approval. Keep the existing acceptance IDs and gates.
+
+## Current state (wave 6)
+
+The artwork of the pilot exists as data and is used in the product. What it does not yet have is a person who has checked it.
+
+**The artwork system** lives in `app/src/symbols/geometry/`: `shapes.ts` holds the shape model with the roles body, accent, solid, ground and line on a 64 pixel grid; `svg.ts` renders it in the two styles; `figures.ts`, `objects.ts`, `scenes.ts` and `marks.ts` are the motif building blocks; `concepts.ts` holds one motif for every one of the 48 concepts; `png.ts` describes the raster form. The core has no DOM, no storage and no network.
+
+**The registry** (`app/src/symbols/artwork.ts`) is the only place that knows which variant belongs to which concept. Every variant carries a stable id (`art.phaircom.<concept>.<style>`), the version `1.0.0`, the licence CC BY 4.0, the provenance (author, source, version) and the review status `draft`. Every concept has exactly two variants, one per style; both show the same meaning, so one concept stays one search result (SYM-03). No motif is used for two meanings.
+
+**The two styles** come from the same shapes: style A "ruhige Farbflächen" fills the body in `#145A53` and the accent in `#C48C4B` with a thin contour `#182B2A` of 2.5, style B "klare Konturen" draws only the contour with a width of 3.3.
+
+**The formats** are SVG as the vector source and PNG as the raster form. The PNG is rasterised in the browser from the vector form (`app/src/ui/symbol-image.ts`, edge length 256 pixels), so there is one source and no second copy of the artwork in the repository.
+
+**The integration** covers four places: the tiles of the board show the drawing decoratively (the picture is `aria-hidden`, the name stands next to it); the symbol search writes a found symbol into the selected cell, where the tile id and the place of the cell stay the same and the change can be taken back; the print preview shows the symbols of the steps, and the routine steps carry their artwork references from `app/src/core/seed.ts`; the Word export embeds the picture as PNG with an alternative text (ACC-01) and still names the symbol in the text.
+
+**The proof sheet** for the later person test is the [symbol review sheet](../05-quality/SYMBOL-REVIEW-SHEET.md). The pictures for it are generated by `app/scripts/build-symbol-sheet.py` as an A4 sheet in colour or with `--gray` in grayscale.
+
+**Open:** the recognisability of the motifs is a person test and stays NOT RUN (F04-AC-01, F04-AC-02, SYM-02). The grayscale and paper comparison is NOT RUN and needs the device path of D-009. The package stays a draft: licence, provenance and version are complete, the human check is missing. The device path stays open, so COM-04, AUD-01, REL-03, EDU-03, ACC-01, PLT-02, LOC-01 and PERF-01 remain NOT RUN.
+
+**Defect found and fixed in wave 6:** the board showed no symbols, because the concept id was derived from the variant id without the prefix `art.phaircom.`. The fix is covered by the browser checks of the wave.
 
 ## Performance
 
@@ -43,6 +67,8 @@ Only public catalog metadata may prefill a GitHub form after explicit confirmati
 ## Acceptance
 
 All test cases are NOT RUN. Approval requires a complete, traceable delivery scope and a successful retest of critical symbols that were confused.
+
+The code side of the acceptance is partly prepared since wave 6: the metadata of every variant exists and is checked by a unit test, a symbol can be written into a cell without moving it, and the Word export carries the picture with an alternative text. The recognition in context, the grayscale and paper check and the retest of confused symbols need a person and a device, so all three acceptance cases stay NOT RUN.
 
 ### F04-AC-01 · SYM-01
 

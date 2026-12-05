@@ -8,7 +8,8 @@
 import { createBoard, slotPosition } from "./board.js";
 import { createRoutine } from "./routine.js";
 import { PILOT_GRID } from "./types.js";
-import type { Board, Locale, Routine } from "./types.js";
+import { ARTWORK_VERSION, variantId } from "../symbols/artwork.js";
+import type { ArtworkRef, Board, Locale, Routine } from "./types.js";
 
 /** Id of the pilot home board. It is the first board of the seeded state. */
 export const PILOT_BOARD_ID = "board.pilot.start";
@@ -35,6 +36,13 @@ export interface SeedTile {
   intent?: CommunicationIntent;
   /** Set for a cell that opens another board instead of speaking (COM-05). */
   destinationBoardId?: string;
+  /**
+   * The concept of the symbol catalogue that the cell shows (SYM-01).
+   *
+   * A cell without a concept stays a text cell, because not every
+   * utterance of the pilot has a picture that carries the same meaning.
+   */
+  conceptId?: string;
 }
 
 /**
@@ -42,22 +50,22 @@ export interface SeedTile {
  * so that they stay reachable and easy to point at (COM-01, COM-02).
  */
 export const PILOT_TILE_SEED: readonly SeedTile[] = [
-  { slot: "K-01", label: "Nein", intent: "rejecting" },
-  { slot: "K-02", label: "Stopp", intent: "rejecting" },
-  { slot: "K-03", label: "Hilfe" },
-  { slot: "K-04", label: "Pause" },
-  { slot: "K-05", label: "Ja" },
-  { slot: "K-06", label: "Danke" },
-  { slot: "K-07", label: "Bitte", intent: "asking" },
-  { slot: "K-08", label: "Ich will", intent: "wishing" },
-  { slot: "K-09", label: "Ich möchte", intent: "wishing" },
-  { slot: "K-10", label: "Kann ich?", intent: "asking" },
-  { slot: "K-11", label: "Ich finde das gut", intent: "commenting" },
-  { slot: "K-12", label: "Das gefällt mir nicht", intent: "rejecting" },
+  { slot: "K-01", label: "Nein", intent: "rejecting", conceptId: "cross.nein" },
+  { slot: "K-02", label: "Stopp", intent: "rejecting", conceptId: "cross.stopp" },
+  { slot: "K-03", label: "Hilfe", conceptId: "cross.hilfe" },
+  { slot: "K-04", label: "Pause", conceptId: "cross.pause" },
+  { slot: "K-05", label: "Ja", conceptId: "cross.ja" },
+  { slot: "K-06", label: "Danke", conceptId: "cross.danke" },
+  { slot: "K-07", label: "Bitte", intent: "asking", conceptId: "cross.bitte" },
+  { slot: "K-08", label: "Ich will", intent: "wishing", conceptId: "cross.ich-will" },
+  { slot: "K-09", label: "Ich möchte", intent: "wishing", conceptId: "cross.ich-moechte" },
+  { slot: "K-10", label: "Kann ich?", intent: "asking", conceptId: "cross.kann-ich" },
+  { slot: "K-11", label: "Ich finde das gut", intent: "commenting", conceptId: "cross.gut" },
+  { slot: "K-12", label: "Das gefällt mir nicht", intent: "rejecting", conceptId: "cross.nicht-gut" },
   { slot: "K-13", label: "Ich meine das anders", intent: "correcting" },
   { slot: "K-14", label: "Auswahl", destinationBoardId: PILOT_CHOICE_BOARD_ID },
-  { slot: "K-15", label: "Noch einmal" },
-  { slot: "K-16", label: "Fertig" },
+  { slot: "K-15", label: "Noch einmal", conceptId: "cross.noch-einmal" },
+  { slot: "K-16", label: "Fertig", conceptId: "cross.fertig" },
 ];
 
 /**
@@ -67,18 +75,30 @@ export const PILOT_TILE_SEED: readonly SeedTile[] = [
  * back to the home board, so the way back always exists (GEN-04).
  */
 export const PILOT_CHOICE_TILE_SEED: readonly SeedTile[] = [
-  { slot: "K-01", label: "Ja" },
-  { slot: "K-02", label: "Nein" },
-  { slot: "K-03", label: "Bitte" },
-  { slot: "K-04", label: "Danke" },
-  { slot: "K-05", label: "Ich will" },
+  { slot: "K-01", label: "Ja", conceptId: "cross.ja" },
+  { slot: "K-02", label: "Nein", conceptId: "cross.nein" },
+  { slot: "K-03", label: "Bitte", conceptId: "cross.bitte" },
+  { slot: "K-04", label: "Danke", conceptId: "cross.danke" },
+  { slot: "K-05", label: "Ich will", conceptId: "cross.ich-will" },
   { slot: "K-06", label: "Zurück", destinationBoardId: PILOT_BOARD_ID },
 ];
+
+/** One step of a starter routine, with the concept of its symbol. */
+export interface StarterRoutineStepSeed {
+  text: string;
+  /**
+   * The concept of the symbol catalogue that the step shows (SYM-01).
+   *
+   * A step without a concept stays a text step, because not every step of
+   * a routine has a picture that carries the same meaning.
+   */
+  conceptId?: string;
+}
 
 export interface StarterRoutineSeed {
   id: string;
   title: string;
-  steps: readonly string[];
+  steps: readonly StarterRoutineStepSeed[];
 }
 
 /**
@@ -89,24 +109,58 @@ export const STARTER_ROUTINE_SEED: readonly StarterRoutineSeed[] = [
   {
     id: "routine.morgen",
     title: "Morgen",
-    steps: ["Aufstehen", "Zähne putzen", "Anziehen", "Frühstück essen"],
+    steps: [
+      { text: "Aufstehen", conceptId: "situation.aufstehen" },
+      { text: "Zähne putzen", conceptId: "situation.zaehne-putzen" },
+      { text: "Anziehen", conceptId: "situation.kleidung" },
+      { text: "Frühstück essen", conceptId: "situation.essen" },
+    ],
   },
   {
     id: "routine.haende-waschen",
     title: "Hände waschen",
-    steps: ["Hände nass machen", "Seife", "Reiben", "Abspülen", "Abtrocknen"],
+    steps: [
+      { text: "Hände nass machen", conceptId: "situation.haende-waschen" },
+      { text: "Seife" },
+      { text: "Reiben" },
+      { text: "Abspülen" },
+      { text: "Abtrocknen" },
+    ],
   },
   {
     id: "routine.zahne-putzen",
     title: "Zähneputzen",
-    steps: ["Zahnpasta", "Bürste nass machen", "Putzen", "Ausspucken", "Spülen"],
+    steps: [
+      { text: "Zahnpasta", conceptId: "situation.zaehne-putzen" },
+      { text: "Bürste nass machen" },
+      { text: "Putzen" },
+      { text: "Ausspucken" },
+      { text: "Spülen" },
+    ],
   },
   {
     id: "routine.fertig",
     title: "Fertig",
-    steps: ["Ich bin fertig", "Aufräumen", "Weiter"],
+    steps: [
+      { text: "Ich bin fertig", conceptId: "cross.fertig" },
+      { text: "Aufräumen" },
+      { text: "Weiter", conceptId: "cross.weiter" },
+    ],
   },
 ];
+
+/**
+ * The artwork reference of a cell, or nothing when the cell has no symbol.
+ *
+ * The reference names the variant and its version, so the drawing of a cell
+ * can be revised without changing the cell (SYM-01, F-04).
+ */
+function artworkOf(seed: SeedTile): ArtworkRef | undefined {
+  if (seed.conceptId === undefined) {
+    return undefined;
+  }
+  return { id: variantId(seed.conceptId, "fill"), version: ARTWORK_VERSION };
+}
 
 /** The pilot board: 4x4, core utterances on the first four cells (COM-01, COM-02). */
 export function createPilotBoard(): Board {
@@ -119,6 +173,7 @@ export function createPilotBoard(): Board {
     tiles: PILOT_TILE_SEED.map((seed) => ({
       label: seed.label,
       ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
+      ...(artworkOf(seed) === undefined ? {} : { artwork: artworkOf(seed) as ArtworkRef }),
       position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
     })),
   });
@@ -135,6 +190,7 @@ export function createPilotChoiceBoard(): Board {
     tiles: PILOT_CHOICE_TILE_SEED.map((seed) => ({
       label: seed.label,
       ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
+      ...(artworkOf(seed) === undefined ? {} : { artwork: artworkOf(seed) as ArtworkRef }),
       position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
     })),
   });
@@ -157,7 +213,12 @@ export function createStarterRoutines(): Routine[] {
       id: seed.id,
       title: seed.title,
       locale: PILOT_LOCALE,
-      steps: seed.steps.map((text) => ({ text })),
+      steps: seed.steps.map((step) => ({
+        text: step.text,
+        ...(step.conceptId === undefined
+          ? {}
+          : { artwork: { id: variantId(step.conceptId, "fill"), version: ARTWORK_VERSION } }),
+      })),
     }),
   );
 }

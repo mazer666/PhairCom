@@ -15,6 +15,7 @@
  */
 
 import { formatProvenance } from "./catalog.js";
+import { ARTWORK_VERSION, variantId } from "./artwork.js";
 import type { Concept, SymbolPack } from "../core/types.js";
 
 /** Id of the starter pack. */
@@ -120,13 +121,17 @@ export const AGREED_SEARCH_TARGETS: readonly { query: string; conceptId: string 
   { query: "pause", conceptId: "cross.pause" },
 ];
 
-/** Builds one concept of the starter pack; the artwork stays empty on purpose. */
+/** Builds one concept of the starter pack. */
 function buildConcept(seed: ConceptSeed): Concept {
   return {
     id: seed.id,
     label: seed.label,
     speechText: seed.speechText,
     searchVariants: [...seed.variants],
+    // The artwork of the pilot carries the recommended variant of style A.
+    // The variant keeps its own id and version, so a later revision of the
+    // drawing does not change the concept (SYM-01, F-04).
+    artwork: { id: variantId(seed.id, "fill"), version: ARTWORK_VERSION },
     license: STARTER_CONTENT_LICENSE,
     provenance: formatProvenance({
       author: STARTER_AUTHOR,

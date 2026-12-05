@@ -135,6 +135,7 @@ export function boardChecks() {
     }},
     { id: "PLT-02", name: "the prepared profile starts again without a network", fn: async (page, context) => {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, { timeout: 20000 });
+  await page.click("#open-communicate");
   await context.setOffline(true);
   try {
     await page.reload();

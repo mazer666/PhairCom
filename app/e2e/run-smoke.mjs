@@ -21,6 +21,8 @@ import { chromium } from "playwright";
 import { boardChecks } from "./checks-board.mjs";
 import { editorChecks } from "./checks-editor.mjs";
 import { languageChecks } from "./checks-language.mjs";
+import { symbolChecks } from "./checks-symbols.mjs";
+import { settingsChecks } from "./checks-settings.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
 
@@ -79,7 +81,13 @@ async function main() {
     await page.goto("http://127.0.0.1:" + port + "/");
     await page.waitForSelector("#board-grid .tile");
 
-    for (const item of [...boardChecks(), ...editorChecks(), ...languageChecks()]) {
+    for (const item of [
+      ...boardChecks(),
+      ...editorChecks(),
+      ...languageChecks(),
+      ...symbolChecks(),
+      ...settingsChecks(),
+    ]) {
       try {
         await item.fn(page, context);
         console.log("ok   " + item.id + " · " + item.name);

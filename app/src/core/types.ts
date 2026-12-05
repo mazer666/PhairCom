@@ -83,13 +83,40 @@ export interface SymbolPack {
   concepts: Concept[];
 }
 
-/** User settings. Interface language, content language and voice stay separate (LAN-01). */
+/** The style of the symbol drawings the board and the print show (SYM-01). */
+export type SymbolStyle = "fill" | "outline";
+
+/** The size of the symbol drawings on the board (SYM-01, ACC-01). */
+export type SymbolSize = "small" | "medium" | "large";
+
+/** The font size of the print preview (EDU-05). */
+export type PrintFontSize = "small" | "medium" | "large";
+
+/**
+ * User settings. Interface language, content language and voice stay separate (LAN-01).
+ *
+ * The settings that a person wants to keep are part of the state and are
+ * written with it. A setting that belongs to one session only lives in the
+ * session of the interface and is gone when the app is closed (LOC-03).
+ */
 export interface Preferences {
   locale: Locale;
   contentLocale: Locale;
   theme: ThemeId;
   speechVoiceUri?: string;
   protectedEditor: boolean;
+  /** The style of the symbol drawings; the filled style is the default. */
+  symbolStyle?: SymbolStyle;
+  /** The size of the symbol drawings on the board. */
+  symbolSize?: SymbolSize;
+  /** The font size of the print preview. */
+  printFontSize?: PrintFontSize;
+  /** Larger buttons and tiles, for people who need them (ACC-01). */
+  largeTargets?: boolean;
+  /** The speed of the spoken text, from 0.5 to 1.5 (AUD-01). */
+  speechRate?: number;
+  /** Whether the keyboard shortcuts are active. */
+  keyboardShortcuts?: boolean;
 }
 
 export interface AppState {

@@ -11,10 +11,12 @@
 
 import { TEMPLATES } from "../routines/library.js";
 import { createCellEditor } from "./cell-editor-view.js";
+import type { CellEditor } from "./cell-editor-view.js";
 import { createEditorController } from "./editor-controller.js";
 import { renderPrintArea, renderSteps, renderTemplates } from "./editor-view.js";
 import { drawPrintPreview } from "./print-view.js";
 import { renderSymbolResults } from "./symbol-search.js";
+import { symbolStyleOf } from "./symbol-settings.js";
 import { printLanguageWarning } from "./print-language.js";
 import type { Routine } from "../core/types.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
@@ -27,13 +29,21 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
+/** The preparation workspace of the application. */
+export interface PrepareWorkspace {
+  /** Draws the workspace again; the application calls it after every change. */
+  draw(): void;
+  /** The editor of the cells, so the settings page can read the chosen cell. */
+  cells: CellEditor;
+}
+
 /**
  * Wires the preparation workspace.
  *
- * The returned function draws the workspace again; the application calls it
- * after every change of the state.
+ * The returned workspace draws itself again; the application calls it after
+ * every change of the state.
  */
-export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
+export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
   const templateSelect = element<HTMLSelectElement>("template-select");
   const templateLibrary = element<HTMLSelectElement>("template-library");
   const templateHint = element<HTMLParagraphElement>("template-hint");
@@ -57,7 +67,7 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
     confirm: (question) => deps.confirm(question),
   });
 
-  const drawCells = createCellEditor(deps);
+  const cells = createCellEditor(deps);
 
   function selectedRoutine(): Routine | null {
     const id = deps.selectedRoutineId();
@@ -99,7 +109,13 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
   function drawPrint(): void {
     const routine = selectedRoutine();
     renderPrintArea(printTitle, printSteps, routine);
-    drawPrintPreview(routine, printPages, printWarning, languageWarning());
+    drawPrintPreview(
+      routine,
+      printPages,
+      printWarning,
+      languageWarning(),
+      symbolStyleOf(deps.state().preferences),
+    );
   }
 
   /**
@@ -142,7 +158,9 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
     symbolSearch.addEventListener("input", () => {
       const pack = deps.state().packs[0];
       if (pack !== undefined) {
-        renderSymbolResults(symbolResults, pack, symbolSearch.value);
+        renderSymbolResults(symbolResults, pack, symbolSearch.value, (choice) => {
+          cells.applySymbol(choice.concept.id);
+        });
       }
     });
     templateLibrary.addEventListener("change", drawTemplates);
@@ -152,7 +170,7 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
   function draw(): void {
     drawTemplates();
     drawSteps();
-    drawCells();
+    cells.draw();
     drawPrint();
   }
 
@@ -161,6 +179,6 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
   }
   wire();
   draw();
-  return draw;
+  return { draw, cells };
 }
 

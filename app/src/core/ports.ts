@@ -54,7 +54,7 @@ export interface SpeechPort {
   /** Voices found on the device; an untested voice is never offered (AUD-01). */
   voices(): SpeechVoiceInfo[];
   /** Speaks the text. The voice is chosen by uri and must be a local one (AUD-01). */
-  speak(text: string, voiceUri?: string): void;
+  speak(text: string, voiceUri?: string, rate?: number): void;
   cancel(): void;
 }
 

@@ -4,10 +4,15 @@
  * One concept stays one result. The list shows what the catalog knows about
  * a concept, including the review status, because an unapproved concept must
  * not look like a delivered symbol.
+ *
+ * Every result shows the drawing of the concept and can be written into the
+ * cell that is being edited. Writing a symbol changes the picture and the
+ * text of the cell, never its place (EDU-01, COM-02).
  */
 
 import { searchConcepts } from "../symbols/catalog.js";
 import type { Concept, SymbolPack } from "../core/types.js";
+import { symbolElement } from "./symbol-image.js";
 
 function describe(concept: Concept): string {
   const parts = [concept.speechText ?? concept.label];
@@ -20,8 +25,24 @@ function describe(concept: Concept): string {
   return parts.join(" · ");
 }
 
-/** Draws the result of a search into the list. */
-export function renderSymbolResults(list: HTMLUListElement, pack: SymbolPack, query: string): void {
+/** What the list tells the caller when a symbol is chosen. */
+export interface SymbolChoice {
+  /** The concept that was chosen. */
+  concept: Concept;
+}
+
+/**
+ * Draws the result of a search into the list.
+ *
+ * A result is a button, so it can be reached with the keyboard and chosen
+ * without a pointer (ACC-01).
+ */
+export function renderSymbolResults(
+  list: HTMLUListElement,
+  pack: SymbolPack,
+  query: string,
+  onChoose?: (choice: SymbolChoice) => void,
+): void {
   list.replaceChildren();
   const trimmed = query.trim();
   if (trimmed === "") {
@@ -29,12 +50,24 @@ export function renderSymbolResults(list: HTMLUListElement, pack: SymbolPack, qu
   }
   for (const concept of searchIn(pack, trimmed)) {
     const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "symbol-result";
+    button.dataset.conceptId = concept.id;
+    const drawing = symbolElement(concept.id, "fill", 36);
+    if (drawing !== undefined) {
+      button.append(drawing);
+    }
     const label = document.createElement("span");
     label.textContent = concept.label;
     const meta = document.createElement("span");
     meta.className = "symbol-meta";
     meta.textContent = " · " + describe(concept);
-    item.append(label, meta);
+    button.append(label, meta);
+    if (onChoose !== undefined) {
+      button.addEventListener("click", () => onChoose({ concept }));
+    }
+    item.append(button);
     list.append(item);
   }
 }

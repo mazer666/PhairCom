@@ -45,12 +45,15 @@ export class BrowserSpeech implements SpeechPort {
     return this.voices().some((voice) => (PILOT_LANGUAGES as readonly string[]).includes(voice.lang));
   }
 
-  speak(text: string, voiceUri?: string): void {
+  speak(text: string, voiceUri?: string, rate = 1): void {
     if (!text) {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "de-AT";
+    // The speed is the one the person chose; it stays inside the range the
+    // browser accepts (AUD-01).
+    utterance.rate = Math.min(2, Math.max(0.5, rate));
     const voice = this.synthesis.getVoices().find((entry) => entry.voiceURI === voiceUri);
     // A voice that the device does not provide locally is never used, even if
     // a caller asks for it: there is no cloud fallback (COM-04, AUD-01).

@@ -33,6 +33,12 @@ import type { HelpRole } from "./ui/help.js";
 import { showNotice } from "./ui/notices.js";
 import { OFFLINE_READY_CONFIRMATION } from "./ui/offline.js";
 import { createPrepareWorkspace } from "./ui/prepare-workspace.js";
+import { createSettingsView } from "./ui/settings-view.js";
+import { currentRoute, navigate, onRouteChange } from "./ui/router.js";
+import type { Route } from "./ui/router.js";
+import { saveSymbolPicture } from "./ui/symbol-download.js";
+import { symbolStyleOf } from "./ui/symbol-settings.js";
+import type { SymbolFileFormat } from "./ui/session-settings.js";
 import { renderVoiceOptions } from "./ui/voice-control.js";
 import type { WorkspaceDeps } from "./ui/workspace-deps.js";
 
@@ -82,6 +88,9 @@ let helpRole: HelpRole = "self";
 /** The board that is shown and the boards that were opened before it. */
 let navigation: NavigationState = { boardId: state.boards[0]?.id ?? "", path: [] };
 
+/** The page that is shown right now; the address of the page follows it. */
+let shownRoute: Route = "communicate";
+
 /** Writes the state and shows a visible notice when the write failed (LOC-03). */
 function persist(): void {
   const result = storage.write(state);
@@ -123,7 +132,7 @@ function speak(text: string): void {
     showNotice(notice, voiceStatus(speech.voices()).message);
     return;
   }
-  speech.speak(text, chosen?.uri);
+  speech.speak(text, chosen?.uri, state.preferences.speechRate ?? 1);
 }
 
 const deps: WorkspaceDeps = {
@@ -148,7 +157,7 @@ function boardOfNavigation(): AppState["boards"][number] | undefined {
   return currentBoard(state, navigation) ?? undefined;
 }
 
-const drawBoard = createBoardWorkspace({
+const board = createBoardWorkspace({
   state: () => state,
   notify,
   speak,
@@ -160,8 +169,64 @@ const drawBoard = createBoardWorkspace({
   redraw: () => render(),
 });
 
-const drawPrepare = createPrepareWorkspace(deps);
-const drawFiles = createFileTransferView(deps);
+const prepare = createPrepareWorkspace(deps);
+const files = createFileTransferView(deps);
+
+/**
+ * Connects the keyboard shortcuts of the board (ACC-01).
+ *
+ * The space bar speaks the sentence of the board and the escape key clears
+ * it. A field that has the focus keeps its own keys, and a button keeps its
+ * own space key, so nothing happens twice.
+ */
+function wireShortcuts(): void {
+  document.addEventListener("keydown", (event) => {
+    if (state.preferences.keyboardShortcuts === false) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    const tag = target?.tagName ?? "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+      return;
+    }
+    if (event.key === "Escape") {
+      board.clear();
+      return;
+    }
+    if (event.key === " " && tag !== "BUTTON" && board.text() !== "") {
+      event.preventDefault();
+      board.speak();
+    }
+  });
+}
+
+/**
+ * Saves the picture of the symbol that is chosen in the editor (SYM-01).
+ *
+ * The format of the file comes from the settings of the session, so the
+ * person chooses it for the file that is written now.
+ */
+async function savePicture(format: SymbolFileFormat): Promise<void> {
+  const conceptId = prepare.cells.selectedConcept();
+  if (conceptId === null) {
+    notify("Es ist kein Symbol ausgewählt. Suchen Sie zuerst ein Symbol in der Vorbereitung.");
+    return;
+  }
+  const concept = state.packs[0]?.concepts.find((entry) => entry.id === conceptId);
+  const label = concept?.label ?? conceptId;
+  const name = await saveSymbolPicture(conceptId, label, symbolStyleOf(state.preferences), format);
+  notify(name === "" ? "Das Symbolbild konnte nicht gespeichert werden." : "Symbolbild gespeichert: " + name);
+}
+
+const settings = createSettingsView({
+  deps,
+  voices: () => speech.voices(),
+  saveSymbol: (format) => {
+    void savePicture(format);
+  },
+  exportBackup: () => files.actions.exportBackup(),
+  reset: () => files.actions.resetApp(),
+});
 
 function render(): void {
   document.documentElement.lang = state.preferences.locale;
@@ -179,9 +244,16 @@ function render(): void {
   const status = protectionStatus(state.preferences, state.preferences.locale);
   protectionToggle.setAttribute("aria-pressed", String(status.protected));
   protectionToggle.textContent = status.label;
-  drawBoard();
-  drawPrepare();
-  drawFiles();
+  const preferences = state.preferences;
+  document.documentElement.dataset["symbolStyle"] = preferences.symbolStyle ?? "fill";
+  document.documentElement.dataset["symbolSize"] = preferences.symbolSize ?? "medium";
+  document.documentElement.dataset["printSize"] = preferences.printFontSize ?? "medium";
+  document.documentElement.dataset["largeTargets"] =
+    preferences.largeTargets === true ? "on" : "off";
+  board.draw();
+  prepare.draw();
+  files.draw();
+  settings.draw();
 }
 
 /** Fills the lists of the settings with the known values. */
@@ -213,29 +285,61 @@ function drawHelp(): void {
 }
 
 /**
- * Shows one of the two workspaces.
+ * Shows one of the pages of the application.
  *
- * The focus follows the visible workspace, so a keyboard user is never left
- * in the area that is now hidden (GEN-04).
+ * The page is chosen by the route, so the address of the page and the
+ * visible page always agree. The focus follows the visible page, so a
+ * keyboard user is never left in the area that is now hidden (GEN-04).
  */
-function showWorkspace(name: "communicate" | "prepare"): void {
-  const communicate = element<HTMLElement>("workspace-communicate");
-  const prepare = element<HTMLElement>("workspace-prepare");
-  communicate.hidden = name !== "communicate";
-  prepare.hidden = name !== "prepare";
-  focusFirst(name === "communicate" ? communicate : prepare, "button, input, select");
+function showWorkspace(route: Route): void {
+  shownRoute = route;
+  const pages: Record<Route, string> = {
+    communicate: "workspace-communicate",
+    prepare: "workspace-prepare",
+    settings: "workspace-settings",
+  };
+  for (const [name, id] of Object.entries(pages)) {
+    element<HTMLElement>(id).hidden = name !== route;
+  }
+  element<HTMLButtonElement>("open-communicate").setAttribute(
+    "aria-current",
+    route === "communicate" ? "page" : "false",
+  );
+  element<HTMLButtonElement>("open-prepare").setAttribute(
+    "aria-current",
+    route === "prepare" ? "page" : "false",
+  );
+  focusFirst(element<HTMLElement>(pages[route]), "button, input, select");
+}
+
+/**
+ * Shows a page and writes it into the address of the page.
+ *
+ * The page appears at once, so a person never waits for the address to
+ * change; the back button of the browser then walks the same way back.
+ */
+function go(route: Route): void {
+  showWorkspace(route);
+  render();
+  navigate(route);
 }
 
 /** Connects the controls of the header and the navigation with the actions. */
 function wireControls(): void {
   element<HTMLButtonElement>("open-communicate").addEventListener("click", () => {
-    showWorkspace("communicate");
+    go("communicate");
   });
   element<HTMLButtonElement>("open-prepare").addEventListener("click", () => {
-    showWorkspace("prepare");
+    go("prepare");
   });
   element<HTMLButtonElement>("return-to-board").addEventListener("click", () => {
-    showWorkspace("communicate");
+    go("communicate");
+  });
+  element<HTMLButtonElement>("open-settings").addEventListener("click", () => {
+    go("settings");
+  });
+  element<HTMLButtonElement>("settings-back").addEventListener("click", () => {
+    go("communicate");
   });
   element<HTMLButtonElement>("open-help").addEventListener("click", () => {
     helpPanel.hidden = false;
@@ -267,10 +371,20 @@ function wireControls(): void {
 
 fillSelects();
 wireControls();
+wireShortcuts();
 const start = startNavigation(state);
 if (start.ok) {
   navigation = start.navigation;
 }
+onRouteChange(() => {
+  const route = currentRoute();
+  if (route === shownRoute) {
+    return;
+  }
+  showWorkspace(route);
+  render();
+});
+showWorkspace(currentRoute());
 render();
 window.speechSynthesis.addEventListener("voiceschanged", () => {
   renderVoiceOptions(

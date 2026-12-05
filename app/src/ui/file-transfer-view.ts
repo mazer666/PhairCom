@@ -21,6 +21,7 @@ import { exportNotice, printNotice } from "./export-notice.js";
 import { planReset } from "./reset.js";
 import { restorePreview } from "./restore-preview.js";
 import type { RestoreDecision } from "./restore-preview.js";
+import { routinePictures } from "./symbol-pictures.js";
 import { downloadFile, exportBoardFile, importPackageText } from "./package-transfer.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
@@ -42,13 +43,37 @@ interface PendingRestore {
   hasReplacements: boolean;
 }
 
+/** The file actions the application can call from more than one place. */
+export interface FileTransferActions {
+  /** Writes a backup of the whole state (LOC-01). */
+  exportBackup(): void;
+  /** Writes the routine as an editable Word file (EDU-03). */
+  exportDocx(): Promise<void>;
+  /** Writes the board as a package (INT-01). */
+  exportPackage(): void;
+  /** Reads a backup and asks what should happen (LOC-02). */
+  importBackupFile(file: File): Promise<void>;
+  /** Reads a package of a board or a routine (INT-01, INT-03). */
+  importPackageFile(file: File): Promise<void>;
+  /** Empties the installation (PRV-02). */
+  resetApp(): void;
+}
+
+/** The file view of the application. */
+export interface FileTransferView {
+  /** Draws the decision bar again; the application calls it after every change. */
+  draw(): void;
+  /** The actions, so the settings page can offer them as well. */
+  actions: FileTransferActions;
+}
+
 /**
  * Wires the file actions.
  *
- * The returned function draws the decision bar again; the application calls
- * it after every change of the state.
+ * The returned view draws the decision bar again; the application calls it
+ * after every change of the state.
  */
-export function createFileTransferView(deps: WorkspaceDeps): () => void {
+export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
   const notice = element<HTMLParagraphElement>("app-notice");
   const decisionBar = element<HTMLDivElement>("restore-decision");
   const decisionText = element<HTMLParagraphElement>("restore-text");
@@ -145,15 +170,22 @@ export function createFileTransferView(deps: WorkspaceDeps): () => void {
     report("Sicherung eingespielt. Die vorherige Fassung bleibt erhalten.");
   }
 
-  /** Writes the routine that is worked on as an editable Word file (EDU-03). */
-  function exportDocx(): void {
+  /**
+   * Writes the routine that is worked on as an editable Word file (EDU-03).
+   *
+   * The steps that carry a symbol bring their picture with them, so the
+   * sheet carries the same drawing as the screen (SYM-01).
+   */
+  async function exportDocx(): Promise<void> {
     const routine = selectedRoutine();
     if (routine === null) {
       return;
     }
+    const concepts = deps.state().packs[0]?.concepts ?? [];
+    const pictures = await routinePictures(routine, concepts);
     downloadFile(
       docxFileName(routine),
-      buildDocx(routine),
+      buildDocx(routine, pictures),
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     );
     const noticeText = printNotice({ routine, destination: "auf den Drucker oder in eine Datei" });
@@ -253,11 +285,22 @@ export function createFileTransferView(deps: WorkspaceDeps): () => void {
     });
   }
 
-  wire();
-  return () => {
+  /** Draws the decision bar again. */
+  function draw(): void {
     if (pending === null) {
       decisionBar.hidden = true;
     }
+  }
+
+  wire();
+  const actions: FileTransferActions = {
+    exportBackup,
+    exportDocx,
+    exportPackage,
+    importBackupFile,
+    importPackageFile,
+    resetApp,
   };
+  return { draw, actions };
 }
 

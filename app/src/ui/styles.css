@@ -203,6 +203,40 @@ button:hover {
   font-size: 1.6rem;
 }
 
+/* The drawing of a symbol above the text of a cell. */
+.symbol-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.board-grid .tile-with-symbol .symbol-image {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.tile-label {
+  display: block;
+}
+
+/* A result of the symbol search is a button with the drawing in it. */
+.symbol-result {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.35rem 0;
+  background: none;
+  border: none;
+  text-align: left;
+}
+
+.symbol-result .symbol-image {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+}
+
 .sentence-bar {
   margin-top: var(--gap);
   padding: 0.6rem;
