@@ -139,7 +139,23 @@ async function checkLargeText(page) {
     assert(enlarged.every((t, i) => t.left === columns[i % 4] && t.top === rows[Math.floor(i / 4)]));
     assert(enlarged.every((t, i) => t.width >= 44 && t.height >= 44 &&
       t.left >= 0 && t.right <= 320 && t.font >= 2 * normal[i].font - 0.1 && t.fits));
-    assert.deepEqual(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [320, 320]);
+    const layout = await page.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const scrollWidth = document.documentElement.scrollWidth;
+      const selectable = document.querySelector("#theme").getBoundingClientRect();
+      if (scrollWidth === viewport) return {viewport, scrollWidth, selectableWidth:selectable.width};
+      const overflowing = [...document.querySelectorAll("body *:not(script)")].flatMap(element => {
+        const {left, right, width} = element.getBoundingClientRect();
+        const ownOverflow = element.scrollWidth - element.clientWidth;
+        return width > 0 && (left < -0.5 || right > viewport + 0.5 || ownOverflow > 1)
+          ? [{node:element.localName, id:element.id, classes:element.getAttribute("class"),
+              left, right, ownOverflow}] : [];
+      });
+      return {viewport, scrollWidth, selectableWidth:selectable.width, overflowing};
+    });
+    assert.equal(layout.viewport, 320, "The large-text check must use 320 CSS px");
+    assert.equal(layout.scrollWidth, 320, JSON.stringify(layout));
+    assert(layout.selectableWidth >= 44, "Theme picker must remain reachable");
     await page.getByLabel("Design").focus();
     for (const label of ["Nein", "Stopp", "Hilfe", "Pause"]) {
       await page.keyboard.press("Tab");

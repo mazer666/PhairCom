@@ -40,6 +40,12 @@ h1 { margin:.1rem 0; font-size:clamp(1.7rem,5vw,2.7rem); line-height:1.2 }
 .board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(.38rem,1.8vw,1rem) }
 button, select { font:inherit; line-height:1.2; min-block-size:44px; color:var(--ink); border:2px solid var(--edge); background:var(--tile); border-radius:var(--radius) }
 select { padding:.35rem .5rem; max-inline-size:100% }
+@media screen and (max-width:360px) {
+  /* Do not let the native picker's longest option size a header flex row. */
+  .theme { display:grid; grid-template-columns:minmax(0,1fr); flex-basis:100% }
+  .theme select { inline-size:100%; white-space:normal }
+  .eyebrow, .notes { overflow-wrap:anywhere }
+}
 button { min-inline-size:44px; min-block-size:clamp(3.55rem, 11vw, 7.5rem); padding:.35rem .15rem; overflow-wrap:anywhere; font-size:clamp(.85rem,2.2vw,1.2rem); font-weight:650; cursor:pointer }
 button.core { background:var(--accent); color:var(--accent-ink); border-color:var(--accent) }
 button:focus-visible, select:focus-visible { outline:3px solid var(--focus); outline-offset:2px; position:relative; z-index:1 }

@@ -30,3 +30,5 @@ Next step: record the actual devices and versions, the installed local German vo
 **Keyboard repeat:** Holding Enter on a focused tile activates it once. Separate Enter presses, Space and click still activate it repeatedly when intended. The isolated browser test counts visible updates and verifies focus; it does not verify audible announcements or physical assistive devices.
 
 **Large text:** At 320 CSS px, doubling the CSS root text size leaves sixteen buttons in their original 4×4 slots and the first four core messages reachable in keyboard order. The theme picker wraps instead of forcing the entire page to scroll sideways. This is a layout check, not browser-zoom, physical screen-reader, or device acceptance.
+
+Below 360 CSS px the browser experiment places the native theme picker below its label rather than using its longest option to size a flex row. The strict large-text smoke reports overflowing static elements on failure; it does not suppress overflow or shrink text. The offline shell cache version changes with this stylesheet.
