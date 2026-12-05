@@ -278,6 +278,7 @@
         <option value="en" lang="en">English</option>
         <option value="fr" lang="fr">Français</option>
         <option value="it" lang="it">Italiano</option>
+        <option value="es" lang="es">Español</option>
       </select>
     </div>
 
@@ -301,6 +302,7 @@
             <option value="en" lang="en">English</option>
             <option value="fr" lang="fr">Français</option>
             <option value="it" lang="it">Italiano</option>
+            <option value="es" lang="es">Español</option>
           </select>
           <small id="template-language-help" data-ui="templateLanguageHelp">Ändert nur die Vorlage. Eigene Kopien bleiben unverändert.</small>
           <small id="template-language-status" role="status" hidden></small>
@@ -806,6 +808,108 @@ const TEMPLATE_CONTENT_LOCALES = Object.freeze({
         "Lavati le mani"
       ]
     }
+  },
+  es: {
+    "wash-hands": {
+      "title": "Lávese las manos",
+      "steps": [
+        "Abra el grifo",
+        "Moje las manos",
+        "Póngase jabón en la mano",
+        "Frote las palmas de las manos",
+        "Frote el jabón por el dorso de ambas manos",
+        "Frote entre los dedos",
+        "Frote el jabón alrededor de cada pulgar",
+        "Frote las yemas de los dedos contra las palmas",
+        "Enjuague el jabón",
+        "Cierre el grifo",
+        "Séquese las manos"
+      ]
+    },
+    "using-the-toilet": {
+      "title": "Use el inodoro",
+      "steps": [
+        "Vaya al inodoro",
+        "Cierre la puerta si lo desea",
+        "Desabroche sus pantalones si es necesario.",
+        "Baje el pantalón y la ropa interior",
+        "Siéntese en el inodoro",
+        "Use el inodoro",
+        "Límpiese con papel higiénico",
+        "Suba el pantalón y la ropa interior",
+        "Abroche el pantalón si es necesario",
+        "Pulse el botón de descarga",
+        "Abra la puerta de camino al lavabo si es necesario",
+        "Moje las manos",
+        "Frote las manos con jabón",
+        "Enjuague el jabón",
+        "Séquese las manos"
+      ]
+    },
+    "brushing-teeth": {
+      "title": "Cepíllese los dientes",
+      "steps": [
+        "Saque el cepillo de dientes del vaso",
+        "Ponga pasta de dientes en el cepillo",
+        "Abra la boca",
+        "Cepille la parte exterior de los dientes superiores",
+        "Cepille la parte exterior de los dientes inferiores",
+        "Cepille la parte interior de los dientes superiores",
+        "Cepille la parte interior de los dientes inferiores",
+        "Cepille las superficies de masticar de los dientes superiores",
+        "Cepille las superficies de masticar de los dientes inferiores",
+        "Escupa la pasta de dientes",
+        "Enjuague el cepillo de dientes",
+        "Devuelva el cepillo de dientes al vaso"
+      ]
+    },
+    "leaving-home": {
+      "title": "Salga de casa",
+      "steps": [
+        "Compruebe qué quiere llevar",
+        "Guarde su botella de agua en el bolso.",
+        "Guarde un aperitivo en el bolso si necesita uno.",
+        "Ponga la llave en el bolsillo",
+        "Póngase los zapatos",
+        "Póngase la chaqueta si es necesario",
+        "Tome su bolso",
+        "Abra la puerta del apartamento",
+        "Salga del apartamento",
+        "Cierre la puerta al salir",
+        "Cierre la puerta con llave si es necesario"
+      ]
+    },
+    "getting-a-snack-ready": {
+      "title": "Prepare un aperitivo",
+      "steps": [
+        "Lávese las manos",
+        "Coja un plato",
+        "Ponga una rebanada de pan en el plato",
+        "Elija algo que quiera poner sobre el pan.",
+        "Ponga lo que haya elegido sobre el pan.",
+        "Coja un vaso o una taza",
+        "Eche agua en el vaso o la taza",
+        "Lleve el plato a la mesa",
+        "Lleve la bebida a la mesa",
+        "Guarde los ingredientes",
+        "Limpie la superficie de trabajo"
+      ]
+    },
+    "coming-home": {
+      "title": "Vuelva a casa",
+      "steps": [
+        "Desbloquee la puerta si está cerrada con llave.",
+        "Abra la puerta",
+        "Entre",
+        "Cierre la puerta al entrar",
+        "Ponga la llave en su sitio",
+        "Deje su bolso",
+        "Quítese los zapatos",
+        "Ponga los zapatos en su sitio",
+        "Cuelgue la chaqueta si la lleva",
+        "Lávese las manos"
+      ]
+    }
   }
 });
 
@@ -1095,7 +1199,102 @@ const ITALIAN_UI = Object.freeze({
   "publicPrivacy": "La demo non trasmette ciò che inserisci. Se scegli “Salva la copia localmente”, la copia resta in questo browser.",
   "privateIntro": "Anteprima di test privata. È necessaria una connessione a internet per aprirla. La modifica e l'esportazione avvengono nel browser. Usa solo dati campione."
 });
-const UI_CATALOGS = Object.freeze({ en: ENGLISH_UI, fr: FRENCH_UI, it: ITALIAN_UI });
+const SPANISH_UI = Object.freeze({
+  "pageTitle": "PhairCom M0B · Rutinas",
+  "brand": "PhairCom · Navegador M0B",
+  "badge": "Prototipo con contenido de muestra sintético",
+  "navigation": "Navegación",
+  "backToTemplate": "Volver a la plantilla",
+  "eyebrow": "Prototipo de navegador",
+  "pageHeading": "Mis rutinas",
+  "intro": "Una pequeña versión completamente local para probar una plantilla y su copia imprimible. No requiere iniciar sesión ni conexión a internet.",
+  "localHeading": "Solo en este dispositivo.",
+  "localNotice": "Guardar crea una copia en este perfil del navegador si el navegador lo permite. Los cambios sin guardar se pierden al cerrarlo. La plantilla no cambia.",
+  "savedHeading": "Rutinas guardadas",
+  "readOnly": "Original · solo lectura",
+  "builtIn": "Plantilla integrada",
+  "templateLanguage": "Idioma de la plantilla",
+  "templateLanguageHelp": "Solo cambia la plantilla. Sus copias no se modifican.",
+  "template": "Plantilla",
+  "templateHelp": "Elija una de las seis plantillas integradas.",
+  "draftWarning": "Al menos una copia no se ha guardado. Guárdela antes de salir de esta página.",
+  "copy": "Copiar plantilla",
+  "removeSaved": "Eliminar la copia guardada",
+  "editable": "Su copia · editable",
+  "editHeading": "Editar rutina",
+  "editHelp": "Los títulos y las descripciones breves se pueden editar directamente. La plantilla integrada no cambia.",
+  "jumpToExport": "Ir a la vista previa de impresión y la exportación",
+  "title": "Título",
+  "titleHelp": "Máximo 60 caracteres. El título se imprimirá en A4.",
+  "structureGroup": "Editar pasos",
+  "addStep": "Añadir paso",
+  "undoStep": "Deshacer el cambio de paso",
+  "save": "Guardar la copia localmente",
+  "preview": "Vista previa de impresión",
+  "portrait": "A4 · Vertical · Escala de grises",
+  "printHelp": "En la página impresa solo aparecerán el título editado y los pasos numerados en su orden.",
+  "previewLabel": "Vista previa del resultado de impresión",
+  "print": "Imprimir A4 / PDF",
+  "download": "Descargar DOCX",
+  "printDialogHelp": "Abre el diálogo del sistema para imprimir o guardar como PDF. No se ha probado una impresora física en este prototipo.",
+  "removeDialogHeading": "¿Eliminar la copia guardada?",
+  "removeDialogBody": "La copia se eliminará de este perfil del navegador. La edición abierta se conservará.",
+  "cancel": "Cancelar",
+  "remove": "Eliminar la copia",
+  "footerBrand": "PhairCom M0B · Contenido de muestra sintético",
+  "footerAbout": "Sin conexión · Sin telemetría · Sin recursos externos",
+  "missingTranslation": "Falta esta traducción. Se muestra la plantilla en alemán.",
+  "notSaved": "Aún no se ha guardado localmente.",
+  "saved": "Guardada localmente.",
+  "unsaved": "Cambios sin guardar.",
+  "storageUnavailable": "El guardado local no está disponible.",
+  "badExistingCopy": "No se puede leer la copia guardada existente.",
+  "removeStep": "Eliminar paso",
+  "moveUp": "Subir",
+  "moveDown": "Bajar",
+  "stepLength": "Cada descripción de paso tiene un límite de 90 caracteres.",
+  "stepAdded": "Se añadió un paso vacío.",
+  "oneStepMinimum": "Debe quedar al menos un paso.",
+  "undoDone": "Se deshizo el último cambio de paso.",
+  "untitledRoutine": "Rutina sin título",
+  "jumpToCopy": "Ir a la copia editada",
+  "keptEdit": "Sus cambios en esta plantilla se conservaron al cambiar la plantilla.",
+  "keptUnsaved": "Se conservaron los cambios sin guardar en esta plantilla.",
+  "openedCopy": "Se abrió la copia guardada localmente.",
+  "unreadableCopy": "No se puede leer la copia guardada. No se ha modificado.",
+  "noStorageWithExport": "El guardado local no está disponible en este navegador. La exportación a PDF y DOCX sigue disponible.",
+  "copySaved": "Copia guardada localmente.",
+  "changedOnSave": "Se cambió en otra pestaña. Exporte sus cambios a DOCX o PDF antes de recargar esta página.",
+  "unreadableNotOverwritten": "No se sobrescribió la copia guardada ilegible.",
+  "saveFailed": "No se pudo guardar. Sus cambios siguen abiertos. Todavía puede exportar archivos PDF y DOCX.",
+  "changedOnRemove": "Se cambió en otra pestaña. No se eliminó la copia guardada.",
+  "removeFailed": "No se pudo eliminar la copia guardada.",
+  "copyRemoved": "Copia guardada eliminada.",
+  "copyFirst": "Copie primero una plantilla.",
+  "interfaceLanguage": "Idioma de la interfaz",
+  "step": "Paso {index}",
+  "stepAction": "Paso {index}: {action}",
+  "stepRemove": "Eliminar el paso {index}",
+  "stepCount": "Pasos: {count} de {max}",
+  "stepLimit": "Esta copia ya tiene {max} pasos.",
+  "stepRemoved": "Se eliminó el paso «{name}».",
+  "stepMoved": "Se movió el paso «{name}» a la posición {index}.",
+  "stepAtTop": "El paso {index} ya está en la parte superior.",
+  "stepAtBottom": "El paso {index} ya está en la parte inferior.",
+  "noLabel": "sin descripción",
+  "fromTemplate": "De la plantilla: {title}",
+  "downloadRequested": "Se solicitó la descarga del DOCX.",
+  "downloadFailed": "No se pudo crear el archivo DOCX. Su copia sigue abierta.",
+  "publicBadge": "Demostración pública · Vista previa",
+  "publicEyebrow": "Pruebe una rutina",
+  "publicFooter": "PhairCom · Vista previa pública",
+  "cloudflare": "Editado en su navegador · Alojado en Cloudflare",
+  "publicIntro": "Edite una rutina de muestra y expórtela como PDF o archivo de Word. No requiere iniciar sesión. Solo para evaluación; no es apto para producción.",
+  "publicCaution": "No introduzca información personal ni sensible.",
+  "publicPrivacy": "La demostración no transmite lo que introduce. Si elige «Guardar la copia localmente», la copia permanece en este navegador.",
+  "privateIntro": "Vista previa privada de prueba. Necesita conexión a internet para abrirla. La edición y las exportaciones se realizan en su navegador. Utilice únicamente datos de muestra."
+});
+const UI_CATALOGS = Object.freeze({ en: ENGLISH_UI, fr: FRENCH_UI, it: ITALIAN_UI, es: SPANISH_UI });
 let interfaceLanguage = "de-AT";
 
 function ui(key, german, values = {}) {
