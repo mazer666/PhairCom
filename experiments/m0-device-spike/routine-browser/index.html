@@ -235,6 +235,13 @@
     .move-button { min-width: 104px; flex: 1 1 104px; }
     .paper-preview { padding: 18px; }
   }
+  @media screen and (max-width: 430px) {
+    #app { overflow-wrap: anywhere; }
+    .field select { white-space: normal; }
+    .panel-header { flex-wrap: wrap; }
+    .field { grid-template-columns: minmax(0, 1fr); }
+    .button { max-inline-size: 100%; overflow-wrap: anywhere; }
+  }
   @media print {
     @page { size: A4 portrait; margin: 18mm; }
     body { margin: 0; background: white; color: black; }
