@@ -132,6 +132,31 @@
   .button.secondary { background: transparent; color: var(--petrol); }
   .button.secondary:hover { background: var(--petrol-hell); }
   .button.print { width: 100%; min-height: 50px; }
+  .saved-routines { margin-top: 20px; }
+  .saved-routine-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .saved-routine-list li { min-width: 0; }
+  .saved-routine-button {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .saved-routine-source { color: #4e5c5d; font-size: .88rem; font-weight: 500; }
+  #copy-heading { scroll-margin-block-start: 16px; }
+  #copy-heading:focus-visible, #saved-routines-heading:focus-visible {
+    outline: 3px solid var(--fokus);
+    outline-offset: 3px;
+  }
   #forget-dialog {
     width: min(100% - 32px, 430px);
     border: 1px solid var(--petrol);
@@ -245,6 +270,11 @@
       <p class="notice"><strong>Nur auf diesem Gerät.</strong> Speichern übernimmt eine Kopie in dieses Browserprofil, wenn der Browser es zulässt. Nicht gespeicherte Änderungen gehen beim Schließen verloren. Die Vorlage bleibt unverändert.</p>
     </section>
 
+    <section class="panel saved-routines" id="saved-routines" aria-labelledby="saved-routines-heading" hidden>
+      <h2 id="saved-routines-heading" tabindex="-1">Gespeicherte Routinen</h2>
+      <ul class="saved-routine-list" id="saved-routine-list" role="list"></ul>
+    </section>
+
     <div class="grid">
       <section class="panel" id="vorlage" aria-labelledby="original-heading">
         <div class="panel-header">
@@ -270,7 +300,7 @@
         <div class="panel-header">
           <div>
             <p class="tag">Eigene Kopie · veränderbar</p>
-            <h2 id="copy-heading">Routine bearbeiten</h2>
+            <h2 id="copy-heading" tabindex="-1">Routine bearbeiten</h2>
           </div>
         </div>
         <p class="help">Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage bleibt unverändert.</p>
@@ -742,11 +772,15 @@ function moveStep(index, direction) {
   setStatus(`Schritt „${moved.text.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
 }
 
+function routineStorageKey(templateId) {
+  return `phaircom.m0.routine.${templateId}.v1`;
+}
+
 function createRoutineStorage(getStore, templateId) {
   "use strict";
 
   const knownTemplate = TEMPLATE_DEFS.some(template => template.id === templateId);
-  const KEY = knownTemplate ? `phaircom.m0.routine.${templateId}.v1` : null;
+  const KEY = knownTemplate ? routineStorageKey(templateId) : null;
   const SCHEMA_VERSION = 1;
   // A full routine can contain JSON escapes for each text character.
   const MAX_RAW_LENGTH = 10240;
@@ -824,6 +858,66 @@ function createRoutineStorage(getStore, templateId) {
 
 function storageFor(templateId) {
   return createRoutineStorage(() => window.localStorage, templateId);
+}
+
+function createSavedRoutineItem(templateId) {
+  const item = document.createElement("li");
+  const button = createTextElement("button", "button secondary saved-routine-button", "");
+  button.type = "button";
+  button.dataset.templateId = templateId;
+  button.append(
+    createTextElement("span", "saved-routine-title", ""),
+    createTextElement("span", "saved-routine-source", "")
+  );
+  item.append(button);
+  return item;
+}
+
+function renderSavedRoutines() {
+  const panel = document.getElementById("saved-routines");
+  const list = document.getElementById("saved-routine-list");
+  const focusedTemplateId = list.contains(document.activeElement)
+    ? document.activeElement.dataset.templateId
+    : null;
+  const previous = new Map(Array.from(list.children, item => [item.firstElementChild.dataset.templateId, item]));
+  const valid = new Map();
+
+  for (const template of TEMPLATE_DEFS) {
+    const stored = storageFor(template.id).read();
+    if (stored.status !== "ok") continue;
+    const item = previous.get(template.id) ?? createSavedRoutineItem(template.id);
+    const label = stored.copy.title.trim() || "Routine ohne Titel";
+    const source = `Aus Vorlage: ${template.title}`;
+    const [titleNode, sourceNode] = item.firstElementChild.children;
+    if (titleNode.textContent !== label) titleNode.textContent = label;
+    if (sourceNode.textContent !== source) sourceNode.textContent = source;
+    previous.delete(template.id);
+    valid.set(template.id, item);
+  }
+
+  previous.forEach(item => item.remove());
+  let index = 0;
+  for (const item of valid.values()) {
+    const current = list.children[index++];
+    if (item !== current) list.insertBefore(item, current ?? null);
+  }
+  panel.hidden = valid.size === 0;
+  if (focusedTemplateId) {
+    const target = valid.get(focusedTemplateId)?.firstElementChild
+      ?? document.getElementById(valid.size ? "saved-routines-heading" : "template-select");
+    if (document.activeElement !== target) target.focus({ preventScroll: true });
+  }
+}
+
+function openSavedRoutine(templateId) {
+  // A stale button must not make an unrelated copy look like the selected one.
+  if (storageFor(templateId).read().status !== "ok") {
+    renderSavedRoutines();
+    return;
+  }
+  captureDraft();
+  loadTemplate(templateId);
+  if (state.copy) document.getElementById("copy-heading").focus();
 }
 
 function makeEditableCopy(copy) {
@@ -939,6 +1033,7 @@ function saveCopy() {
     updateLocalSaveStatus();
     document.getElementById("forget-button").hidden = false;
     captureDraft();
+    renderSavedRoutines();
   } else if (result.status === "changed") {
     status.textContent = "In einem anderen Tab geändert. Exportiere deine Bearbeitung als DOCX oder PDF, bevor du diese Seite neu lädst.";
     updateLocalSaveStatus();
@@ -970,6 +1065,7 @@ function forgetCopy() {
   state.storageRevision = null;
   updateLocalSaveStatus();
   updateDraftWarning();
+  renderSavedRoutines();
 }
 
 function requestPrint() {
@@ -1171,6 +1267,14 @@ function downloadDocx() {
 }
 
 document.getElementById("copy-button").addEventListener("click", copyTemplate);
+document.getElementById("saved-routine-list").addEventListener("click", event => {
+  const button = event.target.closest("button[data-template-id]");
+  if (button) openSavedRoutine(button.dataset.templateId);
+});
+window.addEventListener("storage", event => {
+  const relevant = event.key === null || TEMPLATE_DEFS.some(template => event.key === routineStorageKey(template.id));
+  if (relevant) renderSavedRoutines();
+});
 document.getElementById("template-select").addEventListener("change", (event) => {
   captureDraft();
   loadTemplate(event.target.value);
@@ -1204,6 +1308,7 @@ TEMPLATE_DEFS.forEach(template => {
   templateSelect.appendChild(option);
 });
 loadTemplate(state.currentTemplateId);
+renderSavedRoutines();
 </script>
 </body>
 </html>
