@@ -1,0 +1,58 @@
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+const { pathToFileURL } = require("node:url");
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE || undefined });
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 660 }, offline: true });
+    const unexpected = [];
+    page.on("pageerror", e => unexpected.push(e.message));
+    page.on("request", r => { if (/^https?:/.test(r.url())) unexpected.push(r.url()); });
+    await page.goto(pathToFileURL(process.argv[2]).href);
+    const uiLanguage = page.locator("#ui-language");
+    const contentLanguage = page.locator("#template-language");
+    const copyTitle = page.locator("#copy-title");
+    const templateTitle = page.locator("#original-title");
+    const saved = () => page.evaluate(() => JSON.stringify(localStorage));
+    assert.equal(await uiLanguage.inputValue(), "de-AT");
+    assert(await page.getByText("Bitte keine persönlichen oder sensiblen Daten eingeben.", { exact: true }).isVisible());
+    await page.locator("#copy-button").click();
+    await copyTitle.fill("Synthetische Kopie");
+    await page.locator("#save-button").click();
+    const snapshot = await saved();
+    await copyTitle.fill("Offener Entwurf");
+    await uiLanguage.focus();
+    await uiLanguage.selectOption("en");
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "ui-language");
+    assert(await page.getByText("Do not enter personal or sensitive information.", { exact: true }).isVisible());
+    assert(await page.getByText("Public demo · Preview", { exact: true }).isVisible());
+    assert(await page.getByRole("navigation", { name: "Navigation" }).isVisible());
+    assert(await page.getByRole("combobox", { name: "Template language", exact: true }).isVisible());
+    assert(await page.getByRole("button", { name: "Download DOCX", exact: true }).isVisible());
+    assert(await page.getByRole("textbox", { name: "Step 1", exact: true }).isVisible());
+    assert(await page.getByRole("button", { name: "Step 2: Move up", exact: true }).isVisible());
+    assert(await page.getByText("Unsaved changes.", { exact: true }).isVisible());
+    assert.equal(await contentLanguage.inputValue(), "de-AT");
+    assert.equal(await templateTitle.innerText(), "Hände waschen");
+    assert.equal(await templateTitle.getAttribute("lang"), "de-AT");
+    assert.equal(await copyTitle.inputValue(), "Offener Entwurf");
+    assert.equal(await saved(), snapshot);
+    await page.getByRole("button", { name: "Add step", exact: true }).click();
+    assert(await page.getByText("An empty step was added.", { exact: true }).isVisible());
+    await page.getByRole("button", { name: "Undo step change", exact: true }).click();
+    assert(await page.getByText("The last step change was undone.", { exact: true }).isVisible());
+    await contentLanguage.selectOption("en");
+    await uiLanguage.selectOption("de-AT");
+    assert.equal(await templateTitle.innerText(), "Wash your hands");
+    assert.equal(await templateTitle.getAttribute("lang"), "en");
+    assert(await page.getByRole("button", { name: "DOCX herunterladen", exact: true }).isVisible());
+    assert(await page.getByText("Bitte keine persönlichen oder sensiblen Daten eingeben.", { exact: true }).isVisible());
+    assert.equal(await copyTitle.inputValue(), "Offener Entwurf");
+    assert.equal(await saved(), snapshot);
+    assert.deepEqual(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [320, 320]);
+    assert.deepEqual(unexpected, []);
+    console.log("PASS: independent interface/content languages, labels and status, public warning, focus, untouched storage and unsaved draft.");
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

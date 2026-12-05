@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>PhairCom M0B · Routinen</title>
+<title data-ui="pageTitle">PhairCom M0B · Routinen</title>
 <style>
   :root {
     --linen: #f4efe6;
@@ -132,6 +132,7 @@
   .button.secondary { background: transparent; color: var(--petrol); }
   .button.secondary:hover { background: var(--petrol-hell); }
   .button.print { width: 100%; min-height: 50px; }
+  .ui-language { margin: 18px 0 0; max-width: 22rem; }
   .saved-routines { margin-top: 20px; }
   .saved-routine-list {
     display: grid;
@@ -255,23 +256,31 @@
 <div id="app">
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">PhairCom · Browser-M0B</div>
-      <span class="badge">Prototyp mit synthetischen Beispielinhalten</span>
+      <div class="brand" data-ui="brand">PhairCom · Browser-M0B</div>
+      <span class="badge" data-ui="badge">Prototyp mit synthetischen Beispielinhalten</span>
     </div>
   </header>
 
   <main>
-    <nav class="pfad" aria-label="Navigation"><a href="#vorlage">Zur Vorlage</a></nav>
+    <nav class="pfad" aria-label="Navigation" data-ui-label="navigation"><a href="#vorlage" data-ui="backToTemplate">Zur Vorlage</a></nav>
 
     <section class="hero" aria-labelledby="page-title">
-      <p class="eyebrow">Browser-Prototyp</p>
-      <h1 id="page-title">Meine Routinen</h1>
-      <p class="intro">Eine kleine, rein lokale Browserversion zum Ausprobieren einer Vorlage und ihrer druckbaren Kopie. Ohne Anmeldung oder Internetverbindung.</p>
-      <p class="notice"><strong>Nur auf diesem Gerät.</strong> Speichern übernimmt eine Kopie in dieses Browserprofil, wenn der Browser es zulässt. Nicht gespeicherte Änderungen gehen beim Schließen verloren. Die Vorlage bleibt unverändert.</p>
+      <p class="eyebrow" data-ui="eyebrow">Browser-Prototyp</p>
+      <h1 id="page-title" data-ui="pageHeading">Meine Routinen</h1>
+      <p class="intro" data-ui="intro">Eine kleine, rein lokale Browserversion zum Ausprobieren einer Vorlage und ihrer druckbaren Kopie. Ohne Anmeldung oder Internetverbindung.</p>
+      <p class="notice"><strong data-ui="localHeading">Nur auf diesem Gerät.</strong> <span data-ui="localNotice">Speichern übernimmt eine Kopie in dieses Browserprofil, wenn der Browser es zulässt. Nicht gespeicherte Änderungen gehen beim Schließen verloren. Die Vorlage bleibt unverändert.</span></p>
     </section>
 
+    <div class="field ui-language">
+      <label for="ui-language" data-ui="interfaceLanguage">Sprache der Bedienoberfläche</label>
+      <select id="ui-language">
+        <option value="de-AT" lang="de-AT">Deutsch (Österreich)</option>
+        <option value="en" lang="en">English</option>
+      </select>
+    </div>
+
     <section class="panel saved-routines" id="saved-routines" aria-labelledby="saved-routines-heading" hidden>
-      <h2 id="saved-routines-heading" tabindex="-1">Gespeicherte Routinen</h2>
+      <h2 id="saved-routines-heading" tabindex="-1" data-ui="savedHeading">Gespeicherte Routinen</h2>
       <ul class="saved-routine-list" id="saved-routine-list" role="list"></ul>
     </section>
 
@@ -279,53 +288,53 @@
       <section class="panel" id="vorlage" aria-labelledby="original-heading">
         <div class="panel-header">
           <div>
-            <p class="tag">Original · schreibgeschützt</p>
-            <h2 id="original-heading">Eingebaute Vorlage</h2>
+            <p class="tag" data-ui="readOnly">Original · schreibgeschützt</p>
+            <h2 id="original-heading" data-ui="builtIn">Eingebaute Vorlage</h2>
           </div>
         </div>
         <div class="field">
-          <label for="template-language">Sprache der Vorlage</label>
+          <label for="template-language" data-ui="templateLanguage">Sprache der Vorlage</label>
           <select id="template-language" aria-describedby="template-language-help">
             <option value="de-AT" lang="de-AT">Deutsch (Österreich)</option>
             <option value="en" lang="en">English</option>
           </select>
-          <small id="template-language-help">Ändert nur die Vorlage. Eigene Kopien bleiben unverändert.</small>
+          <small id="template-language-help" data-ui="templateLanguageHelp">Ändert nur die Vorlage. Eigene Kopien bleiben unverändert.</small>
           <small id="template-language-status" role="status" hidden></small>
         </div>
         <div class="field">
-          <label for="template-select">Vorlage</label>
+          <label for="template-select" data-ui="template">Vorlage</label>
           <select id="template-select" aria-describedby="template-select-help"></select>
-          <small id="template-select-help">Wähle eine der sechs eingebauten Vorlagen.</small>
-          <small id="draft-warning" hidden>Mindestens eine Kopie ist noch nicht gespeichert. Speichere sie, bevor du diese Seite verlässt.</small>
+          <small id="template-select-help" data-ui="templateHelp">Wähle eine der sechs eingebauten Vorlagen.</small>
+          <small id="draft-warning" hidden data-ui="draftWarning">Mindestens eine Kopie ist noch nicht gespeichert. Speichere sie, bevor du diese Seite verlässt.</small>
         </div>
         <h3 class="routine-title" id="original-title">Hände waschen</h3>
         <ol class="steps" id="original-steps"></ol>
         <button class="button" id="copy-button" type="button">Vorlage kopieren</button>
-        <button class="button secondary" id="forget-button" type="button" hidden>Gespeicherte Kopie entfernen</button>
+        <button class="button secondary" id="forget-button" type="button" hidden data-ui="removeSaved">Gespeicherte Kopie entfernen</button>
         <p id="storage-note" class="help" role="status"></p>
       </section>
 
       <section class="panel copy-area" id="copy-area" hidden aria-labelledby="copy-heading">
         <div class="panel-header">
           <div>
-            <p class="tag">Eigene Kopie · veränderbar</p>
-            <h2 id="copy-heading" tabindex="-1">Routine bearbeiten</h2>
+            <p class="tag" data-ui="editable">Eigene Kopie · veränderbar</p>
+            <h2 id="copy-heading" tabindex="-1" data-ui="editHeading">Routine bearbeiten</h2>
           </div>
         </div>
-        <p class="help">Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage bleibt unverändert.</p>
+        <p class="help" data-ui="editHelp">Titel und kurze Beschriftungen sind direkt bearbeitbar; die eingebaute Vorlage bleibt unverändert.</p>
         <p id="step-count" class="help"></p>
-        <p class="help"><a href="#editor">Zur Druckvorschau und zum Export</a></p>
+        <p class="help"><a href="#editor" data-ui="jumpToExport">Zur Druckvorschau und zum Export</a></p>
         <div class="field">
-          <label for="copy-title">Titel</label>
+          <label for="copy-title" data-ui="title">Titel</label>
           <input id="copy-title" type="text" maxlength="60" autocomplete="off" aria-describedby="copy-title-help">
-          <small id="copy-title-help">Maximal 60 Zeichen. Der Titel wird auf A4 ausgegeben.</small>
+          <small id="copy-title-help" data-ui="titleHelp">Maximal 60 Zeichen. Der Titel wird auf A4 ausgegeben.</small>
         </div>
         <div id="step-editors"></div>
-        <div class="structural-controls" role="group" aria-label="Schritte bearbeiten">
-          <button class="button secondary" id="add-step-button" type="button">Schritt hinzufügen</button>
-          <button class="button secondary" id="undo-structure-button" type="button" disabled>Schrittänderung rückgängig</button>
+        <div class="structural-controls" role="group" aria-label="Schritte bearbeiten" data-ui-label="structureGroup">
+          <button class="button secondary" id="add-step-button" type="button" data-ui="addStep">Schritt hinzufügen</button>
+          <button class="button secondary" id="undo-structure-button" type="button" disabled data-ui="undoStep">Schrittänderung rückgängig</button>
         </div>
-        <button class="button" id="save-button" type="button">Kopie lokal speichern</button>
+        <button class="button" id="save-button" type="button" data-ui="save">Kopie lokal speichern</button>
         <p id="save-state" class="help" aria-live="off"></p>
         <p id="save-status" class="status" role="status"></p>
       </section>
@@ -334,37 +343,37 @@
     <section class="panel editor" id="editor" hidden aria-labelledby="print-heading">
       <div class="panel-header">
         <div>
-          <p class="tag">Druckvorschau</p>
-          <h2 id="print-heading">A4 · Hochformat · Graustufen</h2>
+          <p class="tag" data-ui="preview">Druckvorschau</p>
+          <h2 id="print-heading" data-ui="portrait">A4 · Hochformat · Graustufen</h2>
         </div>
       </div>
-      <p class="help">Auf dem Papier stehen nur der bearbeitete Titel und die nummerierten Schritte in deiner Reihenfolge.</p>
+      <p class="help" data-ui="printHelp">Auf dem Papier stehen nur der bearbeitete Titel und die nummerierten Schritte in deiner Reihenfolge.</p>
       <div class="preview">
-        <div class="paper-preview" aria-label="Vorschau des Druckergebnisses">
+        <div class="paper-preview" aria-label="Vorschau des Druckergebnisses" data-ui-label="previewLabel">
           <h3 id="preview-title">Hände waschen</h3>
           <ol id="preview-steps"></ol>
         </div>
       </div>
       <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
-      <button class="button print" id="print-button" type="button">A4 drucken / PDF</button>
-      <button class="button secondary print" id="docx-button" type="button">DOCX herunterladen</button>
-      <p class="help">Öffnet den Systemdialog zum Drucken oder Speichern als PDF. Ein physischer Drucker ist in diesem Prototyp nicht geprüft.</p>
+      <button class="button print" id="print-button" type="button" data-ui="print">A4 drucken / PDF</button>
+      <button class="button secondary print" id="docx-button" type="button" data-ui="download">DOCX herunterladen</button>
+      <p class="help" data-ui="printDialogHelp">Öffnet den Systemdialog zum Drucken oder Speichern als PDF. Ein physischer Drucker ist in diesem Prototyp nicht geprüft.</p>
     </section>
   </main>
 
   <dialog id="forget-dialog" aria-labelledby="forget-heading" aria-describedby="forget-description">
-    <h2 id="forget-heading">Gespeicherte Kopie entfernen?</h2>
-    <p id="forget-description">Die Kopie wird aus diesem Browserprofil entfernt. Eine geöffnete Bearbeitung bleibt bestehen.</p>
+    <h2 id="forget-heading" data-ui="removeDialogHeading">Gespeicherte Kopie entfernen?</h2>
+    <p id="forget-description" data-ui="removeDialogBody">Die Kopie wird aus diesem Browserprofil entfernt. Eine geöffnete Bearbeitung bleibt bestehen.</p>
     <form method="dialog">
-      <button class="button secondary" type="submit" value="cancel" autofocus>Abbrechen</button>
-      <button class="button" type="submit" id="confirm-forget" value="forget">Kopie entfernen</button>
+      <button class="button secondary" type="submit" value="cancel" autofocus data-ui="cancel">Abbrechen</button>
+      <button class="button" type="submit" id="confirm-forget" value="forget" data-ui="remove">Kopie entfernen</button>
     </form>
   </dialog>
 
   <footer>
     <div class="footer-inner">
-      <span>PhairCom M0B · synthetische Beispielinhalte</span>
-      <span>Offline · ohne Telemetrie · ohne externe Ressourcen</span>
+      <span data-ui="footerBrand">PhairCom M0B · synthetische Beispielinhalte</span>
+      <span data-ui="footerAbout">Offline · ohne Telemetrie · ohne externe Ressourcen</span>
     </div>
   </footer>
 </div>
@@ -592,6 +601,133 @@ const TEMPLATE_CONTENT_LOCALES = Object.freeze({
   }
 });
 
+// German is the canonical markup; the English UI dictionary is separate from original content.
+const ENGLISH_UI = Object.freeze({
+  "pageTitle": "PhairCom M0B · Routines",
+  "brand": "PhairCom · Browser M0B",
+  "badge": "Prototype with synthetic sample content",
+  "navigation": "Navigation",
+  "backToTemplate": "Back to the template",
+  "eyebrow": "Browser prototype",
+  "pageHeading": "My routines",
+  "intro": "A small, fully local browser version for trying out a template and its printable copy. No sign-in or internet connection required.",
+  "localHeading": "Only on this device.",
+  "localNotice": "Save creates a copy in this browser profile if the browser allows it. Unsaved changes are lost when you close it. The template stays unchanged.",
+  "savedHeading": "Saved routines",
+  "readOnly": "Original · read-only",
+  "builtIn": "Built-in template",
+  "templateLanguage": "Template language",
+  "templateLanguageHelp": "Changes the template only. Your copies stay unchanged.",
+  "template": "Template",
+  "templateHelp": "Choose one of the six built-in templates.",
+  "draftWarning": "At least one copy has not been saved. Save it before leaving this page.",
+  "copy": "Copy template",
+  "removeSaved": "Remove saved copy",
+  "editable": "Your copy · editable",
+  "editHeading": "Edit routine",
+  "editHelp": "Titles and short descriptions can be edited directly. The built-in template stays unchanged.",
+  "jumpToExport": "Go to print preview and export",
+  "title": "Title",
+  "titleHelp": "Maximum 60 characters. The title will be printed on A4.",
+  "structureGroup": "Edit steps",
+  "addStep": "Add step",
+  "undoStep": "Undo step change",
+  "save": "Save copy locally",
+  "preview": "Print preview",
+  "portrait": "A4 · Portrait · Grayscale",
+  "printHelp": "Only the edited title and numbered steps in your order will appear on the printed page.",
+  "previewLabel": "Preview of the print result",
+  "print": "Print A4 / PDF",
+  "download": "Download DOCX",
+  "printDialogHelp": "Opens the system dialog for printing or saving as a PDF. A physical printer has not been tested in this prototype.",
+  "removeDialogHeading": "Remove saved copy?",
+  "removeDialogBody": "The copy will be removed from this browser profile. Any open edit will remain.",
+  "cancel": "Cancel",
+  "remove": "Remove copy",
+  "footerBrand": "PhairCom M0B · Synthetic sample content",
+  "footerAbout": "Offline · No telemetry · No external resources",
+  "missingTranslation": "This translation is missing. The German template is shown.",
+  "notSaved": "Not saved locally yet.",
+  "saved": "Saved locally.",
+  "unsaved": "Unsaved changes.",
+  "storageUnavailable": "Local saving is not available.",
+  "badExistingCopy": "The existing saved copy cannot be read.",
+  "removeStep": "Remove step",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "stepLength": "Each step description is limited to 90 characters.",
+  "stepAdded": "An empty step was added.",
+  "oneStepMinimum": "At least one step must remain.",
+  "undoDone": "The last step change was undone.",
+  "untitledRoutine": "Untitled routine",
+  "jumpToCopy": "Go to the edited copy",
+  "keptEdit": "Your edits to this template were kept when the template changed.",
+  "keptUnsaved": "The unsaved edits to this template were kept.",
+  "openedCopy": "Locally saved copy opened.",
+  "unreadableCopy": "The saved copy cannot be read. It was not changed.",
+  "noStorageWithExport": "Local saving is not available in this browser. PDF and DOCX export are still available.",
+  "copySaved": "Copy saved locally.",
+  "changedOnSave": "Changed in another tab. Export your edits as DOCX or PDF before reloading this page.",
+  "unreadableNotOverwritten": "The unreadable saved copy was not overwritten.",
+  "saveFailed": "Could not save. Your edits remain open. You can still export PDF and DOCX files.",
+  "changedOnRemove": "Changed in another tab. The saved copy was not removed.",
+  "removeFailed": "The saved copy could not be removed.",
+  "copyRemoved": "Saved copy removed.",
+  "copyFirst": "Copy a template first.",
+  "interfaceLanguage": "Interface language",
+  "step": "Step {index}",
+  "stepAction": "Step {index}: {action}",
+  "stepRemove": "Remove step {index}",
+  "stepCount": "Steps: {count} of {max}",
+  "stepLimit": "This copy already has {max} steps.",
+  "stepRemoved": "Removed step “{name}”.",
+  "stepMoved": "Moved step “{name}” to position {index}.",
+  "stepAtTop": "Step {index} is already at the top.",
+  "stepAtBottom": "Step {index} is already at the bottom.",
+  "noLabel": "no description",
+  "fromTemplate": "From template: {title}",
+  "downloadRequested": "The DOCX download was requested.",
+  "downloadFailed": "Could not create the DOCX file. Your copy remains open.",
+  "publicBadge": "Public demo · Preview",
+  "publicEyebrow": "Try a routine",
+  "publicFooter": "PhairCom · Public preview",
+  "cloudflare": "Edited in your browser · Hosted on Cloudflare",
+  "publicIntro": "Edit a sample routine and export it as a PDF or Word file. No sign-in required. For evaluation only, not for production use.",
+  "publicCaution": "Do not enter personal or sensitive information.",
+  "publicPrivacy": "The demo does not transmit what you enter. If you choose “Save copy locally”, the copy stays in this browser.",
+  "privateIntro": "Private test preview. You need an internet connection to open it. Editing and exports run in your browser. Use sample data only."
+});
+let interfaceLanguage = "de-AT";
+
+function ui(key, german, values = {}) {
+  const pattern = interfaceLanguage === "en" && Object.hasOwn(ENGLISH_UI, key) ? ENGLISH_UI[key] : german;
+  return pattern.replace(/\{(\w+)\}/g, (token, name) => Object.hasOwn(values, name) ? values[name] : token);
+}
+
+const staticUi = Array.from(document.querySelectorAll("[data-ui], [data-ui-label]"), node => {
+  const attribute = node.hasAttribute("data-ui-label") ? "aria-label" : null;
+  return { node, attribute, key: node.dataset.uiLabel ?? node.dataset.ui,
+    german: attribute ? node.getAttribute(attribute) : node.textContent };
+});
+
+function applyInterfaceLanguage(language) {
+  interfaceLanguage = language === "en" ? "en" : "de-AT";
+  document.documentElement.lang = interfaceLanguage;
+  for (const { node, attribute, key, german } of staticUi) {
+    const text = ui(key, german);
+    if (attribute) node.setAttribute(attribute, text);
+    else node.textContent = text;
+  }
+  for (const id of ["storage-note", "save-status", "status"]) document.getElementById(id).textContent = "";
+  renderOriginal();
+  renderSavedRoutines();
+  if (state.copy) {
+    showEditor();
+    renderStepEditors();
+    renderPreview();
+  } else hideEditor();
+}
+
 const DEFAULT_TEMPLATE_LOCALE = "de-AT";
 const ROUTINE_MAX_STEPS = 16;
 let nextStepId = 1;
@@ -652,7 +788,7 @@ function renderOriginal() {
   const notice = document.getElementById("template-language-status");
   const fallback = template.locale !== state.templateLocale;
   notice.hidden = !fallback;
-  notice.textContent = fallback ? "Diese Übersetzung fehlt. Die deutsche Vorlage wird angezeigt." : "";
+  notice.textContent = fallback ? ui("missingTranslation", "Diese Übersetzung fehlt. Die deutsche Vorlage wird angezeigt.") : "";
   list.replaceChildren();
   template.steps.forEach((step) => {
     const item = document.createElement("li");
@@ -709,14 +845,14 @@ function updateLocalSaveStatus() {
   const { copy, currentTemplateId } = state;
   if (!copy) return;
   const stored = storageFor(currentTemplateId).read();
-  let label = "Noch nicht lokal gespeichert.";
+  let label = ui("notSaved", "Noch nicht lokal gespeichert.");
   if (stored.status === "ok") {
     const matches = storedCopyMatches(copy, stored.copy);
-    label = matches ? "Lokal gespeichert." : "Ungespeicherte Änderungen.";
+    label = matches ? ui("saved", "Lokal gespeichert.") : ui("unsaved", "Ungespeicherte Änderungen.");
   } else if (stored.status === "unavailable") {
-    label = "Lokales Speichern ist nicht verfügbar.";
+    label = ui("storageUnavailable", "Lokales Speichern ist nicht verfügbar.");
   } else if (stored.status === "invalid") {
-    label = "Die vorhandene gespeicherte Kopie ist nicht lesbar.";
+    label = ui("badExistingCopy", "Die vorhandene gespeicherte Kopie ist nicht lesbar.");
   }
   const status = document.getElementById("save-state");
   if (status.textContent !== label) status.textContent = label;
@@ -746,7 +882,7 @@ function makeMoveButton(label, action, index) {
   button.type = "button";
   button.dataset.action = action;
   button.dataset.step = String(index);
-  button.setAttribute("aria-label", `Schritt ${index + 1}: ${label}`);
+  button.setAttribute("aria-label", ui("stepAction", "Schritt {index}: {action}", { index: index + 1, action: label }));
   button.disabled = action === "up" ? index === 0 : index === state.copy.steps.length - 1;
   button.addEventListener("click", () => moveStep(index, action));
   return button;
@@ -756,7 +892,7 @@ function updateStructuralControls() {
   const addButton = document.getElementById("add-step-button");
   const undoButton = document.getElementById("undo-structure-button");
   addButton.disabled = state.copy.steps.length >= ROUTINE_MAX_STEPS;
-  document.getElementById("step-count").textContent = `Schritte: ${state.copy.steps.length} von ${ROUTINE_MAX_STEPS}`;
+  document.getElementById("step-count").textContent = ui("stepCount", "Schritte: {count} von {max}", { count: state.copy.steps.length, max: ROUTINE_MAX_STEPS });
   undoButton.disabled = !state.undoAction;
   document.querySelectorAll('[data-action="remove"]').forEach((button) => {
     button.disabled = state.copy.steps.length <= 1;
@@ -764,11 +900,11 @@ function updateStructuralControls() {
 }
 
 function makeRemoveButton(index) {
-  const button = createTextElement("button", "button secondary", "Schritt entfernen");
+  const button = createTextElement("button", "button secondary", ui("removeStep", "Schritt entfernen"));
   button.type = "button";
   button.dataset.action = "remove";
   button.dataset.step = String(index);
-  button.setAttribute("aria-label", `Schritt ${index + 1} entfernen`);
+  button.setAttribute("aria-label", ui("stepRemove", "Schritt {index} entfernen", { index: index + 1 }));
   button.addEventListener("click", () => removeStep(index));
   return button;
 }
@@ -785,7 +921,7 @@ function renderStepEditors() {
     const field = createTextElement("div", "field");
     const label = document.createElement("label");
     label.htmlFor = `step-${index}`;
-    label.textContent = `Schritt ${index + 1}`;
+    label.textContent = ui("step", "Schritt {index}", { index: index + 1 });
     const input = document.createElement("input");
     input.id = `step-${index}`;
     input.type = "text";
@@ -803,15 +939,15 @@ function renderStepEditors() {
 
     const controls = createTextElement("div", "step-controls");
     controls.append(
-      makeMoveButton("Nach oben", "up", index),
-      makeMoveButton("Nach unten", "down", index),
+      makeMoveButton(ui("moveUp", "Nach oben"), "up", index),
+      makeMoveButton(ui("moveDown", "Nach unten"), "down", index),
       makeRemoveButton(index)
     );
     row.appendChild(controls);
     container.appendChild(row);
   });
 
-  const help = createTextElement("p", "help", "Jede Schrittbeschreibung ist auf 90 Zeichen begrenzt.");
+  const help = createTextElement("p", "help", ui("stepLength", "Jede Schrittbeschreibung ist auf 90 Zeichen begrenzt."));
   help.id = "step-length-help";
   container.appendChild(help);
   updateStructuralControls();
@@ -820,7 +956,7 @@ function renderStepEditors() {
 function addStep() {
   if (!state.copy) return;
   if (state.copy.steps.length >= ROUTINE_MAX_STEPS) {
-    setStatus(`Die Kopie hat bereits ${ROUTINE_MAX_STEPS} Schritte.`);
+    setStatus(ui("stepLimit", "Die Kopie hat bereits {max} Schritte.", { max: ROUTINE_MAX_STEPS }));
     return;
   }
 
@@ -833,13 +969,13 @@ function addStep() {
 
   const input = document.getElementById(`step-${state.copy.steps.length - 1}`);
   if (input) input.focus();
-  setStatus("Ein leerer Schritt wurde hinzugefügt.");
+  setStatus(ui("stepAdded", "Ein leerer Schritt wurde hinzugefügt."));
 }
 
 function removeStep(index) {
   if (!state.copy) return;
   if (state.copy.steps.length <= 1) {
-    setStatus("Mindestens ein Schritt muss erhalten bleiben.");
+    setStatus(ui("oneStepMinimum", "Mindestens ein Schritt muss erhalten bleiben."));
     return;
   }
 
@@ -856,7 +992,7 @@ function removeStep(index) {
   } else {
     document.getElementById("add-step-button").focus();
   }
-  setStatus(`Schritt „${removed.text.trim() || "ohne Beschriftung"}“ wurde entfernt.`);
+  setStatus(ui("stepRemoved", "Schritt „{name}“ wurde entfernt.", { name: removed.text.trim() || ui("noLabel", "ohne Beschriftung") }));
 }
 
 function undoStructuralChange() {
@@ -885,14 +1021,16 @@ function undoStructuralChange() {
   const restoredIndex = action.type === "reorder" ? action.fromIndex : action.index;
   const focusTarget = action.type === "add" ? "add-step-button" : `step-${restoredIndex}`;
   document.getElementById(focusTarget)?.focus();
-  setStatus("Die letzte Schrittänderung wurde rückgängig gemacht.");
+  setStatus(ui("undoDone", "Die letzte Schrittänderung wurde rückgängig gemacht."));
 }
 
 function moveStep(index, direction) {
   const target = direction === "up" ? index - 1 : index + 1;
   if (target < 0 || target >= state.copy.steps.length) {
-    const edge = direction === "up" ? "oben" : "unten";
-    setStatus(`Schritt ${index + 1} steht bereits ganz ${edge}.`);
+    const position = { index: index + 1 };
+    setStatus(direction === "up"
+      ? ui("stepAtTop", "Schritt {index} steht bereits ganz oben.", position)
+      : ui("stepAtBottom", "Schritt {index} steht bereits ganz unten.", position));
     return;
   }
 
@@ -912,7 +1050,7 @@ function moveStep(index, direction) {
     document.querySelector(`[data-action="${action}"][data-step="${target}"]:not(:disabled)`);
   const nextFocus = enabledMove(direction) ?? enabledMove(opposite) ?? document.getElementById(`step-${target}`);
   nextFocus?.focus();
-  setStatus(`Schritt „${moved.text.trim() || "ohne Beschriftung"}“ wurde auf Position ${target + 1} verschoben.`);
+  setStatus(ui("stepMoved", "Schritt „{name}“ wurde auf Position {index} verschoben.", { name: moved.text.trim() || ui("noLabel", "ohne Beschriftung"), index: target + 1 }));
 }
 
 function routineStorageKey(templateId) {
@@ -1029,8 +1167,8 @@ function renderSavedRoutines() {
     const stored = storageFor(template.id).read();
     if (stored.status !== "ok") continue;
     const item = previous.get(template.id) ?? createSavedRoutineItem(template.id);
-    const label = stored.copy.title.trim() || "Routine ohne Titel";
-    const source = `Aus Vorlage: ${template.title}`;
+    const label = stored.copy.title.trim() || ui("untitledRoutine", "Routine ohne Titel");
+    const source = ui("fromTemplate", "Aus Vorlage: {title}", { title: localizedTemplate(template, interfaceLanguage).title });
     const [titleNode, sourceNode] = item.firstElementChild.children;
     if (titleNode.textContent !== label) titleNode.textContent = label;
     if (sourceNode.textContent !== source) sourceNode.textContent = source;
@@ -1074,14 +1212,14 @@ function showEditor() {
   document.getElementById("copy-area").hidden = false;
   document.getElementById("editor").hidden = false;
   document.getElementById("print-sheet").hidden = false;
-  document.getElementById("copy-button").textContent = "Zur bearbeiteten Kopie";
+  document.getElementById("copy-button").textContent = ui("jumpToCopy", "Zur bearbeiteten Kopie");
 }
 
 function hideEditor() {
   document.getElementById("copy-area").hidden = true;
   document.getElementById("editor").hidden = true;
   document.getElementById("print-sheet").hidden = true;
-  document.getElementById("copy-button").textContent = "Vorlage kopieren";
+  document.getElementById("copy-button").textContent = ui("copy", "Vorlage kopieren");
 }
 
 function openCopy(templateId, copy, focusTitle) {
@@ -1130,8 +1268,8 @@ function loadTemplate(templateId) {
     renderStepEditors();
     renderPreview();
     note.textContent = stored.status === "ok"
-      ? "Die Bearbeitung dieser Vorlage wurde beim Vorlagenwechsel beibehalten."
-      : "Die ungespeicherte Bearbeitung dieser Vorlage wurde beibehalten.";
+      ? ui("keptEdit", "Die Bearbeitung dieser Vorlage wurde beim Vorlagenwechsel beibehalten.")
+      : ui("keptUnsaved", "Die ungespeicherte Bearbeitung dieser Vorlage wurde beibehalten.");
     return;
   }
 
@@ -1142,11 +1280,11 @@ function loadTemplate(templateId) {
 
   if (stored.status === "ok") {
     openCopy(templateId, stored.copy, false);
-    note.textContent = "Lokal gespeicherte Kopie wurde geöffnet.";
+    note.textContent = ui("openedCopy", "Lokal gespeicherte Kopie wurde geöffnet.");
   } else if (stored.status === "invalid") {
-    note.textContent = "Die gespeicherte Kopie ist nicht lesbar. Sie wurde nicht verändert.";
+    note.textContent = ui("unreadableCopy", "Die gespeicherte Kopie ist nicht lesbar. Sie wurde nicht verändert.");
   } else if (stored.status === "unavailable") {
-    note.textContent = "Lokales Speichern ist in diesem Browser nicht verfügbar. PDF und DOCX bleiben möglich.";
+    note.textContent = ui("noStorageWithExport", "Lokales Speichern ist in diesem Browser nicht verfügbar. PDF und DOCX bleiben möglich.");
   } else {
     note.textContent = "";
   }
@@ -1172,18 +1310,18 @@ function saveCopy() {
   const status = document.getElementById("save-status");
   if (result.status === "ok") {
     state.storageRevision = result.revision;
-    status.textContent = "Kopie lokal gespeichert.";
+    status.textContent = ui("copySaved", "Kopie lokal gespeichert.");
     updateLocalSaveStatus();
     document.getElementById("forget-button").hidden = false;
     captureDraft();
     renderSavedRoutines();
   } else if (result.status === "changed") {
-    status.textContent = "In einem anderen Tab geändert. Exportiere deine Bearbeitung als DOCX oder PDF, bevor du diese Seite neu lädst.";
+    status.textContent = ui("changedOnSave", "In einem anderen Tab geändert. Exportiere deine Bearbeitung als DOCX oder PDF, bevor du diese Seite neu lädst.");
     updateLocalSaveStatus();
   } else if (result.status === "conflict") {
-    status.textContent = "Die nicht lesbare gespeicherte Kopie wurde nicht überschrieben.";
+    status.textContent = ui("unreadableNotOverwritten", "Die nicht lesbare gespeicherte Kopie wurde nicht überschrieben.");
   } else {
-    status.textContent = "Speichern hat nicht geklappt. Deine Bearbeitung bleibt offen; PDF und DOCX sind weiter möglich.";
+    status.textContent = ui("saveFailed", "Speichern hat nicht geklappt. Deine Bearbeitung bleibt offen; PDF und DOCX sind weiter möglich.");
   }
   updateDraftWarning();
 }
@@ -1192,19 +1330,19 @@ function forgetCopy() {
   const result = storageFor(state.currentTemplateId).clear(state.storageRevision);
   const note = document.getElementById("storage-note");
   if (result.status === "changed") {
-    note.textContent = "In einem anderen Tab geändert. Die gespeicherte Kopie wurde nicht entfernt.";
+    note.textContent = ui("changedOnRemove", "In einem anderen Tab geändert. Die gespeicherte Kopie wurde nicht entfernt.");
     updateLocalSaveStatus();
     updateDraftWarning();
     return;
   }
   if (result.status !== "ok") {
-    note.textContent = "Die gespeicherte Kopie konnte nicht entfernt werden.";
+    note.textContent = ui("removeFailed", "Die gespeicherte Kopie konnte nicht entfernt werden.");
     return;
   }
   document.getElementById("copy-button").focus();
   document.getElementById("forget-button").hidden = true;
   document.getElementById("save-status").textContent = "";
-  note.textContent = "Gespeicherte Kopie entfernt.";
+  note.textContent = ui("copyRemoved", "Gespeicherte Kopie entfernt.");
   state.storageRevision = null;
   updateLocalSaveStatus();
   updateDraftWarning();
@@ -1213,7 +1351,7 @@ function forgetCopy() {
 
 function requestPrint() {
   if (!state.copy) {
-    setStatus("Bitte zuerst eine Vorlage kopieren.");
+    setStatus(ui("copyFirst", "Bitte zuerst eine Vorlage kopieren."));
     return;
   }
   renderPreview();
@@ -1400,9 +1538,9 @@ function downloadDocx() {
     link.download = "PhairCom-Routine.docx";
     document.body.append(link);
     link.click();
-    setStatus("Der DOCX-Download wurde angefordert.");
+    setStatus(ui("downloadRequested", "Der DOCX-Download wurde angefordert."));
   } catch {
-    setStatus("Die DOCX-Datei konnte nicht erstellt werden. Die Kopie bleibt erhalten.");
+    setStatus(ui("downloadFailed", "Die DOCX-Datei konnte nicht erstellt werden. Die Kopie bleibt erhalten."));
   } finally {
     link?.remove();
     if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -1442,6 +1580,8 @@ document.getElementById("forget-button").addEventListener("click", () => {
 forgetDialog.addEventListener("close", () => {
   if (forgetDialog.returnValue === "forget") forgetCopy();
 });
+
+document.getElementById("ui-language").addEventListener("change", event => applyInterfaceLanguage(event.target.value));
 
 document.getElementById("template-language").addEventListener("change", event => {
   const language = event.target.value;

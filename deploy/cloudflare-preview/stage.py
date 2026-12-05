@@ -21,6 +21,13 @@ if html.count(entry) != 1 or "Vorlage kopieren" not in html:
     raise SystemExit("Routine preview changed. Review the exact staging scope.")
 preview = ("Private Testvorschau. Zum Öffnen ist eine Internetverbindung nötig. "
            "Bearbeitung und Export geschehen im Browser. Bitte nur mit Beispieldaten testen.")
+def label_for_variant(marker, variant):
+    old = f'data-ui="{marker}"'
+    if html.count(old) != 1:
+        raise SystemExit("Demo notice marker changed. Review before publishing.")
+    return html.replace(old, f'data-ui="{variant}"')
+
+
 if public_demo:
     changes = {
         "PhairCom · Browser-M0B": "PhairCom",
@@ -30,9 +37,9 @@ if public_demo:
          + entry): (
             "Bearbeite eine Beispielroutine und exportiere sie als PDF oder Word-Datei. "
             "Keine Anmeldung nötig. Nur zum Ausprobieren, nicht für den produktiven Einsatz."
-            "</p><p class=\"intro\"><strong>Bitte keine persönlichen oder sensiblen Daten eingeben.</strong> "
-            "Die Demo überträgt deine Eingaben nicht. Wenn du „Kopie lokal speichern“ wählst, "
-            "bleibt die Kopie in diesem Browser."
+            "</p><p class=\"intro\"><strong data-ui=\"publicCaution\">Bitte keine persönlichen oder sensiblen Daten eingeben.</strong> "
+            "<span data-ui=\"publicPrivacy\">Die Demo überträgt deine Eingaben nicht. Wenn du „Kopie lokal speichern“ wählst, "
+            "bleibt die Kopie in diesem Browser.</span>"
         ),
         "PhairCom M0B · synthetische Beispielinhalte": "PhairCom · Öffentliche Vorabversion",
         "Offline · ohne Telemetrie · ohne externe Ressourcen": "Bearbeitung im Browser · Hosting über Cloudflare",
@@ -41,8 +48,13 @@ if public_demo:
         if html.count(old) != 1:
             raise SystemExit("Demo notice target changed. Review before publishing.")
         html = html.replace(old, new)
+    for marker, variant in {"intro": "publicIntro", "badge": "publicBadge", "eyebrow": "publicEyebrow",
+                            "footerBrand": "publicFooter", "footerAbout": "cloudflare"}.items():
+        html = label_for_variant(marker, variant)
+    html = html.replace(' data-ui="brand"', "")
 else:
     html = html.replace(entry, preview)
+    html = label_for_variant("intro", "privateIntro")
 (dist / "index.html").write_text(html, encoding="utf-8")
 (dist / "_headers").write_text(
     "/*\n  Cache-Control: private, no-store\n  X-Robots-Tag: noindex, nofollow\n"
