@@ -25,7 +25,20 @@ set -euo pipefail
 here="$1" profile="$2" binary="$3"
 "$binary" >"$profile/app.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; grep -E "^PHAIRCOM_M0_RENDERER_PROBE_(READY|MASK:[0-7]|INSTALL_ERROR|READ_ERROR)$" "$profile/app.log" || true' EXIT
+events_pid=
+finish() {
+  local result=$?
+  if [[ -n "$events_pid" ]]; then
+    touch "$profile/event-stop"
+    wait "$events_pid" || true
+    grep '^PHAIRCOM_M0_AX_EVENT_' "$profile/events.log" || true
+  fi
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  grep -E '^PHAIRCOM_M0_RENDERER_PROBE_(READY|MASK:[0-7]|INSTALL_ERROR|READ_ERROR)$' "$profile/app.log" || true
+  return "$result"
+}
+trap finish EXIT
 xdo() { timeout --kill-after=1s 2s xdotool "$@"; }
 matching_window() {
   xdo search --all --onlyvisible --pid "$pid" --name '^PhairCom Desktop M0 Test$'
@@ -68,6 +81,15 @@ collect() {
     return "$rc"
   fi
 }
+timeout --kill-after=1s 20s /usr/bin/python3 "$here/native-a11y/events.py" \
+  "$pid" "$profile/event-ready" "$profile/enter-step" "$profile/event-stop"   >"$profile/events.log" 2>&1 &
+events_pid=$!
+for ((event_wait=0; event_wait<65; event_wait++)); do
+  [[ ! -e "$profile/event-ready" ]] || break
+  kill -0 "$events_pid" 2>/dev/null || break
+  sleep 0.1
+done
+[[ -e "$profile/event-ready" ]] || echo 'PHAIRCOM_M0_AX_EVENT_CONTROL:NOT_RUN'
 focus=
 for ((tab=0; tab<=5; tab++)); do
   collect
@@ -94,6 +116,7 @@ phase() {
   cat "$snapshot" >&2
   return 1
 }
+touch "$profile/enter-step"
 phase Return Nein Nein
 phase Tab Stopp Nein
 phase space Stopp Stopp
