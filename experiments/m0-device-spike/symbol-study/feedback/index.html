@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>TEST-ONLY – Feedback-Prototyp</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    section { margin-block: 1.5rem; }
+    label { display: block; margin-bottom: .35rem; font-weight: 600; }
+    select, button, textarea { font: inherit; }
+    select, button, textarea { padding: .55rem .7rem; }
+    button { margin: .25rem .35rem .25rem 0; }
+    pre { overflow-wrap: anywhere; white-space: pre-wrap; padding: 1rem; border: 1px solid; }
+    textarea { box-sizing: border-box; width: min(100%, 34rem); margin-top: .75rem; }
+    button, select { min-height: 44px; }
+    .note { border-left: .25rem solid; padding-left: .8rem; }
+    .status { min-height: 1.5rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>TEST-ONLY Feedback-Prototyp</h1>
+      <p>Unabhängiger synthetischer Versuch. Es gibt keine Anbindung an Navigation, Kommunikation, Routinen, Bibliothek oder bestehende Seiten.</p>
+    </header>
+
+    <section aria-labelledby="reference-heading">
+      <h2 id="reference-heading">Öffentliche Testreferenz</h2>
+      <p>Wähle eine von zwei fest eingebauten, öffentlich gekennzeichneten Beispielreferenzen. Es werden keine echten Assets, Bilder, importierten Daten oder frei formulierten Texte angenommen.</p>
+
+      <label for="reference">Testreferenz</label>
+      <select id="reference" name="reference">
+        <option value="sample-1">TEST-ONLY Symbol 1</option>
+        <option value="sample-2">TEST-ONLY Symbol 2</option>
+      </select>
+
+      <dl>
+        <dt>Öffentliche Referenz</dt>
+        <dd id="public-reference"></dd>
+        <dt>Symbol-ID</dt>
+        <dd id="symbol-id"></dd>
+        <dt>Katalogreferenz</dt>
+        <dd id="catalog-ref"></dd>
+      </dl>
+    </section>
+
+    <section class="note" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Datenschutz und Prototypenhinweis</h2>
+      <p>Die ausgewählte synthetische Referenz ist als TEST-ONLY öffentlich gekennzeichnet. Für eine tatsächliche Abgabe über GitHub wäre ein GitHub-Konto erforderlich; abgeschickte Beiträge sind öffentlich sichtbar. In diesem Prototyp wird weder ein Snapshot erstellt noch ein Screenshot aufgenommen.</p>
+      <p><strong>Es wird keine Anfrage an GitHub gestellt und nichts veröffentlicht.</strong> Auch die Zielprüfung erzeugt nur Text im Browser.</p>
+    </section>
+
+    <section aria-labelledby="copy-heading">
+      <h2 id="copy-heading">Offline kopieren</h2>
+      <p>Die öffentliche Testreferenz kann bewusst ohne Netzwerkverbindung in die Zwischenablage kopiert werden.</p>
+      <button id="copy" type="button">Referenz kopieren</button>
+      <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+      <label id="fallback-label" for="copy-fallback" hidden>Öffentliche Referenz zum manuellen Kopieren</label>
+      <textarea id="copy-fallback" rows="3" readonly hidden aria-labelledby="fallback-label"></textarea>
+    </section>
+
+    <section aria-labelledby="target-heading">
+      <h2 id="target-heading">Ziel prüfen</h2>
+      <p>Erzeugt ausschließlich den exakten Entwurf als Text. Die Zieladresse wird nicht aufgerufen und nicht als Link angeboten.</p>
+      <button id="check-target" type="button">Ziel prüfen</button>
+      <button id="cancel" type="button">Abbrechen</button>
+      <p id="target-status" class="status" role="status" aria-live="polite"></p>
+      <pre id="target-preview" tabindex="0" hidden aria-label="Bestätigte Ziel-URL als Text"></pre>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TARGET_BASE = "https://github.com/mazer666/PhairCom/issues/new";
+
+      const ALLOWLIST = Object.freeze([
+        Object.freeze({
+          key: "sample-1",
+          publicReference: "TEST-ONLY Symbol 1",
+          symbolId: "TEST-ONLY-1",
+          catalogRef: "TEST-ONLY"
+        }),
+        Object.freeze({
+          key: "sample-2",
+          publicReference: "TEST-ONLY Symbol 2",
+          symbolId: "TEST-ONLY-2",
+          catalogRef: "TEST-ONLY"
+        })
+      ]);
+
+      const select = document.querySelector("#reference");
+      const publicReference = document.querySelector("#public-reference");
+      const symbolId = document.querySelector("#symbol-id");
+      const catalogRef = document.querySelector("#catalog-ref");
+      const copyButton = document.querySelector("#copy");
+      const copyStatus = document.querySelector("#copy-status");
+      const fallbackLabel = document.querySelector("#fallback-label");
+      const fallback = document.querySelector("#copy-fallback");
+      const checkButton = document.querySelector("#check-target");
+      const cancelButton = document.querySelector("#cancel");
+      const targetStatus = document.querySelector("#target-status");
+      const preview = document.querySelector("#target-preview");
+
+      function selectedEntry() {
+        return ALLOWLIST.find(item => item.key === select.value) ?? null;
+      }
+
+      function clearConfirmed(message = "") {
+        if (document.activeElement === preview) checkButton.focus();
+        preview.hidden = true;
+        preview.textContent = "";
+        targetStatus.textContent = message;
+      }
+
+      function clearCopyFallback() {
+        fallbackLabel.hidden = true;
+        fallback.hidden = true;
+        fallback.value = "";
+      }
+
+      function showEntry() {
+        const entry = selectedEntry();
+        if (!entry) {
+          publicReference.textContent = "Keine zulässige Auswahl";
+          symbolId.textContent = "—";
+          catalogRef.textContent = "—";
+          return null;
+        }
+
+        publicReference.textContent = entry.publicReference;
+        symbolId.textContent = entry.symbolId;
+        catalogRef.textContent = entry.catalogRef;
+        return entry;
+      }
+
+      select.addEventListener("change", () => {
+        clearConfirmed();
+        clearCopyFallback();
+        copyStatus.textContent = "";
+        showEntry();
+      });
+
+      checkButton.addEventListener("click", () => {
+        const entry = showEntry();
+        if (!entry) {
+          clearConfirmed("Keine zulässige Testreferenz ausgewählt.");
+          return;
+        }
+
+        const params = new URLSearchParams({
+          template: "symbol-feedback.yml",
+          symbol_id: entry.symbolId,
+          catalog_ref: entry.catalogRef
+        });
+
+        const draftUrl = new URL(TARGET_BASE);
+        draftUrl.search = params.toString();
+
+        preview.textContent = draftUrl.href;
+        preview.hidden = false;
+        targetStatus.textContent =
+          "Ziel als Text bestätigt. Es wurde keine Anfrage gestellt und nichts veröffentlicht.";
+      });
+
+      cancelButton.addEventListener("click", () => {
+        clearConfirmed("Vorschau gelöscht.");
+        select.focus();
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !preview.hidden) {
+          clearConfirmed("Vorschau gelöscht.");
+        }
+      });
+
+      copyButton.addEventListener("click", async () => {
+        const entry = showEntry();
+        if (!entry) {
+          copyStatus.textContent = "Keine zulässige Testreferenz ausgewählt.";
+          return;
+        }
+
+        clearCopyFallback();
+
+        const reference = `${entry.publicReference} · ${entry.symbolId} · ${entry.catalogRef}`;
+        try {
+          await navigator.clipboard.writeText(reference);
+          if (selectedEntry() === entry) copyStatus.textContent = "Öffentliche TEST-ONLY-Referenz kopiert.";
+        } catch {
+          if (selectedEntry() !== entry) return;
+          fallback.value = reference;
+          fallbackLabel.hidden = false;
+          fallback.hidden = false;
+          fallback.focus();
+          fallback.select();
+          copyStatus.textContent = "Zwischenablage nicht verfügbar. Der Text ist unten auswählbar.";
+        }
+      });
+
+      showEntry();
+    })();
+  </script>
+</body>
+</html>
