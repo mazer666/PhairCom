@@ -216,15 +216,20 @@ async function measurePreparedRestarts({browser, engine, userAgent, profile, opt
     assert(!server.listening, "The benchmark origin must stay stopped");
     let context, stage = "process launch";
     const start = performance.now();
+    const elapsed = () => Math.round(performance.now()-start);
+    const milestones = {};
     try {
       context = await browser.launchPersistentContext(profile, {...options, timeout:8000});
+      milestones.processReady = elapsed();
       if (engine === "chromium") await context.setOffline(true);
       const page = context.pages()[0];
       page.setDefaultTimeout(5000);
       stage = "navigation";
       await page.goto(url, {timeout:8000});
+      milestones.navigationReady = elapsed();
       stage = "service-worker controller";
       await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated");
+      milestones.controllerReady = elapsed();
       stage = "core action";
       const output = page.locator("#utterance");
       assert.equal(await output.textContent(), "");
@@ -232,9 +237,9 @@ async function measurePreparedRestarts({browser, engine, userAgent, profile, opt
       await tile.click();
       assert.equal(await output.textContent(), "Nein");
       assert(await output.isVisible());
-      attempts.push({index:i, status:"PASS", ms:Math.round(performance.now()-start)});
+      attempts.push({index:i, status:"PASS", ms:elapsed(), milestones});
     } catch (error) {
-      attempts.push({index:i, status:"FAIL", stage, ms:Math.round(performance.now()-start),
+      attempts.push({index:i, status:"FAIL", stage, ms:elapsed(), milestones,
         reason:error.message.split("\n")[0]});
     } finally {
       if (context) await context.close();
