@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cfDvywQG5y3oQKsW+7anFa0Am5NxU3mDfntqS94P6m8='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Routinen-Schnellzugriff · PhairCom-Test</title>
+<style>
+  body{margin:0;background:#f6f1e8;color:#182b2a;font:1rem/1.5 system-ui;overflow-wrap:anywhere}
+  header{position:sticky;top:0;background:#fff;border-bottom:1px solid #c8d6d3;z-index:1}
+  header div, main{max-width:38rem;margin:auto;padding:.6rem .8rem}
+  header div{display:flex;flex-wrap:wrap;gap:.45rem}
+  button{font:inherit;color:#fff;background:#145a53;border:2px solid transparent;border-radius:.5rem;min-height:44px;min-width:44px;padding:.2rem .55rem;white-space:normal}
+  button.secondary{background:#fff;color:#145a53;border-color:#145a53}
+  button:focus-visible,textarea:focus-visible{outline:3px solid #123f97;outline-offset:3px}
+  button[disabled]{display:none}
+  h1{line-height:1.13}
+  label{display:block;font-weight:650}
+  textarea{box-sizing:border-box;width:100%;font:inherit;min-height:6rem;margin-top:.25rem;padding:.4rem;border:1px solid #526961;scroll-margin-top:9rem}
+  #output{margin:0 auto;max-width:38rem;padding:.35rem .7rem;border-inline-start:4px solid #145a53;background:#fff;min-height:1.5em}
+  fieldset{margin-block:1rem;padding:.7rem;min-inline-size:0;border:1px solid #526961}
+  fieldset label{margin-block-start:.7rem}
+  .jump{margin-block-start:.6rem;scroll-margin-top:10rem}
+</style>
+</head>
+<body>
+<header>
+<div role="group" aria-label="Kommunikation">
+  <button type="button" id="help">Hilfe</button>
+  <button type="button" id="stop">Stopp</button>
+  <button type="button" class="secondary" id="resume" disabled>Zum Entwurf</button>
+</div>
+<p id="output" role="status">Bereit</p>
+</header>
+<main>
+<h1>Routine bearbeiten</h1>
+<p>Isolierter Test. Ausgaben erscheinen als Text; es wird nichts gesprochen oder gespeichert.</p>
+<fieldset><legend>Schritte 1–4</legend><label for="draft-1">Schritt 1</label><textarea id="draft-1">Beispielschritt 1</textarea><label for="draft-2">Schritt 2</label><textarea id="draft-2">Beispielschritt 2</textarea><label for="draft-3">Schritt 3</label><textarea id="draft-3">Beispielschritt 3</textarea><label for="draft-4">Schritt 4</label><textarea id="draft-4">Beispielschritt 4</textarea><button class="secondary jump" id="jump-1" type="button">Zu Hilfe und Stopp</button></fieldset>
+<fieldset><legend>Schritte 5–8</legend><label for="draft-5">Schritt 5</label><textarea id="draft-5">Beispielschritt 5</textarea><label for="draft-6">Schritt 6</label><textarea id="draft-6">Beispielschritt 6</textarea><label for="draft-7">Schritt 7</label><textarea id="draft-7">Beispielschritt 7</textarea><label for="draft-8">Schritt 8</label><textarea id="draft-8">Beispielschritt 8</textarea><button class="secondary jump" id="jump-2" type="button">Zu Hilfe und Stopp</button></fieldset>
+<fieldset><legend>Schritte 9–12</legend><label for="draft-9">Schritt 9</label><textarea id="draft-9">Beispielschritt 9</textarea><label for="draft-10">Schritt 10</label><textarea id="draft-10">Beispielschritt 10</textarea><label for="draft-11">Schritt 11</label><textarea id="draft-11">Beispielschritt 11</textarea><label for="draft-12">Schritt 12</label><textarea id="draft-12">Beispielschritt 12</textarea><button class="secondary jump" id="jump-3" type="button">Zu Hilfe und Stopp</button></fieldset>
+<fieldset><legend>Schritte 13–16</legend><label for="draft-13">Schritt 13</label><textarea id="draft-13">Beispielschritt 13</textarea><label for="draft-14">Schritt 14</label><textarea id="draft-14">Beispielschritt 14</textarea><label for="draft-15">Schritt 15</label><textarea id="draft-15">Beispielschritt 15</textarea><label for="draft-16">Schritt 16</label><textarea id="draft-16">Beispielschritt 16</textarea><button class="secondary jump" id="jump-4" type="button">Zu Hilfe und Stopp</button></fieldset>
+</main>
+<script>
+"use strict";
+const resume = document.getElementById("resume");
+const output = document.getElementById("output");
+const help = document.getElementById("help");
+const stop = document.getElementById("stop");
+let bookmark = null;
+
+for (const field of document.querySelectorAll("textarea")) {
+  function remember(){
+    bookmark = {field,start:field.selectionStart,end:field.selectionEnd,direction:field.selectionDirection};
+  }
+  field.addEventListener("input",remember);
+  field.addEventListener("pointerup",remember);
+  field.addEventListener("keyup",event=>{
+    if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(event.key)) remember();
+  });
+}
+for (const jump of document.querySelectorAll(".jump")) {
+  jump.addEventListener("click",()=>help.focus());
+}
+function activate(text) {
+  output.textContent = text;
+  resume.disabled = !bookmark;
+}
+help.addEventListener("click",()=>activate("Ich brauche Hilfe."));
+stop.addEventListener("click",()=>activate("Stopp."));
+resume.addEventListener("click",()=>{
+  if (!bookmark || !bookmark.field.isConnected) return;
+  const {field,start,end,direction} = bookmark;
+  field.focus({preventScroll:true});
+  field.setSelectionRange(start,end,direction);
+  const target=field.getBoundingClientRect();
+  const headerBottom=document.querySelector("header").getBoundingClientRect().bottom;
+  const visibleHeight=Math.min(target.bottom,window.innerHeight)-Math.max(target.top,headerBottom);
+  if (visibleHeight<44) window.scrollBy(0,target.top-headerBottom-12);
+});
+</script>
+</body></html>
