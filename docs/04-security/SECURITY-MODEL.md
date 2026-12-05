@@ -1,10 +1,10 @@
-# Sicherheit und Datenschutz · Entwurf
-| Grenze | Risiko | Anforderung ans Design |
+# Security and Privacy · Draft
+| Boundary | Risk | Design requirement |
 | --- | --- | --- |
-| Lokaler Gerätespeicher | Gemeinsames Tablet, Quoten und Datenverlust | keine Diagnosen oder Kommunikationshistorie; Backup, Migrations- und Neustarttests |
-| Import und Symbolpakete | unzuverlässiger Inhalt, übergroße Archive oder fremde Inhalte | Typen, Größe und Struktur vor dem Einspielen prüfen; keine aktiven oder extern geladenen Assets, atomare Übernahme |
-| Audio und Ausgabe | unbemerkte Übertragung gesprochener Texte | nur nachweislich lokale Ausgabe; fehlende Stimme anzeigen statt Cloud-Fallback |
-| Test und Support | versehentlich echte Daten im Repo | nur synthetische Fixtures; keine Namen, Fotos, Audio oder personenbezogene Fallnotizen |
-| Lieferkette | Rechte oder Herkunft unklar | Quellen und Lizenzen vor Aufnahme dokumentieren; [Register](DEPENDENCY-LICENSE-REVIEW.md) |
+| Local device storage | Shared tablet, quotas, and data loss | No diagnostics or communication history; backup, migration, and restart tests |
+| Import and symbol packages | Unreliable content, oversized archives, or third-party content | Validate types, size, and structure before ingesting them; no active or externally loaded assets; atomic adoption |
+| Audio and output | Unnoticed transmission of spoken text | Local output only with demonstrable evidence; display a missing voice instead of using a cloud fallback |
+| Testing and support | Real data accidentally committed to the repository | Synthetic fixtures only; no names, photos, audio, or personal case notes |
+| Supply chain | Unclear rights or provenance | Document sources and licenses before inclusion; [register](DEPENDENCY-LICENSE-REVIEW.md) |
 
-Sensible Inhalte aus Anwender-Backups nicht automatisch teilen oder protokollieren. Export ist eine bewusste Handlung mit verständlichem Hinweis auf die enthaltenen Daten. Offline-Betrieb ersetzt keine Prüfung in der konkreten Einrichtung.
+Do not automatically share or log sensitive content from user backups. Export is a deliberate action accompanied by a comprehensible notice about the data it contains. Offline operation does not replace validation in the specific deployment.

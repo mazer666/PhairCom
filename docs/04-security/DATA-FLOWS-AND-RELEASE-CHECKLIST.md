@@ -1,78 +1,78 @@
-# PhairCom · Datenflüsse, Herkunft und Freigabeprüfung
+# PhairCom · Data Flows, Provenance, and Release Review
 
-**Status:** Entwurf  
+**Status:** Draft  
 **Issue:** #4  
-**Zweck:** Datenschutz-, Datenfluss- und Lizenzrisiken vor der Implementierung prüfbar machen. Abgleich mit LOC-01, INT-01, SYM-01, COM-04 und PLT-02.
+**Purpose:** Make privacy, data-flow, and licensing risks reviewable before implementation. Cross-reference LOC-01, INT-01, SYM-01, COM-04, and PLT-02.
 
-## 1. Datenflüsse, Speicherklassen und Vertrauensgrenzen
+## 1. Data Flows, Storage Classes, and Trust Boundaries
 
-„Cache“, „Nutzerdaten“ und „Backup“ werden technisch und organisatorisch getrennt. Browser- und App-Installationen besitzen getrennte Kontexte. Es gibt keinen automatischen Export, keine Telemetrie, keine Cloud-Synchronisation und keinen Cloud-Fallback für Sprache.
+“Cache,” “user data,” and “backup” are technically and organizationally separated. Browser and app installations have separate contexts. There is no automatic export, telemetry, cloud synchronization, or cloud fallback for speech.
 
-| Datenfluss | Eingabe | Lokale Verarbeitung | Speicherklasse | Erstellung und Ende | Export | Bewusste Vertrauensgrenze |
+| Data flow | Input | Local processing | Storage class | Creation and end | Export | Deliberate trust boundary |
 |---|---|---|---|---|---|---|
-| Tafel | Lokal erzeugte oder ausdrücklich importierte Inhalte | Prüfung von Format, Typen, Größe, Struktur und Beziehungen; atomare Übernahme | Nutzerdaten | Beginn bei lokaler Erstellung oder bestätigtem Import; Ende bei beabsichtigter Löschung | Nur ausdrücklicher Export in ein lokales Dateiformat | Ungültige, unbekannte oder nicht freigegebene Pakete werden vollständig abgelehnt. Bestehende Daten bleiben unverändert. |
-| Vorbereiteter Sprechtext | Lokal definierter oder ausdrücklich importierter Text pro Kachel | Lokale Aussprache und Zuordnung | Nutzerdaten der Tafel | Ende beim Entfernen der Kachel oder der Tafel | Nur mit ausdrücklich exportierter Tafel | Keine Übertragung an Sprachdienste. |
-| Laufende Äußerung | In der Sitzung ausgewählte Kacheln oder eingegebener Text | Temporäre Satzleiste und lokale Ausgabe | Flüchtiger Sitzungszustand, keine Kommunikationshistorie | Bei bewusstem Löschen oder Neustart nicht wiederherstellen | Kein automatischer Export | Nicht in Backup, Supportbericht oder Nutzungsprotokoll übernehmen. |
-| Stimme | Bereitgestellte lokale Sprachressource | Lokale Sprachausgabe ohne Netzabhängigkeit | Lokale Laufzeitressource; keine Nutzerdaten | Ende mit Entfernung der App beziehungsweise der Ressource; erneute Installation nur, wenn die Plattform dies erlaubt | Keine automatische Weitergabe | Unbekannte Herkunft oder ungeklärte Rechte blockieren die Auslieferung. Fehlende Stimme führt zu einem klaren Hinweis; die Zeichenansicht bleibt nutzbar. |
-| Druck | Auswahl von Tafelbestandteilen | Lokale Zusammenstellung der gedruckten Ansicht | Temporäre Nutzerdaten, sofern für den Druck benötigt | Ende nach Druck oder Abbruch | Datei oder Druckauftrag nur auf ausdrückliche Auswahl | Schnittstelle zum OS-Druckdienst; der gewählte Drucker kann außerhalb der App übertragen oder zwischenspeichern. Keine automatische Übermittlung durch PhairCom. |
-| Backup | Ausdrücklich exportierte Tafel beziehungsweise Kopie | Erzeugung einer versionierten, lokalen Exportdatei | Backup | Ende bei Löschung der Datei oder der Sicherung | Nutzer wählt Ziel und Umfang bewusst | Backup enthält nur die gewählten Daten. Es wird nicht automatisch geteilt, hochgeladen oder mit anderen Apps synchronisiert. |
-| Support | Reproduzierbare, freiwillig bereitgestellte Testdaten | Lokale Sichtprüfung und dokumentierte Fehlerbeschreibung | Keine dauerhafte Diagnose- oder Kommunikationshistorie | Ende mit Abschluss der Prüfung | Weitergabe nur nach bewusster Auswahl und ohne personenbezogene Inhalte | Supportfälle verwenden ausschließlich synthetische Daten. |
+| Board | Locally created or explicitly imported content | Validation of format, types, size, structure, and relationships; atomic adoption | User data | Begins with local creation or confirmed import; ends with deliberate deletion | Only explicit export to a local file format | Invalid, unknown, or unreleased packages are rejected in full. Existing data remains unchanged. |
+| Prepared speech text | Locally defined text per tile or explicitly imported text | Local pronunciation and mapping | Board user data | Ends when the tile or board is removed | Only with an explicitly exported board | No transfer to speech services. |
+| Live utterance | Tiles selected during the session or entered text | Temporary sentence bar and local output | Volatile session state; no communication history | Not restored after deliberate clearing or restart | No automatic export | Do not include it in backups, support reports, or usage logs. |
+| Voice | Provided local speech resource | Local speech output without network dependency | Local runtime resource; no user data | Ends when the app or resource is removed; reinstallation only if the platform permits it | No automatic forwarding | Unknown provenance or unresolved rights block delivery. A missing voice produces a clear notice; the text view remains usable. |
+| Printing | Selection of board items | Local composition of the printed view | Temporary user data if required for printing | Ends after printing or cancellation | File or print job only upon explicit selection | Interface to the OS print service; the selected printer may transmit or cache data outside the app. No automatic transmission by PhairCom. |
+| Backup | Explicitly exported board or copy | Creation of a versioned local export file | Backup | Ends when the file or backup is deleted | The user deliberately selects the destination and scope | A backup contains only the selected data. It is not automatically shared, uploaded, or synchronized with other apps. |
+| Support | Reproducible, voluntarily provided test data | Local visual inspection and documented error description | No persistent diagnostic or communication history | Ends when the review is complete | Sharing only after deliberate selection and without personal data | Support cases use synthetic data exclusively. |
 
-### Getrennte Speicherklassen
+### Separate storage classes
 
-- **Cache:** Wiederbeschaffbare Anwendungsressourcen und technische Zwischenwerte, ohne Tafeln oder Äußerungen. Nicht exportieren. Offline-Ressourcen dürfen zwischen Starts erhalten bleiben; veraltete Versionen nach sicherem Wechsel bereinigen.
-- **Nutzerdaten:** Tafeln, definierte Kachel-Sprechtexte, Einstellungen und ausdrücklich gespeicherte Arbeitsstände. Laufende Äußerungen sind davon getrennt. Nur im ausdrückten Export verlassen sie ihren Speicherbereich.
-- **Backup:** Vom Nutzer erzeugte Exportkopien. Ein Backup ist keine automatische Spiegelung des Gerätezustands.
-- **Browser:** Lokale Browserdaten sind an das jeweilige Browserprofil gebunden. Nach externer Löschung wird keine Erhaltung garantiert.
-- **Apps:** Native App-Daten, installierte Ressourcen und plattformabhängige App-Sicherungen werden getrennt vom Browserprofil und vom projektinternen Austauschformat behandelt.
+- **Cache:** Recoverable application resources and technical intermediate values, excluding boards or utterances. Do not export. Offline resources may persist between launches; clean up obsolete versions after a safe transition.
+- **User data:** Boards, defined tile speech texts, settings, and explicitly saved work in progress. Live utterances are separate from these. They leave their storage area only through explicit export.
+- **Backup:** Export copies created by the user. A backup is not an automatic mirror of the device state.
+- **Browser:** Local browser data is bound to the respective browser profile. No preservation is guaranteed after external deletion.
+- **Apps:** Native app data, installed resources, and platform-dependent app backups are handled separately from the browser profile and the project’s internal exchange format.
 
-## 2. Minimaler Lizenz- und Herkunftsmanifest
+## 2. Minimal License and Provenance Manifest
 
-Für jedes aufzunehmende Element sind mindestens folgende Felder erforderlich:
+At minimum, the following fields are required for every element to be included:
 
-`Kategorie | Kennung | Name | Version | Herkunft | Lizenz | Weitergaberechte | Nachweis | Verantwortlichkeit | Prüfergebnis | Reviewstatus`
+`Category | Identifier | Name | Version | Provenance | License | Redistribution rights | Evidence | Responsibility | Review result | Review status`
 
-Ungeklärte Lizenzen oder Rechte blockieren die Veröffentlichung. Die folgenden Beispiele sind vollständig synthetisch und stellen keine geprüften Tatsachen dar:
+Unresolved licenses or rights block publication. The following examples are entirely synthetic and do not represent verified facts:
 
-| Kategorie | Synthetisches Beispiel | Herkunft | Version | Lizenz und Rechte | Nachweis | Verantwortlichkeit | Status |
+| Category | Synthetic example | Provenance | Version | License and rights | Evidence | Responsibility | Status |
 |---|---|---|---|---|---|---|---|
-| Bild | Bildmotiv für eine Testtafel | Intern erzeugtes, noch nicht freigegebenes Platzhalterbild | Entwurf 1 | Noch nicht festgelegt; Weitergabe ungeklärt | Interner Entwurfsnachweis, noch einzutragen | Noch zu benennen | Gesperrt |
-| Schrift | Synthetische Testschrift | Intern erzeugtes Testartefakt | Entwurf 1 | Keine produktive Nutzung; Lizenz und Rechte noch zu klären | Interner Entwurfsnachweis | Noch zu benennen | Gesperrt |
-| Stimme | Lokale synthetische Teststimme | Internes Testartefakt | Entwurf 1 | Nutzungs- und Weitergaberechte noch zu klären | Interner Entwurfsnachweis | Noch zu benennen | Gesperrt |
-| Datensatz | Satz mit synthetischen deutschen Begriffen | Intern erstellter Testdatensatz | Entwurf 1 | Noch nicht bewertet | Interne Prüfliste | Noch zu benennen | Gesperrt |
-| Code-Abhängigkeit | Keine vorgesehene Laufzeitabhängigkeit | Entfällt | Entfällt | Keine Aufnahme im aktuellen Lieferumfang | Manifest enthält bewusst keinen Eintrag | Produktverantwortung | Nicht aufgenommen |
+| Image | Image motif for a test board | Internally created placeholder image, not yet released | Draft 1 | Not yet determined; redistribution unresolved | Internal draft evidence, still to be entered | To be assigned | Blocked |
+| Font | Synthetic test font | Internally created test artifact | Draft 1 | No production use; license and rights still to be clarified | Internal draft evidence | To be assigned | Blocked |
+| Voice | Local synthetic test voice | Internal test artifact | Draft 1 | Usage and redistribution rights still to be clarified | Internal draft evidence | To be assigned | Blocked |
+| Dataset | Sentence containing synthetic German terms | Internally created test dataset | Draft 1 | Not yet assessed | Internal review checklist | To be assigned | Blocked |
+| Code dependency | No planned runtime dependency | Not applicable | Not applicable | No inclusion in the current delivery scope | The manifest intentionally contains no entry | Product ownership | Not included |
 
-Interne Formatmigration und die spätere Unterstützung von OBF/OBZ werden getrennt geprüft. Ein erfolgreicher interner Export oder Import belegt keine OBF-/OBZ-Kompatibilität.
+Internal format migration and later OBF/OBZ support are reviewed separately. A successful internal export or import does not establish OBF/OBZ compatibility.
 
-## 3. Negativ- und Recovery-Tests
+## 3. Negative and Recovery Tests
 
-Alle Tests sind Prüfpläne; ihre Durchführung wird hier nicht behauptet.
+All tests are test plans; their execution is not claimed here.
 
-| Test-ID | Soll | Messbares Ergebnis | Beleg | Zuordnung |
+| Test ID | Expected result | Measurable outcome | Evidence | Mapping |
 |---|---|---|---|---|
-| NT-01 | Keine ungewollte Netzwerkausgabe | Zwei Läufe: (a) Flugmodus nach abgeschlossener Einrichtung; (b) Netzwerk verfügbar und überwacht. Bei beiden bleibt die Tafel nutzbar; bei (b) keine an die App zurechenbare ausgehende Anfrage für Bearbeitung, Sprachausgabe und lokalen Export. Netzwerksystemdruck als getrennten Pfad testen. | Netzwerkprotokoll und Testprotokoll | LOC-01, COM-04 |
-| NT-02 | Export nur nach bewusster Auswahl | Ohne Exportbestätigung entsteht keine Datei. Nach Bestätigung entsteht genau eine Datei mit ausschließlich sichtbar ausgewählten Inhalten | Dateivorher-/Nachher-Zählung und Oberflächenprotokoll | LOC-01; Lücke: genaue Bestätigungs-ID offen |
-| NT-03 | Ungeeigneter Import wird schadlos abgelehnt | Beschädigtes, übergroßes oder strukturell unbekanntes Paket wird vollständig abgelehnt; Zählerstand und bestehende Tafel bleiben unverändert | Vorher-/Nachher-Vergleich, Fehlermeldung | INT-01 |
-| NT-04 | Unbekannte Herkunft stoppt Auslieferung | Ein Stimme-, Bild-, Schrift- oder Datenelement ohne gültigen Manifestnachweis oder mit ungeklärten Rechten erscheint nicht als freigegebene Ressource | Manifest- und Freigabeprotokoll | SYM-01, COM-04; Lücke: Freigabe-ID offen |
-| NT-05 | Letzter gültiger Stand wird nicht still überschrieben | Ein fehlgeschlagener Import verändert weder Tafel noch Wiederherstellungsquelle. Vor einer beabsichtigten Ersetzung erfolgt eine verständliche Bestätigung | Versionsvergleich und Fehlerprotokoll | INT-01, LOC-01 |
-| NT-06 | Wiederherstellung nach externer Profilbereinigung | Eine Tafel ausdrücklich exportieren, Browserprofil extern leeren und anschließend aus der Datei in einem frischen Profil wiederherstellen. Ohne Datei kein automatisches Wiedererscheinen versprechen; andere OS-Sicherungen sind getrennt zu qualifizieren. | Recovery-Protokoll mit Dateiinventar | LOC-01, PLT-02 |
-| NT-07 | Ausdrücklich gewählte Wiederholung bleibt zulässig | Erneutes Importieren derselben gültigen Datei ist nach Bestätigung möglich; entweder entsteht kein zusätzlicher Eintrag oder die beabsichtigte Wiederholung wird eindeutig sichtbar gemacht | Zähler- und Versionsvergleich | INT-01; Lücke: genaue Wiederholungsregel offen |
-| NT-08 | Fehlende Stimme erhält Lesbarkeit | Bei ausgefallener lokaler Stimme starten 20 synthetische Pilotäußerungen in der Zeichenansicht; die fehlende Audiofunktion wird klar angezeigt, ohne Netzausgabe | Geräte- und Oberflächenprotokoll | COM-04; Geräteprüfung im Pilot offen |
+| NT-01 | No unintended network output | Two runs: (a) airplane mode after setup is complete; (b) network available and monitored. In both cases, the board remains usable; in (b), there is no outgoing request attributable to the app for editing, speech output, or local export. Test network system printing as a separate path. | Network protocol and test protocol | LOC-01, COM-04 |
+| NT-02 | Export only after deliberate selection | No file is created without export confirmation. After confirmation, exactly one file is created containing exclusively the visibly selected content | Before/after file count and interface protocol | LOC-01; Gap: exact confirmation ID open |
+| NT-03 | Unsuitable import is harmlessly rejected | A corrupt, oversized, or structurally unknown package is rejected in full; the item count and existing board remain unchanged | Before/after comparison, error message | INT-01 |
+| NT-04 | Unknown provenance stops delivery | A voice, image, font, or data element without valid manifest evidence or with unresolved rights does not appear as a released resource | Manifest and release protocol | SYM-01, COM-04; Gap: release ID open |
+| NT-05 | The last valid state is not silently overwritten | A failed import changes neither the board nor the recovery source. A clear confirmation is provided before an intentional replacement | Version comparison and error protocol | INT-01, LOC-01 |
+| NT-06 | Recovery after external profile cleanup | Explicitly export a board, clear the browser profile externally, and then restore it from the file in a fresh profile. Do not promise automatic reappearance without a file; other OS backups must be qualified separately. | Recovery protocol with file inventory | LOC-01, PLT-02 |
+| NT-07 | Deliberately selected repetition remains permissible | Reimporting the same valid file is possible after confirmation; either no additional entry is created or the intentional repetition is clearly indicated | Counter and version comparison | INT-01; Gap: exact repetition rule open |
+| NT-08 | A missing voice preserves readability | When the local voice fails, start 20 synthetic pilot utterances in the text view; the missing audio function is clearly displayed, without network output | Device and interface protocol | COM-04; Device testing open for the pilot |
 
-## 4. Offene Entscheidungen
+## 4. Open Decisions
 
-1. Welche konkreten Grenzwerte gelten für Dateigröße, Archivstruktur und Importdauer?
-2. Welches versionierte lokale Austauschformat wird für den ersten Piloten verbindlich?
-3. Welche eindeutigen IDs und Bestätigungstexte gelten für Export, Ersetzung und Wiederholung?
-4. Welche Verantwortlichen und Nachweise tragen Bild, Schrift, Stimme, Datensatz und mögliche Code-Abhängigkeit?
-5. Welche Browser- und App-Backupmechanismen werden auf den bestätigten Plattformen tatsächlich unterstützt?
+1. What specific limits apply to file size, archive structure, and import duration?
+2. Which versioned local exchange format is mandatory for the first pilot?
+3. Which unique IDs and confirmation texts apply to export, replacement, and repetition?
+4. Which owners and evidence are associated with the image, font, voice, dataset, and any possible code dependency?
+5. Which browser and app backup mechanisms are actually supported on the confirmed platforms?
 
-## 5. Annahmen
+## 5. Assumptions
 
-- Der Pilot bleibt vollständig offlinefähig; kein Dienst ersetzt lokale Sprache.
-- Es werden derzeit keine Laufzeitabhängigkeiten aufgenommen.
-- Externe Browserprofile, manuelle Löschungen und nicht vom Projekt verwaltete App-Daten liegen außerhalb der Erhaltungsgarantie.
-- Exporte enthalten keine personenbezogenen Fallnotizen oder realen Nutzerfälle; Prüfmaterial ist synthetisch.
-- OBF/OBZ bleibt ein eigener Meilenstein und wird nicht durch interne Formatmigration als erfüllt dargestellt.
+- The pilot remains fully capable of operating offline; no service replaces local speech.
+- No runtime dependencies are currently included.
+- External browser profiles, manual deletions, and app data not managed by the project are outside the preservation guarantee.
+- Exports contain no personal case notes or real user cases; test material is synthetic.
+- OBF/OBZ remains a separate milestone and is not represented as fulfilled through internal format migration.
 
-**Prüfstatus dieses Dokuments:** Spezifikation und Gegenlesung, keine durchgeführten Geräte- oder Sicherheitsprüfungen. Für Probe und Querverweise den [Zuverlässigkeitsentwurf](../01-product/RELIABILITY-REQUIREMENTS-PROPOSAL.md) und das [Sicherheitsmodell](SECURITY-MODEL.md) heranziehen.
+**Review status of this document:** Specification and peer review; no device or security testing has been performed. For the pilot and cross-references, consult the [reliability proposal](../01-product/RELIABILITY-REQUIREMENTS-PROPOSAL.md) and the [security model](SECURITY-MODEL.md).

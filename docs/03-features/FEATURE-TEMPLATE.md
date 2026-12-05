@@ -1,12 +1,12 @@
-# F-NN · Feature-Spezifikation
-Status, Version, zuständige Rolle, Meilenstein und kanonische Requirement-IDs.
+# F-NN · Feature Specification
+Status, version, responsible role, milestone, and canonical requirement IDs.
 
-1. Bedarf, Anwendungsfälle und expliziter Nicht-Umfang.
-2. Beobachtbares Verhalten; technische Grenzen und Datenmodell.
-3. Performancebudget mit Methode und Zielgerät.
-4. Usability und Accessibility; Fehler- und Recovery-Verhalten.
-5. Sicherheit, Datenschutz, Assetrechte und Interoperabilität.
-6. Abnahme: stabiler AC-Schlüssel, Given/When/Then, Requirement-ID, Testmethode, Artefakt, beobachtetes Ergebnis.
-7. Abhängigkeiten, offene Entscheidungen und Release-Blocker.
+1. Need, use cases, and explicit exclusions.
+2. Observable behavior; technical constraints and data model.
+3. Performance budget with method and target device.
+4. Usability and accessibility; error and recovery behavior.
+5. Security, privacy, asset rights, and interoperability.
+6. Acceptance: stable AC key, Given/When/Then, requirement ID, test method, artifact, and observed outcome.
+7. Dependencies, open decisions, and release blockers.
 
-Leere Abschnitte begründen. Aussage als Quelle, Beobachtung, Design oder offen kennzeichnen. Keine zweite Definition der Requirements.
+Explain any empty sections. Label each statement as a source, observation, design, or open item. Do not provide a second definition of the requirements.

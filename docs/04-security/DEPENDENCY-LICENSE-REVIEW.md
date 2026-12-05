@@ -1,2 +1,2 @@
-# Lizenz- und Herkunftsregister
-Noch keine Laufzeitabhängigkeiten oder ausgelieferten Grafikpakete. Vor Neuaufnahme je Codebibliothek, Schrift, Stimme, Datensatz und Symbolpaket: Name, Version, Quelle, Lizenz, erforderliche Hinweise, Weitergaberechte, Grund, Alternative und Prüfer:in. Unklare Rechte blockieren Veröffentlichung. Dokumentation CC BY 4.0; Repo-Werkzeuge AGPL-3.0-or-later; projekteeigene Grafiken sollen unter CC BY 4.0 erscheinen.
+# License and Provenance Register
+There are currently no runtime dependencies or released graphics packages. Before adding any code library, font, voice, dataset, or symbol package, record the following: name, version, source, license, required notices, redistribution rights, rationale, alternative, and reviewer. Unclear rights block publication. Documentation is licensed under CC BY 4.0; repository tools under AGPL-3.0-or-later; project-specific graphics are intended to be published under CC BY 4.0.
