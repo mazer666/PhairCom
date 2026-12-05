@@ -276,6 +276,7 @@
       <select id="ui-language">
         <option value="de-AT" lang="de-AT">Deutsch (Österreich)</option>
         <option value="en" lang="en">English</option>
+        <option value="fr" lang="fr">Français</option>
       </select>
     </div>
 
@@ -297,6 +298,7 @@
           <select id="template-language" aria-describedby="template-language-help">
             <option value="de-AT" lang="de-AT">Deutsch (Österreich)</option>
             <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
           </select>
           <small id="template-language-help" data-ui="templateLanguageHelp">Ändert nur die Vorlage. Eigene Kopien bleiben unverändert.</small>
           <small id="template-language-status" role="status" hidden></small>
@@ -598,6 +600,108 @@ const TEMPLATE_CONTENT_LOCALES = Object.freeze({
         "Wash your hands"
       ]
     }
+  },
+  fr: {
+    "wash-hands": {
+      "title": "Se laver les mains",
+      "steps": [
+        "Ouvrez le robinet",
+        "Mouillez vos mains",
+        "Mettez du savon dans votre main",
+        "Frottez vos paumes ensemble",
+        "Savonnez le dos de vos deux mains",
+        "Frottez entre vos doigts",
+        "Savonnez chaque pouce",
+        "Frottez le bout de vos doigts contre vos paumes",
+        "Rincez le savon",
+        "Fermez le robinet",
+        "Séchez vos mains"
+      ]
+    },
+    "using-the-toilet": {
+      "title": "Utiliser les toilettes",
+      "steps": [
+        "Allez aux toilettes",
+        "Fermez la porte si vous le souhaitez",
+        "Défaites la fermeture de votre pantalon si nécessaire",
+        "Descendez votre pantalon et votre sous-vêtement",
+        "Asseyez-vous sur les toilettes",
+        "Utilisez les toilettes",
+        "Essuyez-vous avec du papier toilette",
+        "Remontez votre pantalon et votre sous-vêtement",
+        "Refermez votre pantalon si nécessaire",
+        "Appuyez sur le bouton de chasse",
+        "Ouvrez la porte en allant à l’évier si nécessaire",
+        "Mouillez vos mains",
+        "Frottez vos mains avec du savon",
+        "Rincez le savon",
+        "Séchez vos mains"
+      ]
+    },
+    "brushing-teeth": {
+      "title": "Se brosser les dents",
+      "steps": [
+        "Sortez la brosse à dents du pot",
+        "Mettez du dentifrice sur la brosse à dents",
+        "Ouvrez la bouche",
+        "Brossez l’extérieur de vos dents du haut",
+        "Brossez l’extérieur de vos dents du bas",
+        "Brossez l’intérieur de vos dents du haut",
+        "Brossez l’intérieur de vos dents du bas",
+        "Brossez les surfaces de mastication de vos dents du haut",
+        "Brossez les surfaces de mastication de vos dents du bas",
+        "Crachez le dentifrice",
+        "Rincez la brosse à dents",
+        "Remettez la brosse à dents dans le pot"
+      ]
+    },
+    "leaving-home": {
+      "title": "Quitter le domicile",
+      "steps": [
+        "Vérifiez ce que vous voulez emporter",
+        "Mettez votre gourde dans votre sac",
+        "Mettez une collation dans votre sac si nécessaire",
+        "Mettez votre clé dans votre poche",
+        "Mettez vos chaussures",
+        "Mettez votre veste si nécessaire",
+        "Prenez votre sac",
+        "Ouvrez la porte de l’appartement",
+        "Sortez de l’appartement",
+        "Fermez la porte derrière vous",
+        "Verrouillez la porte si nécessaire"
+      ]
+    },
+    "getting-a-snack-ready": {
+      "title": "Préparer une collation",
+      "steps": [
+        "Lavez-vous les mains",
+        "Prenez une assiette",
+        "Placez une tranche de pain dans l’assiette",
+        "Choisissez une garniture que vous voulez manger",
+        "Placez la garniture sur le pain",
+        "Prenez un verre ou une tasse",
+        "Versez de l’eau dans le verre ou la tasse",
+        "Apportez l’assiette à la table",
+        "Apportez la boisson à la table",
+        "Rangez les ingrédients",
+        "Essuyez le plan de travail"
+      ]
+    },
+    "coming-home": {
+      "title": "Rentrer à la maison",
+      "steps": [
+        "Déverrouillez la porte si elle est verrouillée",
+        "Ouvrez la porte",
+        "Entrez",
+        "Fermez la porte derrière vous",
+        "Mettez la clé à sa place",
+        "Posez votre sac",
+        "Enlevez vos chaussures",
+        "Rangez vos chaussures à leur place",
+        "Accrochez votre veste si vous en portez une",
+        "Lavez-vous les mains"
+      ]
+    }
   }
 });
 
@@ -697,10 +801,107 @@ const ENGLISH_UI = Object.freeze({
   "publicPrivacy": "The demo does not transmit what you enter. If you choose “Save copy locally”, the copy stays in this browser.",
   "privateIntro": "Private test preview. You need an internet connection to open it. Editing and exports run in your browser. Use sample data only."
 });
+const FRENCH_UI = Object.freeze({
+  "pageTitle": "PhairCom M0B · Routines",
+  "brand": "PhairCom · Navigateur M0B",
+  "badge": "Prototype avec des exemples fictifs",
+  "navigation": "Navigation",
+  "backToTemplate": "Retour au modèle",
+  "eyebrow": "Prototype navigateur",
+  "pageHeading": "Mes routines",
+  "intro": "Une petite version navigateur entièrement locale pour essayer un modèle et sa copie imprimable. Aucune connexion ni inscription requise.",
+  "localHeading": "Uniquement sur cet appareil.",
+  "localNotice": "Si le navigateur l’autorise, l’enregistrement crée une copie dans ce profil. Les modifications non enregistrées sont perdues à la fermeture. Le modèle reste inchangé.",
+  "savedHeading": "Routines enregistrées",
+  "readOnly": "Original · en lecture seule",
+  "builtIn": "Modèle intégré",
+  "templateLanguage": "Langue du modèle",
+  "templateLanguageHelp": "Modifie uniquement le modèle. Vos copies restent inchangées.",
+  "template": "Modèle",
+  "templateHelp": "Choisissez l’un des six modèles intégrés.",
+  "draftWarning": "Au moins une copie n’est pas enregistrée. Enregistrez-la avant de quitter cette page.",
+  "copy": "Copier le modèle",
+  "removeSaved": "Supprimer la copie enregistrée",
+  "editable": "Votre copie · modifiable",
+  "editHeading": "Modifier la routine",
+  "editHelp": "Les titres et descriptions courtes peuvent être modifiés directement. Le modèle intégré reste inchangé.",
+  "jumpToExport": "Aller à l’aperçu d’impression et à l’export",
+  "title": "Titre",
+  "titleHelp": "60 caractères maximum. Le titre sera imprimé sur A4.",
+  "structureGroup": "Modifier les étapes",
+  "addStep": "Ajouter une étape",
+  "undoStep": "Annuler la modification d’étape",
+  "save": "Enregistrer la copie localement",
+  "preview": "Aperçu avant impression",
+  "portrait": "A4 · Portrait · Niveaux de gris",
+  "printHelp": "Seuls le titre modifié et les étapes numérotées dans votre ordre apparaîtront sur la page imprimée.",
+  "previewLabel": "Aperçu du résultat imprimé",
+  "print": "Imprimer en A4 / PDF",
+  "download": "Télécharger le DOCX",
+  "printDialogHelp": "Ouvre la boîte de dialogue du système pour imprimer ou enregistrer au format PDF. L’impression sur une imprimante physique n’a pas été testée dans ce prototype.",
+  "removeDialogHeading": "Supprimer la copie enregistrée ?",
+  "removeDialogBody": "La copie sera supprimée de ce profil de navigateur. Toute modification en cours sera conservée.",
+  "cancel": "Annuler",
+  "remove": "Supprimer la copie",
+  "footerBrand": "PhairCom M0B · Contenu synthétique d’exemple",
+  "footerAbout": "Hors ligne · Aucune télémétrie · Aucune ressource externe",
+  "missingTranslation": "Cette traduction manque. Le modèle allemand est affiché.",
+  "notSaved": "Pas encore enregistrée localement.",
+  "saved": "Enregistrée localement.",
+  "unsaved": "Modifications non enregistrées.",
+  "storageUnavailable": "L’enregistrement local n’est pas disponible.",
+  "badExistingCopy": "La copie enregistrée existante ne peut pas être lue.",
+  "removeStep": "Supprimer l’étape",
+  "moveUp": "Déplacer vers le haut",
+  "moveDown": "Déplacer vers le bas",
+  "stepLength": "Chaque description d’étape est limitée à 90 caractères.",
+  "stepAdded": "Une étape vide a été ajoutée.",
+  "oneStepMinimum": "Au moins une étape doit rester.",
+  "undoDone": "La dernière modification d’étape a été annulée.",
+  "untitledRoutine": "Routine sans titre",
+  "jumpToCopy": "Aller à la copie modifiée",
+  "keptEdit": "Vos modifications de ce modèle ont été conservées lorsque le modèle a changé.",
+  "keptUnsaved": "Les modifications non enregistrées de ce modèle ont été conservées.",
+  "openedCopy": "Copie enregistrée localement ouverte.",
+  "unreadableCopy": "La copie enregistrée ne peut pas être lue. Elle n’a pas été modifiée.",
+  "noStorageWithExport": "L’enregistrement local n’est pas disponible dans ce navigateur. L’export PDF et DOCX reste disponible.",
+  "copySaved": "Copie enregistrée localement.",
+  "changedOnSave": "Modifiée dans un autre onglet. Exportez vos modifications au format DOCX ou PDF avant de recharger cette page.",
+  "unreadableNotOverwritten": "La copie enregistrée illisible n’a pas été remplacée.",
+  "saveFailed": "Impossible d’enregistrer. Vos modifications restent ouvertes. Vous pouvez toujours exporter les fichiers PDF et DOCX.",
+  "changedOnRemove": "Modifiée dans un autre onglet. La copie enregistrée n’a pas été supprimée.",
+  "removeFailed": "La copie enregistrée n’a pas pu être supprimée.",
+  "copyRemoved": "Copie enregistrée supprimée.",
+  "copyFirst": "Copiez d’abord un modèle.",
+  "interfaceLanguage": "Langue de l’interface",
+  "step": "Étape {index}",
+  "stepAction": "Étape {index} : {action}",
+  "stepRemove": "Supprimer l’étape {index}",
+  "stepCount": "Étapes : {count} sur {max}",
+  "stepLimit": "Cette copie contient déjà {max} étapes.",
+  "stepRemoved": "Étape « {name} » supprimée.",
+  "stepMoved": "Étape « {name} » déplacée à la position {index}.",
+  "stepAtTop": "L’étape {index} est déjà en haut.",
+  "stepAtBottom": "L’étape {index} est déjà en bas.",
+  "noLabel": "sans description",
+  "fromTemplate": "À partir du modèle : {title}",
+  "downloadRequested": "Le téléchargement du DOCX a été demandé.",
+  "downloadFailed": "Impossible de créer le fichier DOCX. Votre copie reste ouverte.",
+  "publicBadge": "Démonstration publique · Aperçu",
+  "publicEyebrow": "Essayez une routine",
+  "publicFooter": "PhairCom · Aperçu public",
+  "cloudflare": "Modification dans le navigateur · Hébergement par Cloudflare",
+  "publicIntro": "Modifiez un exemple de routine et exportez-la au format PDF ou Word. Aucune inscription requise. Réservé à l’évaluation, pas à un usage en production.",
+  "publicCaution": "N’indiquez aucune information personnelle ou sensible.",
+  "publicPrivacy": "La démonstration ne transmet pas ce que vous saisissez. Si vous choisissez « Enregistrer la copie localement », la copie reste dans ce navigateur.",
+  "privateIntro": "Aperçu de test privé. Une connexion Internet est nécessaire pour l’ouvrir. La modification et les exports s’exécutent dans votre navigateur. Utilisez uniquement des données d’exemple."
+});
+const UI_CATALOGS = Object.freeze({ en: ENGLISH_UI, fr: FRENCH_UI });
 let interfaceLanguage = "de-AT";
 
 function ui(key, german, values = {}) {
-  const pattern = interfaceLanguage === "en" && Object.hasOwn(ENGLISH_UI, key) ? ENGLISH_UI[key] : german;
+  const catalog = UI_CATALOGS[interfaceLanguage];
+  const pattern = catalog && Object.hasOwn(catalog, key) ? catalog[key] : german;
   return pattern.replace(/\{(\w+)\}/g, (token, name) => Object.hasOwn(values, name) ? values[name] : token);
 }
 
@@ -711,7 +912,7 @@ const staticUi = Array.from(document.querySelectorAll("[data-ui], [data-ui-label
 });
 
 function applyInterfaceLanguage(language) {
-  interfaceLanguage = language === "en" ? "en" : "de-AT";
+  interfaceLanguage = Object.hasOwn(UI_CATALOGS, language) ? language : "de-AT";
   document.documentElement.lang = interfaceLanguage;
   for (const { node, attribute, key, german } of staticUi) {
     const text = ui(key, german);
