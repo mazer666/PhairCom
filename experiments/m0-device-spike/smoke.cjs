@@ -6,7 +6,7 @@ const fs = require("node:fs/promises");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 
 const files = {
   "/": ["index.html", "text/html"],
@@ -164,16 +164,23 @@ async function checkPrint(page) {
 }
 
 async function run() {
+  const engine = process.env.PHAIRCOM_BROWSER_ENGINE || "chromium";
+  const browser = new Map([["chromium", chromium], ["webkit", webkit]]).get(engine);
+  if (!browser) throw new Error('PHAIRCOM_BROWSER_ENGINE must be "chromium" or "webkit"');
+  if (engine !== "chromium" && process.env.PHAIRCOM_PRINT_PDF) {
+    throw new Error("PHAIRCOM_PRINT_PDF requires Chromium");
+  }
+  const executablePath = engine === "webkit" ? process.env.WEBKIT_EXECUTABLE : process.env.CHROMIUM_EXECUTABLE;
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), "phaircom-smoke-"));
   const server = applicationServer();
-  const options = {executablePath:process.env.CHROMIUM_EXECUTABLE || undefined, viewport:{width:390,height:844}, headless:true};
+  const options = {executablePath:executablePath || undefined, viewport:{width:390,height:844}, headless:true};
   let context;
   try {
     await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
     const url = `http://127.0.0.1:${server.address().port}/`;
-    context = await chromium.launchPersistentContext(profile, options);
+    context = await browser.launchPersistentContext(profile, options);
     let page = context.pages()[0];
-    console.log("Chromium", await page.evaluate(() => navigator.userAgent));
+    console.log(engine, await page.evaluate(() => navigator.userAgent));
     await page.goto(url);
     await page.locator("#offline-state").filter({hasText:"Für den Offline-Start"}).waitFor();
     await checkThemes(page);
@@ -187,25 +194,28 @@ async function run() {
     await context.close();
     context = undefined;
     await new Promise(resolve => server.close(resolve));
-    context = await chromium.launchPersistentContext(profile, options);
-    await context.setOffline(true);
+    context = await browser.launchPersistentContext(profile, options);
+    // The local origin is stopped for both engine runs. WPE WebKit's simulated
+    // offline mode also blocks this service-worker navigation, so only Chromium
+    // additionally applies that simulation.
+    if (engine === "chromium") await context.setOffline(true);
     page = context.pages()[0];
     await page.goto(url);
     assert.equal(await page.getByLabel("Design").inputValue(), "contrast");
     assert.equal(await page.locator("#utterance").textContent(), "");
     await page.getByRole("button", {name:"Nein", exact:true}).click();
     assert.equal(await page.locator("#utterance").textContent(), "Nein");
-    console.log("PASS: prepared offline cold start after Chromium restart with server stopped");
+    console.log("PASS: prepared offline cold start after browser restart with server stopped");
     await page.evaluate(k => localStorage.setItem(k, "invalid"), key);
     await page.reload();
     assert.equal(await page.getByLabel("Design").inputValue(), "linen");
     await context.close();
     context = undefined;
-    context = await chromium.launchPersistentContext(profile, { ...options, viewport:{width:320,height:740} });
+    context = await browser.launchPersistentContext(profile, { ...options, viewport:{width:320,height:740} });
     await context.addInitScript(() => Object.defineProperty(window, "localStorage", {
       get() { throw new DOMException("Test", "SecurityError"); },
     }));
-    await context.setOffline(true);
+    if (engine === "chromium") await context.setOffline(true);
     page = context.pages()[0];
     await page.goto(url);
     await page.getByLabel("Design").selectOption("light");

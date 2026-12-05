@@ -8,7 +8,11 @@ An isolated, disposable 4×4 prototype for #7. It is not a product app and does 
 
 In this directory, run `python3 -m http.server 8766 --bind 127.0.0.1` and open `http://127.0.0.1:8766/`. Wait for the offline-preparation notice. The prepared startup requires a service worker (localhost or HTTPS); a file URL is not sufficient. Other browser profiles or browsers whose site data has been deleted require a new preparation. Whenever an offline resource is deliberately published with a change, increment the cache version in sw.js. Update and recovery are not implemented in this experiment.
 
-For automated testing, provide Node.js, Playwright, and Chromium in the test system (with no runtime dependencies). `node smoke.cjs` starts a short-lived localhost server itself. If necessary, set `CHROMIUM_EXECUTABLE` and `NODE_PATH` to the local test installation. `PHAIRCOM_PRINT_PDF` allows the test to generate a print file.
+For automated testing, provide Node.js and Playwright (no app runtime dependencies). Run `node smoke.cjs` for Chromium or `PHAIRCOM_BROWSER_ENGINE=webkit node smoke.cjs` for WebKit. Each run uses its own temporary profile and loopback server. Set `NODE_PATH` for a non-local Playwright installation, and optionally `CHROMIUM_EXECUTABLE` or `WEBKIT_EXECUTABLE` for the selected engine. `PHAIRCOM_PRINT_PDF` is supported only with Chromium; both engines check print CSS.
+
+### WebKit evidence · 5 December 2026
+
+Linux x86_64 with the Playwright WPE WebKit runner passed the same five-theme, keyboard, 200% root text, print CSS and storage checks as Chromium. It also reopened the prepared board from the same profile after a process restart with the loopback server stopped. Chromium additionally enabled Playwright's simulated offline state. On WPE WebKit that extra simulation caused an internal navigation error; the stopped-origin run passed without it. This is not a real Safari/iOS, audible screen reader, physical printer, or OS network-state result.
 
 ## Observed · 3 December 2026
 
