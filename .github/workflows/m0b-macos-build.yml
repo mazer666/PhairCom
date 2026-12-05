@@ -19,5 +19,7 @@ jobs:
       - run: |
           export RUSTUP_TOOLCHAIN=1.100.1
           bash experiments/m0-device-spike/desktop/package-macos.sh
+      - name: Run isolated native WKWebView restart probe
+        run: bash experiments/m0-device-spike/desktop/restart-macos.sh
       - name: Launch the local app and verify its embedded page
         run: bash experiments/m0-device-spike/desktop/launch-macos.sh

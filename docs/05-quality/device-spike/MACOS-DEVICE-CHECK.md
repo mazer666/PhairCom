@@ -56,3 +56,7 @@ Disconnect the network before the first launch.
 | M0B-S03 | NOT RUN | |
 
 **Acceptance:** Do not claim release, platform, or product readiness from this checklist alone.
+
+## Hosted native restart probe
+
+The manual macOS workflow runs the debug bundle on a single-use Apple Silicon GitHub-hosted runner. It checks a fresh profile, a synthetic theme change and visual utterance, then reopens the same bundle to require the theme to persist and the utterance to be empty. It does not change networking, access a personal profile, or upload artifacts. Only three exact success markers and successful process exits count as a pass. Physical Mac use, VoiceOver, OS-offline behavior and printing remain separate.
