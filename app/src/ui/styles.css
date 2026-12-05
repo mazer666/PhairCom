@@ -212,6 +212,23 @@ button:hover {
   margin-bottom: 0.4rem;
 }
 
+.symbol-results {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-width: 40rem;
+}
+
+.symbol-results li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.symbol-results .symbol-meta {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
 .print-area {
   margin-top: 1rem;
   padding-top: 1rem;

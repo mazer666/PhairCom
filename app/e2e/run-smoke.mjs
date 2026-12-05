@@ -137,6 +137,60 @@ check("EDU-04", "a copy of a routine leaves the board untouched", async (page) =
   assert.deepEqual(after, before, "the communication board is unchanged by the editor");
 });
 
+check("SYM-01", "the symbol search finds the agreed match", async (page) => {
+  await page.click("#open-prepare");
+  await page.fill("#symbol-search", "Jause");
+  await page.waitForSelector("#symbol-results li");
+  const text = await page.locator("#symbol-results").innerText();
+  assert.match(text, /Jause/);
+});
+
+check("GEN-02", "the protected editor refuses a change and leaves the board usable", async (page) => {
+  await page.click("#open-prepare");
+  await page.click("#toggle-protection");
+  await page.click("#add-step");
+  const notice = await page.locator("#app-notice").innerText();
+  assert.match(notice, /geschützt/i);
+  await page.click("#return-to-board");
+  assert.equal(await page.locator("#board-grid .tile").count(), 16, "the board stays usable");
+});
+
+check("REL-03", "without a usable voice the board stays operable and the reason is visible", async (page, context) => {
+  // A fresh page, so that the notice of the start-up check is the one on screen.
+  const fresh = await context.newPage();
+  try {
+    await fresh.goto(page.url());
+    const options = await fresh.locator("#voice-select option").count();
+    if (options <= 1) {
+      const notice = await fresh.locator("#app-notice").innerText();
+      assert.match(notice, /Sprache/);
+    }
+    await fresh.getByRole("button", { name: "Hilfe", exact: true }).first().click();
+    assert.equal(await fresh.locator("#sentence-text").innerText(), "Hilfe");
+  } finally {
+    await fresh.close();
+  }
+});
+
+check("EDU-03", "the routine is exported as an editable Word file", async (page) => {
+  await page.click("#open-prepare");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#export-docx")]);
+  assert.match(download.suggestedFilename(), /\.docx$/);
+  const bytes = await readFile(await download.path());
+  assert.ok(bytes.length > 1000, "the document has content");
+  assert.equal(bytes.slice(0, 2).toString("latin1"), "PK", "the file is a zip container");
+});
+
+check("INT-01", "a board package is written with the documented envelope", async (page) => {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#export-package")]);
+  assert.match(download.suggestedFilename(), /\.phy$/);
+  const text = await readFile(await download.path(), "utf8");
+  const parsed = JSON.parse(text);
+  assert.equal(parsed.format, "phaircom.native");
+  assert.equal(parsed.version, 1);
+  assert.equal(parsed.payload.tiles.length, 16, "every cell travels with the package");
+});
+
 async function main() {
   const { server, port } = await serve();
   const browser = await chromium.launch({ executablePath });

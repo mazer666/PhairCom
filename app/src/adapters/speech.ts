@@ -45,12 +45,19 @@ export class BrowserSpeech implements SpeechPort {
     return this.voices().some((voice) => (PILOT_LANGUAGES as readonly string[]).includes(voice.lang));
   }
 
-  speak(text: string): void {
+  speak(text: string, voiceUri?: string): void {
     if (!text) {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "de-AT";
+    const voice = this.synthesis.getVoices().find((entry) => entry.voiceURI === voiceUri);
+    // A voice that the device does not provide locally is never used, even if
+    // a caller asks for it: there is no cloud fallback (COM-04, AUD-01).
+    if (voice !== undefined && voice.localService) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    }
     this.synthesis.speak(utterance);
   }
 

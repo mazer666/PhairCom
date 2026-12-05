@@ -24,6 +24,10 @@
           <span>Design</span>
           <select id="ui-theme"></select>
         </label>
+        <label class="control">
+          <span>Stimme</span>
+          <select id="voice-select"></select>
+        </label>
         <button type="button" id="toggle-protection" aria-pressed="false">Editor schützen</button>
       </div>
     </header>
@@ -75,12 +79,26 @@
         <button type="button" id="add-step">Schritt hinzufügen</button>
         <button type="button" id="save-routine">Speichern</button>
         <button type="button" id="print-routine">Drucken</button>
+        <button type="button" id="export-docx">Word-Datei exportieren</button>
         <button type="button" id="export-backup">Sicherung exportieren</button>
+        <button type="button" id="export-package">Tafel als Datei exportieren</button>
         <label class="control">
           <span>Sicherung importieren</span>
           <input id="import-backup" type="file" accept=".phy,application/json" />
         </label>
+        <label class="control">
+          <span>Tafel oder Routine importieren</span>
+          <input id="import-package" type="file" accept=".phy,application/json" />
+        </label>
       </div>
+
+      <section class="editor-section" aria-label="Symbole suchen">
+        <label class="control">
+          <span>Symbol suchen</span>
+          <input id="symbol-search" type="search" autocomplete="off" placeholder="z. B. Jause" />
+        </label>
+        <ul id="symbol-results" class="symbol-results"></ul>
+      </section>
 
       <section id="print-area" class="print-area" aria-label="Druckvorschau">
         <h3 id="print-title"></h3>

@@ -13,10 +13,18 @@ import type { AppState, Locale, Routine, ThemeId, Tile } from "./core/types.js";
 import { LOCALES, THEMES } from "./core/types.js";
 import { createBackup, parseBackup, restoreBackup } from "./data/backup.js";
 import { LocalStateStorage } from "./data/storage.js";
+import { buildDocx, docxFileName } from "./export/docx.js";
+import { offerableVoices, selectVoice, voiceStatus } from "./speech/voice-policy.js";
+import { starterPack } from "./symbols/starter-pack.js";
+import { canEdit, protectionStatus } from "./ui/access-policy.js";
+import type { EditorAction } from "./ui/access-policy.js";
 import { renderBoard } from "./ui/board-view.js";
 import { renderPrintArea, renderSteps, renderTemplates } from "./ui/editor-view.js";
-import { clearNotice, showNotice } from "./ui/notices.js";
+import { showNotice } from "./ui/notices.js";
+import { downloadFile, exportBoardFile, importPackageText } from "./ui/package-transfer.js";
+import { renderSymbolResults } from "./ui/symbol-search.js";
 import { appendEntry, clearSentence, emptySentence, sentenceText, shouldStartOutput, undoEntry } from "./ui/sentence-state.js";
+import { renderVoiceOptions } from "./ui/voice-control.js";
 
 /** Repeated events of one gesture start one output; a later deliberate activation works (COM-09). */
 const REPEAT_WINDOW_MS = 400;
@@ -40,20 +48,25 @@ const printSteps = element<HTMLOListElement>("print-steps");
 const localeSelect = element<HTMLSelectElement>("ui-locale");
 const contentLocaleSelect = element<HTMLSelectElement>("content-locale");
 const themeSelect = element<HTMLSelectElement>("ui-theme");
+const voiceSelect = element<HTMLSelectElement>("voice-select");
 const protectionToggle = element<HTMLButtonElement>("toggle-protection");
 const importInput = element<HTMLInputElement>("import-backup");
+const packageInput = element<HTMLInputElement>("import-package");
+const symbolSearch = element<HTMLInputElement>("symbol-search");
+const symbolResults = element<HTMLUListElement>("symbol-results");
 
 const store = new BrowserStore(window.localStorage);
 const storage = new LocalStateStorage(store, {
   onNotice: (condition) => showNotice(notice, condition.message),
 });
 const speech = new BrowserSpeech();
+const pack = starterPack();
 
 function seedState(): AppState {
   return {
     boards: [createPilotBoard()],
     routines: createStarterRoutines(),
-    packs: [],
+    packs: [pack],
     preferences: {
       locale: "de-AT",
       contentLocale: "de-AT",
@@ -94,6 +107,16 @@ function update(next: AppState): void {
   render();
 }
 
+/** Refuses an action while the editor is protected (GEN-02). */
+function allowed(action: EditorAction): boolean {
+  const decision = canEdit(state.preferences, action);
+  if (!decision.allowed) {
+    showNotice(notice, decision.reason ?? "Der Editor ist geschützt.");
+    return false;
+  }
+  return true;
+}
+
 /** One activation per gesture; a deliberate repetition after the window works (COM-09). */
 function acceptsGesture(tileId: string, source: string): boolean {
   const now = Date.now();
@@ -112,11 +135,13 @@ function acceptsGesture(tileId: string, source: string): boolean {
 }
 
 function speak(text: string): void {
-  if (!speech.isAvailable()) {
-    showNotice(notice, "Offline-Sprache ist auf diesem Gerät nicht verfügbar. Die Kommunikationstafel bleibt nutzbar.");
+  const voices = offerableVoices(speech.voices());
+  const chosen = selectVoice(voices, state.preferences.speechVoiceUri);
+  if (voices.length === 0) {
+    showNotice(notice, voiceStatus(speech.voices()).message);
     return;
   }
-  speech.speak(text);
+  speech.speak(text, chosen?.uri);
 }
 
 function onActivate(tile: Tile): void {
@@ -164,12 +189,18 @@ function render(): void {
   localeSelect.value = state.preferences.locale;
   contentLocaleSelect.value = state.preferences.contentLocale;
   themeSelect.value = state.preferences.theme;
-  protectionToggle.setAttribute("aria-pressed", String(state.preferences.protectedEditor));
+  renderVoiceOptions(voiceSelect, offerableVoices(speech.voices()), state.preferences.speechVoiceUri);
+  const status = protectionStatus(state.preferences);
+  protectionToggle.setAttribute("aria-pressed", String(status.protected));
+  protectionToggle.textContent = status.label;
   renderBoardView();
   renderEditor();
 }
 
 function copyRoutine(): void {
+  if (!allowed("duplicate-routine")) {
+    return;
+  }
   const routine = selectedRoutine();
   if (routine === null) {
     return;
@@ -181,6 +212,9 @@ function copyRoutine(): void {
 }
 
 function deleteRoutine(): void {
+  if (!allowed("delete-copy")) {
+    return;
+  }
   const routine = selectedRoutine();
   if (routine === null) {
     return;
@@ -194,6 +228,9 @@ function deleteRoutine(): void {
 }
 
 function changeTitle(title: string): void {
+  if (!allowed("change-title")) {
+    return;
+  }
   const routine = selectedRoutine();
   if (routine === null) {
     return;
@@ -202,6 +239,9 @@ function changeTitle(title: string): void {
 }
 
 function changeStep(stepId: string, text: string): void {
+  if (!allowed("change-step")) {
+    return;
+  }
   const routine = selectedRoutine();
   if (routine === null) {
     return;
@@ -210,6 +250,9 @@ function changeStep(stepId: string, text: string): void {
 }
 
 function moveRoutineStep(stepId: string, offset: number): void {
+  if (!allowed("move-step")) {
+    return;
+  }
   const routine = selectedRoutine();
   if (routine === null) {
     return;
@@ -223,6 +266,9 @@ function moveRoutineStep(stepId: string, offset: number): void {
 }
 
 function removeRoutineStep(stepId: string): void {
+  if (!allowed("remove-step")) {
+    return;
+  }
   const routine = selectedRoutine();
   if (routine === null) {
     return;
@@ -231,6 +277,9 @@ function removeRoutineStep(stepId: string): void {
 }
 
 function addRoutineStep(): void {
+  if (!allowed("add-step")) {
+    return;
+  }
   const routine = selectedRoutine();
   if (routine === null) {
     return;
@@ -240,12 +289,7 @@ function addRoutineStep(): void {
 
 function exportBackup(): void {
   const envelope = createBackup(state, { scope: "full" });
-  const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: "application/json" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = envelope.name + ".phy";
-  link.click();
-  URL.revokeObjectURL(link.href);
+  downloadFile(envelope.name + ".phy", JSON.stringify(envelope, null, 2), "application/json");
   showNotice(notice, "Sicherung erstellt: " + envelope.name);
 }
 
@@ -264,6 +308,56 @@ async function importBackupFile(file: File): Promise<void> {
   showNotice(notice, "Sicherung eingelesen. Vorhandene Kopien bleiben erhalten.");
 }
 
+function exportDocx(): void {
+  const routine = selectedRoutine();
+  if (routine === null) {
+    return;
+  }
+  downloadFile(
+    docxFileName(routine),
+    buildDocx(routine),
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  );
+  showNotice(notice, "Word-Datei erstellt.");
+}
+
+function exportPackage(): void {
+  const board = currentBoard();
+  if (board === undefined) {
+    return;
+  }
+  showNotice(notice, "Tafel exportiert: " + exportBoardFile(board));
+}
+
+async function importPackageFile(file: File): Promise<void> {
+  if (!allowed("import-package")) {
+    return;
+  }
+  const text = await file.text();
+  const first = importPackageText(text, state);
+  if (first.needsConfirmation) {
+    const confirmed = window.confirm(first.reason + "\n\nTrotzdem übernehmen?");
+    if (!confirmed) {
+      showNotice(notice, "Import abgebrochen. Es wurde nichts verändert.");
+      return;
+    }
+    const second = importPackageText(text, state, true);
+    if (!second.ok) {
+      showNotice(notice, second.reason);
+      return;
+    }
+    update(second.state ?? state);
+    showNotice(notice, "Paket übernommen.");
+    return;
+  }
+  if (!first.ok) {
+    showNotice(notice, first.reason);
+    return;
+  }
+  update(first.state ?? state);
+  showNotice(notice, "Paket übernommen.");
+}
+
 function fillSelects(): void {
   for (const locale of LOCALES) {
     localeSelect.append(new Option(locale, locale));
@@ -274,19 +368,16 @@ function fillSelects(): void {
   }
 }
 
+function showWorkspace(name: "communicate" | "prepare"): void {
+  element<HTMLElement>("workspace-communicate").hidden = name !== "communicate";
+  element<HTMLElement>("workspace-prepare").hidden = name !== "prepare";
+}
+
 function wireControls(): void {
-  element<HTMLButtonElement>("open-communicate").addEventListener("click", () => {
-    element<HTMLElement>("workspace-communicate").hidden = false;
-    element<HTMLElement>("workspace-prepare").hidden = true;
-  });
-  element<HTMLButtonElement>("open-prepare").addEventListener("click", () => {
-    element<HTMLElement>("workspace-prepare").hidden = false;
-    element<HTMLElement>("workspace-communicate").hidden = true;
-  });
-  element<HTMLButtonElement>("return-home").addEventListener("click", () => {
-    element<HTMLElement>("workspace-communicate").hidden = false;
-    element<HTMLElement>("workspace-prepare").hidden = true;
-  });
+  element<HTMLButtonElement>("open-communicate").addEventListener("click", () => showWorkspace("communicate"));
+  element<HTMLButtonElement>("open-prepare").addEventListener("click", () => showWorkspace("prepare"));
+  element<HTMLButtonElement>("return-home").addEventListener("click", () => showWorkspace("communicate"));
+  element<HTMLButtonElement>("return-to-board").addEventListener("click", () => showWorkspace("communicate"));
   element<HTMLButtonElement>("sentence-speak").addEventListener("click", () => speak(sentenceText(sentence)));
   element<HTMLButtonElement>("sentence-undo").addEventListener("click", () => {
     sentence = undoEntry(sentence);
@@ -307,18 +398,23 @@ function wireControls(): void {
     renderPrintArea(printTitle, printSteps, selectedRoutine());
     window.print();
   });
+  element<HTMLButtonElement>("export-docx").addEventListener("click", exportDocx);
   element<HTMLButtonElement>("export-backup").addEventListener("click", exportBackup);
-  element<HTMLButtonElement>("return-to-board").addEventListener("click", () => {
-    element<HTMLElement>("workspace-communicate").hidden = false;
-    element<HTMLElement>("workspace-prepare").hidden = true;
-  });
+  element<HTMLButtonElement>("export-package").addEventListener("click", exportPackage);
   importInput.addEventListener("change", () => {
     const file = importInput.files?.[0];
     if (file !== undefined) {
       void importBackupFile(file);
     }
   });
+  packageInput.addEventListener("change", () => {
+    const file = packageInput.files?.[0];
+    if (file !== undefined) {
+      void importPackageFile(file);
+    }
+  });
   routineTitle.addEventListener("change", () => changeTitle(routineTitle.value));
+  symbolSearch.addEventListener("input", () => renderSymbolResults(symbolResults, pack, symbolSearch.value));
   localeSelect.addEventListener("change", () => {
     update({ ...state, preferences: { ...state.preferences, locale: localeSelect.value as Locale } });
   });
@@ -328,6 +424,15 @@ function wireControls(): void {
   themeSelect.addEventListener("change", () => {
     update({ ...state, preferences: { ...state.preferences, theme: themeSelect.value as ThemeId } });
   });
+  voiceSelect.addEventListener("change", () => {
+    update({
+      ...state,
+      preferences: {
+        ...state.preferences,
+        speechVoiceUri: voiceSelect.value === "" ? undefined : voiceSelect.value,
+      },
+    });
+  });
   protectionToggle.addEventListener("click", () => {
     update({ ...state, preferences: { ...state.preferences, protectedEditor: !state.preferences.protectedEditor } });
   });
@@ -336,4 +441,10 @@ function wireControls(): void {
 fillSelects();
 wireControls();
 render();
-clearNotice(notice);
+window.speechSynthesis.addEventListener("voiceschanged", () => {
+  renderVoiceOptions(voiceSelect, offerableVoices(speech.voices()), state.preferences.speechVoiceUri);
+});
+const startup = voiceStatus(speech.voices());
+if (!startup.usable) {
+  showNotice(notice, startup.message);
+}

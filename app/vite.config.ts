@@ -1,13 +1,17 @@
 import { defineConfig } from "vite";
+import { viteSingleFile } from "vite-plugin-singlefile";
 
-// Browser-first build. The offline single-file variant is produced with
-// vite-plugin-singlefile so a board can be served without a server (LOC-01, PLT-02).
+// The build produces one self-contained file, so the application can be served
+// without a server and works offline (LOC-01, PLT-02).
 export default defineConfig({
   root: ".",
+  plugins: [viteSingleFile()],
   build: {
     outDir: "dist-app",
     target: "es2022",
-    sourcemap: true,
+    sourcemap: false,
+    assetsInlineLimit: 100000000,
+    cssCodeSplit: false,
   },
   server: {
     port: 5173,

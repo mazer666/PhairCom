@@ -1,0 +1,58 @@
+# PhairCom · M1 application (browser-first pilot profile)
+
+This directory holds the M1 application of PhairCom. The architecture decision is
+[ADR M1-STACK](../docs/02-architecture/adr/M1-STACK.md); the scope is fixed by
+DECISION-LOG D-013. The application serves the browser profile, which is the pilot
+target of M1. The five app shells stay M3 (PLT-01).
+
+## Requirements
+
+- Node.js 22 or newer
+- A Chromium or Chrome binary for the browser checks. The smoke test looks at
+  `BROWSER_EXECUTABLE`, then `/usr/local/bin/chromium`, `/usr/bin/chromium`,
+  `/usr/local/bin/google-chrome` and `/usr/bin/google-chrome`.
+
+## Install
+
+    cd app
+    npm ci
+
+`npm ci` installs exactly the versions of the lock file. Do not edit
+`package-lock.json` by hand; run `npm install` after changing a dependency.
+
+## Run
+
+    npm run dev          # development server on http://127.0.0.1:5173
+    npm run build        # offline build in dist-app/ (one self-contained file)
+
+## Checks
+
+    npm run typecheck    # TypeScript, no emit
+    npm run test:unit    # 89 unit tests on the compiled output
+    npm run test:browser # browser checks against the built application
+
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `src/core/` | Domain model: boards, slots, routines, seed content. No platform dependency. |
+| `src/core/ports.ts` | Adapter interfaces: storage, speech, files, printing. |
+| `src/data/` | Local persistence, backup and restore boundary, data inventory. |
+| `src/exchange/` | The local exchange format and its validation. |
+| `src/symbols/` | Symbol catalog, search, provenance. |
+| `src/speech/` | Which voices may be offered. |
+| `src/adapters/` | Browser adapters: local storage and speech. |
+| `src/ui/` | Board view, preparation workspace, policies. |
+| `src/main.ts` | Wiring of the application. |
+| `tests/` | Unit tests, one folder per area. |
+| `e2e/` | Browser checks. |
+
+## Rules
+
+- The domain core never touches the DOM, the storage or the network.
+- Every deliberate change raises the revision of the board or routine, so a stale
+  write can be detected.
+- No runtime dependency ships with the application; the development dependencies
+  are recorded in the license review.
+- The application never sends data out of the device. There is no account, no
+  telemetry and no cloud speech.
