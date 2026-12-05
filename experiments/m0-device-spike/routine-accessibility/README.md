@@ -12,3 +12,7 @@ PHAIRCOM_BROWSER_ENGINE=webkit node experiments/m0-device-spike/routine-accessib
 ```
 
 Use an absolute `BROWSER_EXECUTABLE` path to override a Playwright engine binary. Tested at 320 CSS px in Chromium 158 and WPE WebKit 26.5 against the reviewed demo HTML, and repeated against the corresponding source. This does not measure screen-reader speech, VoiceOver, TalkBack, all language names, or complete accessibility.
+
+## Removing a saved copy
+
+Run `delete-focus.cjs` with the same argument and environment variables. Setup creates two synthetic copies. Real keyboard events then check safe initial focus on Cancel, Escape preserving both copies and restoring opener focus, and explicit confirmation keeping the other copy, restoring focus to the visible copy control, and preserving the open draft. Reload verifies the second copy survives. Chromium 158 and WPE WebKit 26.5 passed against source and reviewed HTML.
