@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bqoFD1AeuKvN5cTtldJKUrfwZ25Pwi4d1cGLdot3bqc='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Routinen-Schnellzugriff · PhairCom-Test</title>
+<style>
+  body{margin:0;background:#f6f1e8;color:#182b2a;font:1rem/1.5 system-ui;overflow-wrap:anywhere}
+  header{position:sticky;top:0;background:#fff;border-bottom:1px solid #c8d6d3;z-index:1}
+  header div, main{max-width:38rem;margin:auto;padding:.6rem .8rem}
+  header div{display:flex;flex-wrap:wrap;gap:.45rem}
+  button{font:inherit;color:#fff;background:#145a53;border:2px solid transparent;border-radius:.5rem;min-height:44px;min-width:44px;padding:.2rem .55rem;white-space:normal}
+  button.secondary{background:#fff;color:#145a53;border-color:#145a53}
+  button:focus-visible,textarea:focus-visible{outline:3px solid #123f97;outline-offset:3px}
+  button[disabled]{display:none}
+  h1{line-height:1.13}
+  label{display:block;font-weight:650}
+  textarea{box-sizing:border-box;width:100%;font:inherit;min-height:6rem;margin-top:.25rem;padding:.4rem;border:1px solid #526961;scroll-margin-top:9rem}
+  #output{margin:0 auto;max-width:38rem;padding:.35rem .7rem;border-inline-start:4px solid #145a53;background:#fff;min-height:1.5em}
+  ol{padding-inline-start:1.3em} li{margin-block:1em}
+</style>
+</head>
+<body>
+<header>
+<div role="group" aria-label="Kommunikation">
+  <button type="button" id="help">Hilfe</button>
+  <button type="button" id="stop">Stopp</button>
+  <button type="button" class="secondary" id="resume" disabled>Zum Entwurf</button>
+</div>
+<p id="output" role="status">Bereit</p>
+</header>
+<main>
+<h1>Routine bearbeiten</h1>
+<p>Isolierter Test. Ausgaben erscheinen als Text; es wird nichts gesprochen oder gespeichert.</p>
+<label for="draft">Offener Beispielentwurf</label>
+<textarea id="draft">Raum vorbereiten</textarea>
+<h2>Beispielschritte</h2>
+<ol>
+  <li>Platz am Tisch freimachen</li><li>Material bereitlegen</li><li>Wasser bereitstellen</li>
+  <li>Aufgabenfolge ansehen</li><li>Ersten Schritt auswählen</li><li>Pausenplatz vorbereiten</li>
+  <li>Material wieder einräumen</li><li>Platz aufräumen</li>
+</ol>
+</main>
+<script>
+"use strict";
+const draft = document.getElementById("draft");
+const resume = document.getElementById("resume");
+const output = document.getElementById("output");
+let selection = null;
+function remember() {
+  selection = {
+    start:draft.selectionStart,
+    end:draft.selectionEnd,
+    direction:draft.selectionDirection
+  };
+}
+draft.addEventListener("blur",remember);
+function activate(text) {
+  output.textContent = text;
+  resume.disabled = selection === null;
+}
+document.getElementById("help").addEventListener("click",()=>activate("Ich brauche Hilfe."));
+document.getElementById("stop").addEventListener("click",()=>activate("Stopp."));
+resume.addEventListener("click",()=>{
+  if (!selection) return;
+  const {start,end,direction} = selection;
+  draft.focus();
+  draft.setSelectionRange(start,end,direction);
+});
+</script>
+</body></html>
