@@ -1,6 +1,6 @@
 # F-05 · Local Data and Backup
 
-**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Platform and QA. **Milestone:** M1. **ID:** LOC-01.
+**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Platform and QA. **Milestone:** M1. **IDs:** LOC-01, LOC-02, LOC-03, PRV-01, PRV-02.
 
 ## Purpose and Exclusions
 

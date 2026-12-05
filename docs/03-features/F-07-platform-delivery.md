@@ -1,5 +1,5 @@
 # F-07 · Platforms and Delivery
-Status: Target established; platform and toolchain selection open. Requirements: PLT-01, PLT-02. [Planning issue #16](https://github.com/mazer666/PhairCom/issues/16).
+Status: Target established; platform and toolchain selection open. Requirements: PLT-01, PLT-02, PLT-03, REL-07, REL-08, OPS-02, DOC-01, DOC-02, QA-01, PERF-01. [Planning issue #16](https://github.com/mazer666/PhairCom/issues/16).
 
 | Target | Output and Preparation Prior to Approval |
 | --- | --- |

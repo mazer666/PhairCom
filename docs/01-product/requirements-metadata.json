@@ -7,6 +7,22 @@
     "status": "Draft",
     "verification": "Manual accessibility test"
   },
+  "ACC-02": {
+    "area": "Access paths",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Access path status review per profile"
+  },
+  "AUD-01": {
+    "area": "Audio adapter",
+    "evidence": null,
+    "feature": "F-02-offline-voice.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Voice profile review and offline device test"
+  },
   "COM-01": {
     "area": "Communication view",
     "evidence": null,
@@ -47,6 +63,30 @@
     "status": "Draft",
     "verification": "Task trial and slot regression"
   },
+  "COM-09": {
+    "area": "Communication view",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Input repetition test and regression"
+  },
+  "DOC-01": {
+    "area": "Documentation and support",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Offline help and role walkthrough"
+  },
+  "DOC-02": {
+    "area": "Documentation and support",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M3",
+    "status": "Draft",
+    "verification": "Channel and policy review"
+  },
   "EDU-01": {
     "area": "Editor and print",
     "evidence": null,
@@ -71,6 +111,22 @@
     "status": "Draft",
     "verification": "Physical print test"
   },
+  "EDU-04": {
+    "area": "Editor and print",
+    "evidence": null,
+    "feature": "F-03-materials-and-print.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Lifecycle and deletion test"
+  },
+  "EDU-05": {
+    "area": "Editor and print",
+    "evidence": null,
+    "feature": "F-03-materials-and-print.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Multi-page print test"
+  },
   "GEN-01": {
     "area": "Editor and print",
     "evidence": null,
@@ -86,6 +142,14 @@
     "milestone": "M1",
     "status": "Draft",
     "verification": "End-to-end"
+  },
+  "GEN-04": {
+    "area": "Communication view",
+    "evidence": null,
+    "feature": "F-01-communication-board.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Recovery path test"
   },
   "INT-01": {
     "area": "Exchange",
@@ -103,6 +167,22 @@
     "status": "Draft",
     "verification": "Independent-tool OBF/OBZ round-trip and negative test"
   },
+  "INT-03": {
+    "area": "Exchange",
+    "evidence": null,
+    "feature": "F-06-interoperability.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Import validation and negative test"
+  },
+  "LAN-01": {
+    "area": "Language and localization",
+    "evidence": null,
+    "feature": "F-03-visual-routines-and-locales.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Locale separation and print test"
+  },
   "LOC-01": {
     "area": "Storage adapter",
     "evidence": null,
@@ -110,6 +190,38 @@
     "milestone": "M1",
     "status": "Draft",
     "verification": "Offline and restore device test"
+  },
+  "LOC-02": {
+    "area": "Storage adapter",
+    "evidence": null,
+    "feature": "F-05-local-data.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Restore conflict and scope test"
+  },
+  "LOC-03": {
+    "area": "Storage adapter",
+    "evidence": null,
+    "feature": "F-05-local-data.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Storage pressure and interrupted-write test"
+  },
+  "OPS-02": {
+    "area": "Updates and distribution",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M3",
+    "status": "Draft",
+    "verification": "Release integrity and version matrix check"
+  },
+  "PERF-01": {
+    "area": "Performance and resources",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Per-profile benchmark"
   },
   "PLT-01": {
     "area": "App packaging and OS adapters",
@@ -127,6 +239,70 @@
     "status": "Draft",
     "verification": "Browser matrix, offline and restart test"
   },
+  "PLT-03": {
+    "area": "Platform profiles",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Profile matrix review against observed evidence"
+  },
+  "PRV-01": {
+    "area": "Privacy and data sovereignty",
+    "evidence": null,
+    "feature": "F-05-local-data.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Data inventory review and network observation"
+  },
+  "PRV-02": {
+    "area": "Privacy and data sovereignty",
+    "evidence": null,
+    "feature": "F-05-local-data.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Deletion, reset and shared-device test"
+  },
+  "QA-01": {
+    "area": "Quality evidence",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Evidence record review"
+  },
+  "REL-03": {
+    "area": "Audio adapter",
+    "evidence": null,
+    "feature": "F-02-offline-voice.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Fault injection and network observation"
+  },
+  "REL-07": {
+    "area": "App packaging and OS adapters",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Interrupted update and migration test"
+  },
+  "REL-08": {
+    "area": "App packaging and OS adapters",
+    "evidence": null,
+    "feature": "F-07-platform-delivery.md",
+    "milestone": "M3",
+    "status": "Draft",
+    "verification": "Separate update and reset test per profile"
+  },
+  "SEC-01": {
+    "area": "Security and supply chain",
+    "evidence": null,
+    "feature": "F-06-interoperability.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Content boundary and provenance review"
+  },
   "SYM-01": {
     "area": "Symbol pack",
     "evidence": null,
@@ -142,5 +318,13 @@
     "milestone": "M1",
     "status": "Draft",
     "verification": "Moderated task trial and rendering check"
+  },
+  "SYM-03": {
+    "area": "Symbol pack",
+    "evidence": null,
+    "feature": "F-04-symbol-system.md",
+    "milestone": "M1",
+    "status": "Draft",
+    "verification": "Catalogue review and search test"
   }
 }

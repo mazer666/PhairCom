@@ -1,6 +1,6 @@
 # F-03 · Visual routines, printable templates, and languages
 
-**Status:** M1 extension draft. Not implemented or accepted.  
+**Status:** M1 extension draft. Not implemented or accepted. **IDs:** LAN-01.  
 **Related specifications:** [Editor and print](F-03-materials-and-print.md) (EDU-01–03, ACC-01, GEN-01), [symbols](F-04-symbol-system.md) (SYM-01/02), [local data](F-05-local-data.md) (LOC-01), and [exchange](F-06-interoperability.md) (INT-01/02). #12 owns the editor and print implementation; #18 tracks localization and offline packs. Register new normative IDs and priorities for localization and installable content before M1 implementation rather than repurposing existing IDs.
 
 ## What people can do

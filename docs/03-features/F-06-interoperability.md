@@ -1,6 +1,6 @@
 # F-06 · Open Exchange Formats
 
-**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Architecture and Interop QA. **Milestones:** M1 and M2. **IDs:** INT-01, INT-02.
+**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Architecture and Interop QA. **Milestones:** M1 and M2. **IDs:** INT-01, INT-02, INT-03, SEC-01.
 
 ## Purpose and Exclusions
 

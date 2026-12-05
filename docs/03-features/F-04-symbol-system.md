@@ -1,6 +1,6 @@
 # F-04 · Symbol System
 
-**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Symbol system and QA. **Milestone:** M1. **IDs:** SYM-01, SYM-02.
+**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Symbol system and QA. **Milestone:** M1. **IDs:** SYM-01, SYM-02, SYM-03.
 
 ## Purpose and Non-Goals
 

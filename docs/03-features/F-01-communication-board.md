@@ -1,6 +1,6 @@
 # F-01 · Communication Board
 
-**Status:** Draft v0.2, not approved. **Role:** Product/AAC and Accessibility. **Milestone:** M1. **Requirements:** COM-01, COM-02, COM-03, ACC-01, GEN-02, COM-05. **Results:** NOT RUN.
+**Status:** Draft v0.2, not approved. **Role:** Product/AAC and Accessibility. **Milestone:** M1. **Requirements:** COM-01, COM-02, COM-03, ACC-01, GEN-02, COM-05, COM-09, GEN-04, ACC-02. **Results:** NOT RUN.
 
 ## Purpose and Boundaries
 The communication board provides fixed core positions, an optional sentence bar, expandable vocabulary, and self-managed or protected access to the editor. Only current inputs and technically necessary device settings are captured. A permanent communication history, usage statistics, personal profiles, and layouts automatically rearranged based on usage are excluded. Navigation is kept separate from historical usage data.

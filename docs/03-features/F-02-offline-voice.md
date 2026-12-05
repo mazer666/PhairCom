@@ -1,6 +1,6 @@
 # F-02 · Offline Voice
 
-**Status:** Draft v0.2, not approved. **Role:** Platform and QA. **Milestone:** M1. **Requirement:** COM-04. **Results:** NOT RUN.
+**Status:** Draft v0.2, not approved. **Role:** Platform and QA. **Milestone:** M1. **Requirements:** COM-04, AUD-01, REL-03. **Results:** NOT RUN.
 
 ## Purpose and Boundaries
 F-02 uses exclusively an offline German voice already present on the device. An online voice, network synthesis, or transmission of text to external services is excluded. The communication board remains fully operable when the voice is missing, disabled, or faulty. Missing local audio functionality prevents audio pilot approval, but does not prevent communication.

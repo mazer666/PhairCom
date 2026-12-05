@@ -1,6 +1,6 @@
 # F-03 · Templates, Editor, and Printing
 
-**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Product/AAC and QA. **Milestone:** M1. **IDs:** EDU-01, EDU-02, EDU-03, GEN-01.
+**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Product/AAC and QA. **Milestone:** M1. **IDs:** EDU-01, EDU-02, EDU-03, GEN-01, EDU-04, EDU-05.
 
 ## Purpose and Non-Goals
 
