@@ -12,6 +12,16 @@ The delivery target comprises 48 concepts: approximately 24 cross-context concep
 
 Symbols must also be distinguishable in grayscale. Critical and easily confused symbols must be assessed in context before approval. Confusion patterns may require correction or a clearly recognizable alternative.
 
+## Recommended artwork and optional alternatives
+
+Show one recommended artwork per concept by default. Offer alternatives only when they help someone recognise or choose a representation, and only after each alternative has passed the same rights, recognition and size checks as the recommended artwork. Do not require alternatives for every concept. A different meaning or grammatical role (for example offering versus requesting help) is not an artwork variant.
+
+Keep the stable concept ID, labels, spoken text, synonyms and tile slot separate from the artwork variant ID and version. Keep provenance, license and review evidence per variant; exactly one reviewed variant is recommended for a published concept. A search result remains one concept, not several near-identical results. In the editor, present the recommended artwork first and let users deliberately select, undo or restore the recommended artwork for that tile. Do not add a control, tap or tab stop to communication mode. A catalogue update may change the recommendation for new selections but must not silently replace any saved artwork choice.
+
+Use the selected artwork for screen and symbol-bearing printed or exported material, where the format supports it. Keep the selection local and persistent; test reopening, offline use, and what happens if a variant is unavailable. An unavailable variant must never hide the tile, change its label or speech, or silently change the saved reference. Treat the artwork identifier and version as part of the public catalogue reference for the separate Feedback area, never a personal board identifier.
+
+**Proposed checks (NOT RUN):** use a synthetic concept with one reviewed default, one reviewed alternative and one draft. Verify that only reviewed art can be chosen, keyboard and screen-reader access in the editor, undo/default restore, position/label/speech unchanged, offline restart, unchanged old boards after a recommendation update, and the same selected picture in a real supported export. Confirm recognisability without labels at actual tile size, in colour and grayscale, and on paper before approval. Keep the existing acceptance IDs and gates.
+
 ## Performance
 
 Target profile: Search performance and editor loading performance are measured separately, from search request to stable search results and from opening the editor to the available symbol inventory, including cold and warm runs. No specific time or quantity limit will be invented without a measurement point. Before acceptance, a measurable starting state, an appropriate target value, and the test device must be defined.
