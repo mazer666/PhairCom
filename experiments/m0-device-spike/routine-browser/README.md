@@ -10,7 +10,7 @@ Run `node steps-smoke.cjs` to check keyboard insertion, step removal and reorder
 
 Run `node templates-smoke.cjs` to check all six originals, separate drafts, selected-template PDF and DOCX exports, and no network at a 320 px viewport.
 
-Run `node large-text-smoke.cjs` to check the editor with doubled CSS text sizes at 320 CSS px, across all five interface languages. It verifies control bounds and keyboard add/undo without changing the printed steps. The test can also take a staged demo path (local file only). Set `PHAIRCOM_BROWSER_ENGINE=webkit` and optionally `WEBKIT_EXECUTABLE` for Playwright WPE WebKit, or `CHROMIUM_EXECUTABLE` for Chromium. This is not a native zoom, physical phone, or screen-reader result.
+Run `node large-text-smoke.cjs` to check the editor with doubled CSS text sizes at 320 CSS px, across all five interface languages. It verifies control bounds and keyboard add/undo without changing the printed steps. It also checks focus when moving to the first or last position or deleting the last removable step, and checks the live-region DOM without claiming what a screen reader announces. The test can also take a staged demo path (local file only). Set `PHAIRCOM_BROWSER_ENGINE=webkit` and optionally `WEBKIT_EXECUTABLE` for Playwright WPE WebKit, or `CHROMIUM_EXECUTABLE` for Chromium. This is not a native zoom, physical phone, or screen-reader result.
 
 Run `node match-exports-smoke.cjs` to verify that a sixteen-step saved copy renders without horizontal overflow at 320 CSS px, and that the preview order, multi-page A4 PDF, and editable DOCX agree. The long fixture includes Unicode and forced wrapping; physical print and Word are not checked.
 

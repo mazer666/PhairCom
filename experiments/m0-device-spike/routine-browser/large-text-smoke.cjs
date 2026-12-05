@@ -5,6 +5,50 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium, webkit } = require("playwright");
 
+async function checkStepFocus(page, original) {
+  await page.locator("#ui-language").selectOption("en");
+  const isFocused = locator => locator.evaluate(el => el === document.activeElement);
+  const control = (action, index) => page.locator(`[data-action="${action}"][data-step="${index}"]`);
+  const steps = page.locator("#preview-steps li");
+  const undo = page.locator("#undo-structure-button");
+  const status = page.locator("#status");
+  assert.equal(await status.getAttribute("role"), "status");
+  assert.equal(await status.getAttribute("aria-live"), "polite");
+  assert.equal(await status.getAttribute("aria-atomic"), "true");
+
+  const firstMove = page.getByRole("button", { name: "Step 2: Move up", exact: true });
+  await firstMove.press("Enter");
+  assert(await control("up", 0).isDisabled());
+  assert(await isFocused(page.getByRole("button", { name: "Step 1: Move down", exact: true })));
+  assert.equal(await steps.first().textContent(), original[1]);
+  assert.equal(await status.textContent(), `Moved step “${original[1]}” to position 1.`);
+  await undo.press("Enter");
+  assert(await isFocused(page.getByRole("textbox", { name: "Step 2", exact: true })));
+  assert.deepEqual(await steps.allTextContents(), original);
+
+  const last = original.length - 1;
+  await control("down", last - 1).press("Enter");
+  assert(await control("down", last).isDisabled());
+  assert(await isFocused(control("up", last)));
+  assert.equal(await steps.nth(last).textContent(), original[last - 1]);
+  await undo.press("Enter");
+  assert(await isFocused(page.locator(`#step-${last - 1}`)));
+  assert.deepEqual(await steps.allTextContents(), original);
+
+  for (let index = last; index > 1; index--) {
+    await control("remove", index).press("Enter");
+    assert(await isFocused(control("remove", index - 1)));
+  }
+  await page.getByRole("button", { name: "Remove step 2", exact: true }).press("Enter");
+  assert(await control("remove", 0).isDisabled());
+  assert(await isFocused(page.locator("#add-step-button")));
+  assert.equal(await status.textContent(), `Removed step “${original[1]}”.`);
+  await undo.press("Enter");
+  assert(await isFocused(page.getByRole("textbox", { name: "Step 2", exact: true })));
+  assert.deepEqual(await steps.allTextContents(), original.slice(0, 2));
+  assert.equal(await status.textContent(), "The last step change was undone.");
+}
+
 async function run() {
   const engine = process.env.PHAIRCOM_BROWSER_ENGINE || "chromium";
   const browserType = new Map([["chromium", chromium], ["webkit", webkit]]).get(engine);
@@ -51,6 +95,10 @@ async function run() {
     assert(!(await add.isVisible()));
     assert.deepEqual(await page.locator(".print-sheet li").allTextContents(), original);
     console.log(`PASS ${engine}: five interfaces at doubled text and 320 px; keyboard adds/undoes and print keeps the original steps`);
+    await page.emulateMedia({ media: "screen" });
+    await checkStepFocus(page, original);
+    console.log(`PASS ${engine}: keyboard focus is retained at step boundaries and after the last removal; status DOM names the action`);
+
   } finally {
     await browser.close();
   }
