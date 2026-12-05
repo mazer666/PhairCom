@@ -40,6 +40,28 @@ class RequirementsViewsTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "without evidence"):
                     tool.render_views(self.root)
 
+    def test_placeholder_evidence_fails(self):
+        self.change_metadata(lambda data: data["COM-01"].update(status="Verified", evidence="TODO"))
+        with self.assertRaisesRegex(ValueError, "placeholder evidence"):
+            tool.render_views(self.root)
+
+    def test_unknown_milestone_fails(self):
+        self.change_metadata(lambda data: data["COM-01"].update(milestone="M9"))
+        with self.assertRaisesRegex(ValueError, "unknown milestone"):
+            tool.render_views(self.root)
+
+    def test_unknown_status_fails(self):
+        self.change_metadata(lambda data: data["COM-01"].update(status="Fertig"))
+        with self.assertRaisesRegex(ValueError, "unknown status"):
+            tool.render_views(self.root)
+
+    def test_allowed_values_and_observed_evidence_pass(self):
+        self.change_metadata(lambda data: data["COM-01"].update(milestone="M2", status="Approved"))
+        tool.render_views(self.root)
+        self.change_metadata(lambda data: data["COM-01"].update(
+            status="Verified", evidence="Commit 1234567, Chromium 158, one activation observed"))
+        tool.render_views(self.root)
+
     def test_duplicate_id_fails(self):
         file = self.root / tool.SOURCE
         content = file.read_text()

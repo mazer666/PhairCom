@@ -14,6 +14,11 @@ INDEX = PRODUCT / "REQUIREMENTS-INDEX.md"
 MATRIX = Path("docs/07-project/TRACEABILITY-MATRIX.md")
 ROW = re.compile(r"^\|\s*([A-Z]+-\d{2,})\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$", re.M)
 FIELDS = {"feature", "milestone", "area", "verification", "status", "evidence"}
+VERIFIED_STATUS = {"Verified", "Verifiziert"}
+STATUS_VALUES = {"Draft", "Approved", "Implemented", "Verified", "Verifiziert"}
+MILESTONE_VALUES = {"M1", "M2", "M3"}
+PLACEHOLDER_EVIDENCE = {"todo", "tbd", "tba", "na", "n/a", "none", "pending", "unknown",
+                        "not run", "notrun", "-", "?"}
 
 
 def read_requirements(root):
@@ -33,8 +38,16 @@ def read_requirements(root):
         feature = root / FEATURES / item["feature"]
         if not feature.is_file() or key not in feature.read_text(encoding="utf-8"):
             raise ValueError(f"{key}: missing feature or backlink")
-        if item["status"] in {"Verified", "Verifiziert"} and not item["evidence"]:
-            raise ValueError(f"{key}: verification without evidence")
+        if item["status"] not in STATUS_VALUES:
+            raise ValueError(f"{key}: unknown status {item['status']}")
+        if item["milestone"] not in MILESTONE_VALUES:
+            raise ValueError(f"{key}: unknown milestone {item['milestone']}")
+        if item["status"] in VERIFIED_STATUS:
+            evidence = (item["evidence"] or "").strip()
+            if not evidence:
+                raise ValueError(f"{key}: verification without evidence")
+            if evidence.casefold() in PLACEHOLDER_EVIDENCE:
+                raise ValueError(f"{key}: verification with placeholder evidence")
     return rows, metadata
 
 
