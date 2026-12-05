@@ -5,7 +5,7 @@
 | Area | Verified so far | Still open |
 | --- | --- | --- |
 | Browser routines | Isolated editor, explicit local save, reload, one-tap saved list, accessible keyboard and emulated touch paths, ordered A4 PDF and editable DOCX | Real phone browser, physical printing and integrated product acceptance |
-| Browser communication board | Chromium and WPE WebKit loopback: stable tiles, five themes, enlarged text, keyboard, touch emulation and a prepared restart with the origin stopped | Real iOS/Safari, screen-reader announcements and device-specific access; this prototype has visual output only |
+| Browser communication board | Chromium, WPE WebKit and [hosted Firefox](https://github.com/mazer666/PhairCom/actions/runs/47497583732): stable tiles, five themes, enlarged text, keyboard and a prepared restart with the origin stopped; touch emulation only in Chromium and WPE | Real iOS/Safari, screen-reader announcements and device-specific access; this prototype has visual output only |
 | Languages | Browser experiment: six originals in Austrian German, English, French, Italian and Spanish; independent interface and template settings; saved text unaffected | Independent fluent/use-context review, language packs and product acceptance |
 | Cloudflare | Public synthetic-data demo, clearly marked as a prototype | Publication is separate from commits. Do not assume the public instance is the repository head |
 | Android | First physical-device checks of start, PDF, local speech and a TalkBack spot check | Full access traversal, offline voice timing and printing |
