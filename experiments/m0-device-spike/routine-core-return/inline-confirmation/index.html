@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de-AT">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XnC0wKL2e/vkoHWqAVtwifeG6vOW6BoFSA5CAxyP9aA='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routinen · Löschbestätigung im Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182b2a;background:#f6f1e8;font:1rem/1.35 system-ui}
+header{position:sticky;top:0;background:#fff;padding:6px;z-index:1;border-bottom:1px solid}
+header [role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+main{max-width:38rem;margin:auto;padding:8px}button,input{font:inherit;min-height:44px;min-width:44px}
+button{color:#fff;background:#145a53;border:2px solid #145a53;border-radius:.35rem;padding:2px 6px}
+button:focus-visible,input:focus-visible{outline:3px solid #123f97;outline-offset:2px}
+button:disabled{opacity:.6} [hidden]{display:none!important}
+#resume{grid-column:1/-1;background:#fff;color:#145a53}#core-status{margin:2px 0}
+#confirmation{padding:8px;border:2px solid #862b20;margin:8px 0}
+#confirmation button{margin:2px 0}#confirm{background:#862b20;border-color:#862b20}
+input{width:100%;margin-bottom:8px}section :is(button,input){scroll-margin-top:155px}
+</style>
+<body>
+<header>
+<div role="group" aria-label="Kommunikation">
+<button id="help" type="button">Hilfe</button><button id="stop" type="button">Stopp</button>
+<button id="resume" type="button" disabled>Zum Entwurf</button>
+</div>
+<p id="core-status" role="status">Bereit</p>
+</header>
+<main>
+<h1>Routinen</h1>
+<p>Isolierter Test. Ausgaben erscheinen nur als Text.</p>
+<section aria-labelledby="draft-title"><h2 id="draft-title">Entwurf</h2>
+<label for="draft">Schritttext</label>
+<input id="draft" value="Start mittlere Ende"></section>
+<section aria-labelledby="list-title"><h2 id="list-title" tabindex="-1">Gespeicherte Testkopien</h2>
+<p id="delete-status" role="status"></p>
+<div id="saved">
+<div id="row-a"><h3>Kopie A</h3><button data-delete="a" type="button">Kopie A löschen</button></div>
+<div id="row-b"><h3>Kopie B</h3><button data-delete="b" type="button">Kopie B löschen</button></div>
+</div>
+<div id="confirmation" role="group" aria-labelledby="question" hidden>
+<p id="question"></p><button id="cancel" type="button">Abbrechen</button>
+<button id="confirm" type="button">Endgültig löschen</button>
+</div>
+</section>
+</main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const draft=byId("draft"), panel=byId("confirmation");
+const coreStatus=byId("core-status"), deleteStatus=byId("delete-status"), resume=byId("resume");
+let pending=null, bookmark=null;
+function remember(){
+  bookmark=[draft.selectionStart,draft.selectionEnd,draft.selectionDirection];
+  resume.disabled=false;
+}
+draft.addEventListener("input",remember);
+draft.addEventListener("pointerup",remember);
+draft.addEventListener("keyup",event=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(event.key))remember();});
+for(const [id,message] of [["help","Ich brauche Hilfe."],["stop","Stopp."]]){
+  byId(id).addEventListener("click",()=>coreStatus.textContent=message);
+}
+resume.addEventListener("click",()=>{
+  if(!bookmark)return;
+  draft.focus();draft.setSelectionRange(...bookmark);
+  const target=draft.getBoundingClientRect(), header=document.querySelector("header").getBoundingClientRect();
+  if(Math.min(target.bottom,innerHeight)-Math.max(target.top,header.bottom)<44)scrollBy(0,target.top-header.bottom-6);
+});
+function updateOpeners(){
+  for(const opener of document.querySelectorAll("[data-delete]"))opener.disabled=Boolean(pending);
+}
+function ignoreHeldEnter(event){if(event.key==="Enter"&&event.repeat)event.preventDefault();}
+for(const opener of document.querySelectorAll("[data-delete]")){
+  opener.addEventListener("keydown",ignoreHeldEnter);
+  opener.addEventListener("click",()=>{
+    if(pending)return;
+    const id=opener.dataset.delete, row=byId("row-"+id);
+    pending={id,opener,row};
+    row.append(panel);
+    byId("question").textContent=row.querySelector("h3").textContent+" endgültig löschen?";
+    deleteStatus.textContent="";
+    panel.hidden=false;
+    byId("cancel").focus();
+    updateOpeners();
+  });
+}
+panel.addEventListener("keydown",ignoreHeldEnter);
+function close(){
+  const target=pending;
+  pending=null;
+  panel.hidden=true;
+  updateOpeners();
+  return target;
+}
+byId("cancel").addEventListener("click",()=>{
+  const target=close();
+  if(target)target.opener.focus();
+});
+byId("confirm").addEventListener("click",()=>{
+  if(!pending)return;
+  const {id,row}=close();
+  // Keep the reusable confirmation connected before removing the pinned row.
+  byId("saved").after(panel);
+  row.remove();
+  deleteStatus.textContent=(id==="a"?"Kopie A":"Kopie B")+" gelöscht.";
+  byId("list-title").focus();
+});
+</script>
+</body>
+</html>
