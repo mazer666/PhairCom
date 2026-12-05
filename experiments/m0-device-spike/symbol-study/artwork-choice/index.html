@@ -10,6 +10,16 @@ main{width:min(100%,36rem);margin:auto;padding:clamp(.65rem,3vw,1rem);overflow-w
 legend{font-weight:700;max-inline-size:100%}p{overflow-wrap:anywhere}label{min-height:44px;display:flex;align-items:center;gap:.45rem}label span{min-inline-size:0}
 button{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:44px;margin:.25rem .4rem .25rem 0;padding:.3rem .6rem;color:#fff;background:#145a53;border:1px solid #145a53;border-radius:.45rem}
 button:disabled{background:#eee;color:#555;border-color:#aaa}:focus-visible{outline:3px solid #123f97;outline-offset:3px}.art{margin:0;font:3rem/1.1 system-ui,sans-serif}
+#print-sheet{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff;color:#000}
+  main{padding:0;margin:0;width:100%}
+  h1,main>p,fieldset,section[aria-label="Tile preview"]{display:none}
+  #print-sheet{display:block;border:0;padding:0;margin:0;background:#fff}
+  #print-art{display:block;width:24mm;height:24mm;color:#000}
+  #print-sheet h2{color:#000;margin:4mm 0 0;font:700 15pt/1.3 system-ui,sans-serif}
+}
 </style>
 <main>
 <h1>Artwork choice experiment</h1>
@@ -27,6 +37,13 @@ button:disabled{background:#eee;color:#555;border-color:#aaa}:focus-visible{outl
 <p class="art" id="picture" aria-hidden="true"></p>
 <p id="picture-text"></p>
 <p>Label: <span id="label">Example concept</span><br>Spoken text: <span id="voice">Example concept</span><br>Position: <span id="slot">1</span></p>
+</section>
+<section id="print-sheet">
+<svg id="print-art" viewBox="0 0 64 64" aria-hidden="true">
+<circle id="print-circle" cx="32" cy="32" r="23" stroke="currentColor" stroke-width="3" fill="none"/>
+</svg>
+<h2 id="print-label"></h2>
+<p id="print-note"></p>
 </section>
 </main>
 <script>
@@ -78,6 +95,11 @@ function render(){
   const current=catalog.find(a=>equal(a,saved));
   picture.textContent=current?.art??"";
   pictureText.textContent=current?.label??"Saved picture unavailable. The tile label is still available.";
+  document.querySelector("#print-circle").setAttribute("display",current?"inline":"none");
+  document.querySelector("#print-circle").setAttribute("fill",current?.id==="solid"?"currentColor":"none");
+  document.querySelector("#print-label").textContent=document.querySelector("#label").textContent;
+  document.querySelector("#print-note").textContent=current?"":"Saved picture unavailable.";
+
   for(const [id,control] of controls)control.checked=current?.id===id;
   undo.disabled=previous===undefined;
 }

@@ -19,3 +19,13 @@ The tests verify keyboard selection/undo, a stable label/voice/slot model,
 artwork and zero HTTP requests. Voice here is just an unchanged fixture text,
 not an audio test. This is not a recognition, physical device, real screen
 reader, export or production integration result.
+
+## Chromium A4 output
+
+Run `node print-smoke.cjs` with Chromium, Poppler (`pdfinfo`, `pdftotext`,
+`pdftoppm`) and Python/Pillow. It makes three local PDF files (outline,
+selected solid artwork after reopening, and saved artwork missing from
+the catalog), checks one A4 page and the exact printed wording, then
+rasterizes in grayscale and checks the artwork region. The print output
+contains no chooser or editor controls. This does not test physical printing,
+DOCX, a production symbol pack, or live deployment.
