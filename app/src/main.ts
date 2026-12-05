@@ -13,7 +13,7 @@ import { startOfflinePreparation } from "./adapters/offline.js";
 import { BrowserStore } from "./adapters/local-storage.js";
 import { BrowserSpeech } from "./adapters/speech.js";
 import { createHistory } from "./core/history.js";
-import { createPilotBoard, createStarterRoutines } from "./core/seed.js";
+import { createPilotBoards, createStarterRoutines } from "./core/seed.js";
 import type { AppState, Locale, ThemeId } from "./core/types.js";
 import { LOCALES, THEMES } from "./core/types.js";
 import { LocalStateStorage } from "./data/storage.js";
@@ -22,6 +22,8 @@ import { starterPack } from "./symbols/starter-pack.js";
 import { canEdit, protectionStatus } from "./ui/access-policy.js";
 import type { EditorAction } from "./ui/access-policy.js";
 import { focusFirst } from "./ui/accessibility.js";
+import { applyInterfaceLanguage } from "./ui/interface-language.js";
+import { INTERFACE_LOCALES } from "./ui/texts.js";
 import { currentBoard, startNavigation } from "./ui/board-navigation.js";
 import type { NavigationState } from "./ui/board-navigation.js";
 import { createBoardWorkspace } from "./ui/board-workspace.js";
@@ -61,7 +63,7 @@ const history = createHistory();
 
 function seedState(): AppState {
   return {
-    boards: [createPilotBoard()],
+    boards: createPilotBoards(),
     routines: createStarterRoutines(),
     packs: [pack],
     preferences: {
@@ -150,6 +152,7 @@ const drawBoard = createBoardWorkspace({
   state: () => state,
   notify,
   speak,
+  cancelSpeech: () => speech.cancel(),
   navigation: () => navigation,
   setNavigation: (next) => {
     navigation = next;
@@ -166,8 +169,14 @@ function render(): void {
   localeSelect.value = state.preferences.locale;
   contentLocaleSelect.value = state.preferences.contentLocale;
   themeSelect.value = state.preferences.theme;
-  renderVoiceOptions(voiceSelect, offerableVoices(speech.voices()), state.preferences.speechVoiceUri);
-  const status = protectionStatus(state.preferences);
+  applyInterfaceLanguage(document, state.preferences.locale);
+  renderVoiceOptions(
+    voiceSelect,
+    offerableVoices(speech.voices()),
+    state.preferences.speechVoiceUri,
+    state.preferences.locale,
+  );
+  const status = protectionStatus(state.preferences, state.preferences.locale);
   protectionToggle.setAttribute("aria-pressed", String(status.protected));
   protectionToggle.textContent = status.label;
   drawBoard();
@@ -177,8 +186,10 @@ function render(): void {
 
 /** Fills the lists of the settings with the known values. */
 function fillSelects(): void {
-  for (const locale of LOCALES) {
+  for (const locale of INTERFACE_LOCALES) {
     localeSelect.append(new Option(locale, locale));
+  }
+  for (const locale of LOCALES) {
     contentLocaleSelect.append(new Option(locale, locale));
   }
   for (const theme of THEMES) {
@@ -197,6 +208,7 @@ function drawHelp(): void {
       helpRole = role;
       drawHelp();
     },
+    locale: state.preferences.locale,
   });
 }
 
@@ -261,7 +273,12 @@ if (start.ok) {
 }
 render();
 window.speechSynthesis.addEventListener("voiceschanged", () => {
-  renderVoiceOptions(voiceSelect, offerableVoices(speech.voices()), state.preferences.speechVoiceUri);
+  renderVoiceOptions(
+    voiceSelect,
+    offerableVoices(speech.voices()),
+    state.preferences.speechVoiceUri,
+    state.preferences.locale,
+  );
 });
 startOfflinePreparation((status) => {
   offlineNotice.textContent = status.notice ?? OFFLINE_READY_CONFIRMATION;

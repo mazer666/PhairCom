@@ -15,6 +15,7 @@ import { createEditorController } from "./editor-controller.js";
 import { renderPrintArea, renderSteps, renderTemplates } from "./editor-view.js";
 import { drawPrintPreview } from "./print-view.js";
 import { renderSymbolResults } from "./symbol-search.js";
+import { printLanguageWarning } from "./print-language.js";
 import type { Routine } from "../core/types.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
@@ -78,22 +79,46 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
 
   /** Draws the steps of the routine that is worked on. */
   function drawSteps(): void {
-    renderSteps(stepList, selectedRoutine(), {
-      onSelectTemplate: () => undefined,
-      onCopyTemplate: editor.copyRoutine,
-      onDeleteRoutine: editor.deleteRoutine,
-      onTitleChange: editor.changeTitle,
-      onStepChange: editor.changeStep,
-      onStepMove: editor.moveStepBy,
-      onStepRemove: editor.removeStepBy,
-    });
+    renderSteps(
+      stepList,
+      selectedRoutine(),
+      {
+        onSelectTemplate: () => undefined,
+        onCopyTemplate: editor.copyRoutine,
+        onDeleteRoutine: editor.deleteRoutine,
+        onTitleChange: editor.changeTitle,
+        onStepChange: editor.changeStep,
+        onStepMove: editor.moveStepBy,
+        onStepRemove: editor.removeStepBy,
+      },
+      deps.state().preferences.locale,
+    );
   }
 
   /** Draws the print preview with the pages of the print profile (EDU-05). */
   function drawPrint(): void {
     const routine = selectedRoutine();
     renderPrintArea(printTitle, printSteps, routine);
-    drawPrintPreview(routine, printPages, printWarning);
+    drawPrintPreview(routine, printPages, printWarning, languageWarning());
+  }
+
+  /**
+   * The warning about a content that is not in the chosen content language.
+   *
+   * A routine that is only available in German is named before it is
+   * printed, so no language is mixed silently (LAN-01).
+   */
+  function languageWarning(): string | null {
+    const routine = selectedRoutine();
+    const preferences = deps.state().preferences;
+    if (routine === null) {
+      return null;
+    }
+    return printLanguageWarning({
+      interfaceLocale: preferences.locale,
+      contentLocale: preferences.contentLocale,
+      routineLocale: routine.locale,
+    });
   }
 
   /** Connects the controls with the actions. */

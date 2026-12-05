@@ -9,6 +9,8 @@
  * browser. The rendering lives in `help-view.ts`.
  */
 
+import type { TextKey } from "./texts.js";
+
 /** The role a person reads the help for. */
 export type HelpRole = "self" | "support" | "family";
 
@@ -126,4 +128,20 @@ export function helpTopic(id: string): HelpTopic | undefined {
 /** The title of a role, or a neutral text when the role is unknown. */
 export function helpRoleTitle(role: string): string {
   return HELP_ROLES.find((entry) => entry.id === role)?.title ?? "Hilfe";
+}
+
+/**
+ * The catalogue key of the title of a role (LAN-01).
+ *
+ * The chrome of the help follows the interface language, while the topics
+ * stay in the content language.
+ */
+export function helpRoleKey(role: string): TextKey {
+  if (role === "support") {
+    return "help.support";
+  }
+  if (role === "family") {
+    return "help.family";
+  }
+  return "help.self";
 }

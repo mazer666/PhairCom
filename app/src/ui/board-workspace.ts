@@ -7,7 +7,14 @@
  */
 
 import { announcePosition } from "./accessibility.js";
-import { announceNavigation, closeSubBoard, currentBoard, goHome, openSubBoard } from "./board-navigation.js";
+import {
+  announceNavigation,
+  closeSubBoard,
+  currentBoard,
+  goHome,
+  openBoardById,
+  openSubBoard,
+} from "./board-navigation.js";
 import type { NavigationState } from "./board-navigation.js";
 import { renderBoard } from "./board-view.js";
 import {
@@ -39,6 +46,8 @@ export interface BoardWorkspaceDeps {
   notify(message: string): void;
   /** Speaks a text with the chosen local voice. */
   speak(text: string): void;
+  /** Stops the running output without changing the board (COM-09). */
+  cancelSpeech(): void;
   /** The board that is shown and the boards that were opened before it. */
   navigation(): NavigationState;
   /** Takes over a new navigation. */
@@ -142,7 +151,8 @@ export function createBoardWorkspace(deps: BoardWorkspaceDeps): () => void {
     }
     renderBoard(boardGrid, board, {
       onActivate: onCellActivate,
-      onOpenBoard: () => applyNavigation(openSubBoard(deps.state(), deps.navigation(), board.id)),
+      onOpenBoard: (destinationBoardId) =>
+        applyNavigation(openBoardById(deps.state(), deps.navigation(), destinationBoardId)),
     });
     // The name of the board names the visible cells, so a screen reader learns
     // the same content that the board shows (ACC-01).
@@ -167,6 +177,9 @@ export function createBoardWorkspace(deps: BoardWorkspaceDeps): () => void {
     element<HTMLButtonElement>("sentence-clear").addEventListener("click", () => {
       sentence = clearSentence(sentence);
       sentenceTextNode.textContent = sentenceText(sentence);
+    });
+    element<HTMLButtonElement>("cancel-speech").addEventListener("click", () => {
+      deps.cancelSpeech();
     });
     boardGrid.addEventListener("focusin", onBoardFocus);
   }

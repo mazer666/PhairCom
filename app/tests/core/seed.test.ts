@@ -7,6 +7,7 @@ import {
   PILOT_TILE_SEED,
   STARTER_ROUTINE_SEED,
   createPilotBoard,
+  createPilotBoards,
   createStarterRoutines,
   type CommunicationIntent,
 } from "../../src/core/seed.js";
@@ -105,8 +106,26 @@ test("the pilot content is synthetic and free of personal data", () => {
   assert.equal(
     PILOT_TILE_SEED.filter((seed) => !CORE_UTTERANCES.includes(seed.label as never)).length,
     12,
-    "twelve filler utterances fill the rest of the grid",
+    "twelve cells fill the rest of the grid: eleven filler utterances and one navigation cell",
   );
+  assert.equal(
+    PILOT_TILE_SEED.filter((seed) => seed.destinationBoardId !== undefined).length,
+    1,
+    "one cell opens the choice board instead of speaking",
+  );
+});
+
+test("the choice board is reachable and leads back to the home board (COM-05, GEN-04)", () => {
+  const boards = createPilotBoards();
+  const home = boards[0];
+  const choice = boards[1];
+
+  assert.ok(home !== undefined && choice !== undefined, "the pilot has two boards");
+  const opener = home.tiles.find((tile) => tile.destinationBoardId === choice.id);
+  assert.ok(opener !== undefined, "the home board opens the choice board");
+  const wayBack = choice.tiles.find((tile) => tile.destinationBoardId === home.id);
+  assert.ok(wayBack !== undefined, "the choice board leads back to the home board");
+  assert.deepEqual(missingCoreUtterances(home), [], "the core utterances stay reachable");
 });
 
 test("the starter routines are short, age neutral and in de-AT (EDU-04)", () => {

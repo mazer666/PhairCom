@@ -5,8 +5,9 @@
  * system Chromium. Every check names the requirement it belongs to, and the
  * script exits non-zero on the first failure.
  *
- * The checks live in `checks-board.mjs` (board and local data) and
- * `checks-editor.mjs` (preparation workspace), so every file stays small.
+ * The checks live in `checks-board.mjs` (board and local data),
+ * `checks-editor.mjs` (preparation workspace) and `checks-language.mjs`
+ * (interface language), so every file stays small.
  *
  * Usage: npm run build && npm run test:browser
  */
@@ -19,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { boardChecks } from "./checks-board.mjs";
 import { editorChecks } from "./checks-editor.mjs";
+import { languageChecks } from "./checks-language.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
 
@@ -77,7 +79,7 @@ async function main() {
     await page.goto("http://127.0.0.1:" + port + "/");
     await page.waitForSelector("#board-grid .tile");
 
-    for (const item of [...boardChecks(), ...editorChecks()]) {
+    for (const item of [...boardChecks(), ...editorChecks(), ...languageChecks()]) {
       try {
         await item.fn(page, context);
         console.log("ok   " + item.id + " · " + item.name);

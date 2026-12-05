@@ -15,6 +15,7 @@ import {
   replaceBoardCell,
   showBoardCell,
 } from "./board-editor.js";
+import { text } from "./texts.js";
 import type { AppState, Board, Tile } from "../core/types.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
@@ -39,6 +40,7 @@ export function createCellEditor(deps: WorkspaceDeps): () => void {
   const cellSelect = element<HTMLSelectElement>("cell-select");
   const cellLabel = element<HTMLInputElement>("cell-label");
   const cellSpeech = element<HTMLInputElement>("cell-speech");
+  const cellTarget = element<HTMLSelectElement>("cell-target");
   const toggleCellButton = element<HTMLButtonElement>("toggle-cell");
   const undoButton = element<HTMLButtonElement>("undo-edit");
 
@@ -82,8 +84,57 @@ export function createCellEditor(deps: WorkspaceDeps): () => void {
     const tile = selectedCell();
     cellLabel.value = tile?.label ?? "";
     cellSpeech.value = tile?.speechText ?? "";
-    toggleCellButton.textContent = tile?.hidden === true ? "Feld einblenden" : "Feld ausblenden";
+    const locale = deps.state().preferences.locale;
+    toggleCellButton.textContent = text(
+      tile?.hidden === true ? "button.toggleCellShow" : "button.toggleCellHide",
+      locale,
+    );
     undoButton.disabled = !deps.history().canUndo();
+    drawTargets(board, tile);
+  }
+
+  /**
+   * Fills the list of the free cells of the board.
+   *
+   * Only free cells are offered, because a cell that is occupied cannot be
+   * the target of a move (COM-02).
+   */
+  function drawTargets(board: Board | undefined, tile: Tile | null): void {
+    const previous = cellTarget.value;
+    cellTarget.replaceChildren();
+    if (board === undefined) {
+      return;
+    }
+    for (const position of freeCells(board, tile)) {
+      const option = document.createElement("option");
+      option.value = slotIdOf(board, position);
+      option.textContent = option.value;
+      cellTarget.append(option);
+    }
+    if (cellTarget.querySelector('[value="' + previous + '"]') !== null) {
+      cellTarget.value = previous;
+    }
+  }
+
+  /**
+   * The free cells of the board, in the order of the grid.
+   *
+   * The cell of the selected tile is not free: moving a cell onto its own
+   * place would change nothing, so it is not offered as a target (COM-02).
+   */
+  function freeCells(board: Board, _tile: Tile | null): { row: number; column: number }[] {
+    const free: { row: number; column: number }[] = [];
+    for (let row = 0; row < board.rows; row += 1) {
+      for (let column = 0; column < board.columns; column += 1) {
+        const occupied = board.tiles.some(
+          (entry) => entry.position.row === row && entry.position.column === column,
+        );
+        if (!occupied) {
+          free.push({ row, column });
+        }
+      }
+    }
+    return free;
   }
 
   /** Writes the new content of the selected cell. */
@@ -115,22 +166,34 @@ export function createCellEditor(deps: WorkspaceDeps): () => void {
     );
   }
 
-  /** Moves the selected cell to the first free cell of the board (COM-02). */
+  /** Moves the selected cell to the chosen free cell of the board (COM-02). */
   function moveCell(): void {
     const board = deps.currentBoard();
     const tile = selectedCell();
     if (board === undefined || tile === null) {
       return;
     }
-    const target = firstFreeCell(board);
+    const target = chosenTarget(board);
     if (target === null) {
       deps.notify("Auf diesem Board gibt es keine freie Zelle.");
       return;
     }
-    if (!deps.confirm("Soll das Feld \"" + tile.label + "\" auf die freie Zelle verschoben werden?")) {
+    if (!deps.confirm("Soll das Feld \"" + tile.label + "\" auf die Zelle " + cellTarget.value + " verschoben werden?")) {
       return;
     }
     applyEdit(() => moveBoardCell(deps.state(), board.id, tile.id, target));
+  }
+
+  /** The free cell that the person chose, or the first one. */
+  function chosenTarget(board: Board): { row: number; column: number } | null {
+    const free = freeCells(board, selectedCell());
+    const chosen = free.find((position) => slotIdOf(board, position) === cellTarget.value);
+    return chosen ?? free[0] ?? null;
+  }
+
+  /** The slot id of a position on the board. */
+  function slotIdOf(board: Board, position: { row: number; column: number }): string {
+    return "K-" + String(position.row * board.columns + position.column + 1).padStart(2, "0");
   }
 
   /** Removes the selected cell after a confirmation (EDU-04). */
@@ -169,21 +232,6 @@ export function createCellEditor(deps: WorkspaceDeps): () => void {
     }
     deps.update(result.state);
     deps.notify("Rückgängig: " + result.label);
-  }
-
-  /** The first free cell of the board, in the order of the grid. */
-  function firstFreeCell(board: Board): { row: number; column: number } | null {
-    for (let row = 0; row < board.rows; row += 1) {
-      for (let column = 0; column < board.columns; column += 1) {
-        const occupied = board.tiles.some(
-          (tile) => tile.position.row === row && tile.position.column === column,
-        );
-        if (!occupied) {
-          return { row, column };
-        }
-      }
-    }
-    return null;
   }
 
   /** Connects the controls with the actions. */

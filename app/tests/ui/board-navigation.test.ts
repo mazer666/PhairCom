@@ -12,14 +12,13 @@ import {
   hasReturnPathToHome,
   homeBoardOf,
   missingCoreUtterances,
-  movedSlots,
+  openBoardById,
   openSubBoard,
   resolveReturnPathTo,
   returnPathStatus,
-  slotsUnchanged,
-  slotSnapshot,
   startNavigation,
 } from "../../src/ui/board-navigation.js";
+import { movedSlots, slotsUnchanged, slotSnapshot } from "../../src/ui/board-layout.js";
 import type { NavigationResult, NavigationState } from "../../src/ui/board-navigation.js";
 import type { AppState, Board, Tile } from "../../src/core/types.js";
 
@@ -159,6 +158,23 @@ test("a board with a return path is reported as such", () => {
 test("an unknown board has no return path (negative case)", () => {
   assert.equal(hasReturnPathToHome(defaultState(), "board.ghost"), false);
   assert.equal(resolveReturnPathTo(defaultState(), "board.ghost"), null);
+});
+
+test("a board is opened by its id and the path keeps the board it came from", () => {
+  const navigation = allowed(openBoardById(defaultState(), homeNavigation(), SUB_ID));
+  assert.equal(navigation.boardId, SUB_ID);
+  assert.deepEqual(navigation.path, [HOME_ID], "the way back leads to the home board");
+});
+
+test("an unknown board id is refused when it is opened by its id (negative case)", () => {
+  const reason = refused(openBoardById(defaultState(), homeNavigation(), "board.unknown"));
+  assert.equal(reason, NAVIGATION_REASONS.unknownBoard);
+});
+
+test("a board without a return path is refused when it is opened by its id (negative case)", () => {
+  const trap = board("board.trap", "Falle", [tile("K-01", "Nein", 0, 0)]);
+  const reason = refused(openBoardById(state(homeBoard(), trap), homeNavigation(), "board.trap"));
+  assert.equal(reason, NAVIGATION_REASONS.noReturnPath);
 });
 
 test("closing a sub-board shows the board it was opened from", () => {

@@ -5,6 +5,7 @@
  * action is available without drag and drop (EDU-01).
  */
 
+import { text } from "./texts.js";
 import type { Routine } from "../core/types.js";
 
 export interface EditorHandlers {
@@ -50,6 +51,7 @@ export function renderSteps(
   list: HTMLOListElement,
   routine: Routine | null,
   handlers: EditorHandlers,
+  locale: string,
 ): void {
   list.replaceChildren();
   if (routine === null) {
@@ -62,28 +64,28 @@ export function renderSteps(
     const field = document.createElement("input");
     field.type = "text";
     field.value = step.text;
-    field.setAttribute("aria-label", "Schritttext");
+    field.setAttribute("aria-label", text("label.stepText", locale));
     field.addEventListener("change", () => {
       handlers.onStepChange(step.id, field.value);
     });
 
     const up = document.createElement("button");
     up.type = "button";
-    up.textContent = "Nach oben";
+    up.textContent = text("button.stepUp", locale);
     up.addEventListener("click", () => {
       handlers.onStepMove(step.id, -1);
     });
 
     const down = document.createElement("button");
     down.type = "button";
-    down.textContent = "Nach unten";
+    down.textContent = text("button.stepDown", locale);
     down.addEventListener("click", () => {
       handlers.onStepMove(step.id, 1);
     });
 
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.textContent = "Entfernen";
+    remove.textContent = text("button.stepRemove", locale);
     remove.addEventListener("click", () => {
       handlers.onStepRemove(step.id);
     });

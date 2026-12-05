@@ -11,6 +11,9 @@
  * `core/board.ts` (`homeBoardId`). The rules of the domain are reused
  * from there, so the navigation cannot drift away from the board rules.
  *
+ * The comparison of the places of two boards lives in `board-layout.ts`,
+ * because it answers a different question than the navigation.
+ *
  * Nothing is mutated. Every function returns new values, so the caller can
  * keep the old navigation state for an undo.
  */
@@ -125,6 +128,28 @@ export function openSubBoard(
     return refuse(NAVIGATION_REASONS.noReturnPath);
   }
   const path = [...navigation.path, board.id].slice(-MAX_NAVIGATION_PATH);
+  return succeed({ boardId: target.id, path });
+}
+
+/**
+ * Opens a board by its id.
+ *
+ * The board must exist in the state and must be able to reach the home
+ * board, so the way back always exists (COM-05, GEN-04).
+ */
+export function openBoardById(
+  state: AppState,
+  navigation: NavigationState,
+  boardId: string,
+): NavigationResult {
+  const target = findBoard(state, boardId);
+  if (target === null) {
+    return refuse(NAVIGATION_REASONS.unknownBoard);
+  }
+  if (!hasReturnPathToHome(state, target.id)) {
+    return refuse(NAVIGATION_REASONS.noReturnPath);
+  }
+  const path = [...navigation.path, navigation.boardId].slice(-MAX_NAVIGATION_PATH);
   return succeed({ boardId: target.id, path });
 }
 
@@ -256,41 +281,4 @@ export function coreUtteranceGaps(state: AppState): CoreUtteranceGap[] {
   }));
 }
 
-/** One cell of a board with its fixed place. */
-export interface SlotSnapshot {
-  id: string;
-  row: number;
-  column: number;
-}
 
-/** The cells of a board with their places; the order follows the board. */
-export function slotSnapshot(board: Board): SlotSnapshot[] {
-  return board.tiles.map((tile) => ({
-    id: tile.id,
-    row: tile.position.row,
-    column: tile.position.column,
-  }));
-}
-
-/** The cells that changed their place between two versions of a board. */
-export function movedSlots(before: Board, after: Board): SlotSnapshot[] {
-  const moved: SlotSnapshot[] = [];
-  for (const tile of before.tiles) {
-    const other = after.tiles.find((entry) => entry.id === tile.id);
-    if (other === undefined) {
-      continue;
-    }
-    if (other.position.row !== tile.position.row || other.position.column !== tile.position.column) {
-      moved.push({ id: tile.id, row: tile.position.row, column: tile.position.column });
-    }
-  }
-  return moved;
-}
-
-/**
- * True when no cell changed its place. New cells may be added, they get
- * their own place and never move a familiar cell (COM-02, COM-05).
- */
-export function slotsUnchanged(before: Board, after: Board): boolean {
-  return movedSlots(before, after).length === 0;
-}

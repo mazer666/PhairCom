@@ -56,5 +56,25 @@ export function editorChecks() {
   await page.click("#restore-cancel");
   assert.ok(await page.locator("#restore-decision").isHidden(), "the decision bar closes again");
     }},
+
+    { id: "EDU-01", name: "a cell moves to the chosen free cell and can be taken back", fn: async (page) => {
+      await page.click("#open-communicate");
+      await page.getByRole("button", { name: "Auswahl", exact: true }).first().click();
+      await page.click("#open-prepare");
+      await ensureUnprotected(page);
+      await page.selectOption("#cell-select", "K-01");
+      const target = await page.locator("#cell-target option").first().getAttribute("value");
+      assert.ok(target !== null, "the board has a free cell");
+      await page.selectOption("#cell-target", target);
+      page.once("dialog", (dialog) => dialog.accept());
+      await page.click("#move-cell");
+      const moved = await page.locator("#cell-select option").evaluateAll((elements) => elements.map((element) => element.value));
+      assert.ok(moved.includes(target), "the cell is on the chosen cell");
+      await page.click("#undo-edit");
+      const restored = await page.locator("#cell-select option").evaluateAll((elements) => elements.map((element) => element.value));
+      assert.ok(restored.includes("K-01"), "the change was taken back");
+      await page.click("#open-communicate");
+      await page.getByRole("button", { name: "Zurück", exact: true }).first().click();
+    } },
   ];
 }

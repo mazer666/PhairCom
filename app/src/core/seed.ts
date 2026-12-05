@@ -13,6 +13,9 @@ import type { Board, Locale, Routine } from "./types.js";
 /** Id of the pilot home board. It is the first board of the seeded state. */
 export const PILOT_BOARD_ID = "board.pilot.start";
 
+/** Id of the choice board that the home board opens (COM-05). */
+export const PILOT_CHOICE_BOARD_ID = "board.pilot.auswahl";
+
 /** Locale of the pilot content. */
 export const PILOT_LOCALE: Locale = "de-AT";
 
@@ -30,6 +33,8 @@ export interface SeedTile {
   label: string;
   /** Set for the utterances that carry one of the five intents (COM-05). */
   intent?: CommunicationIntent;
+  /** Set for a cell that opens another board instead of speaking (COM-05). */
+  destinationBoardId?: string;
 }
 
 /**
@@ -50,9 +55,24 @@ export const PILOT_TILE_SEED: readonly SeedTile[] = [
   { slot: "K-11", label: "Ich finde das gut", intent: "commenting" },
   { slot: "K-12", label: "Das gefällt mir nicht", intent: "rejecting" },
   { slot: "K-13", label: "Ich meine das anders", intent: "correcting" },
-  { slot: "K-14", label: "Später" },
+  { slot: "K-14", label: "Auswahl", destinationBoardId: PILOT_CHOICE_BOARD_ID },
   { slot: "K-15", label: "Noch einmal" },
   { slot: "K-16", label: "Fertig" },
+];
+
+/**
+ * The choice board of the pilot (COM-05).
+ *
+ * The home board opens it with the cell "Auswahl"; the cell "Zurück" leads
+ * back to the home board, so the way back always exists (GEN-04).
+ */
+export const PILOT_CHOICE_TILE_SEED: readonly SeedTile[] = [
+  { slot: "K-01", label: "Ja" },
+  { slot: "K-02", label: "Nein" },
+  { slot: "K-03", label: "Bitte" },
+  { slot: "K-04", label: "Danke" },
+  { slot: "K-05", label: "Ich will" },
+  { slot: "K-06", label: "Zurück", destinationBoardId: PILOT_BOARD_ID },
 ];
 
 export interface StarterRoutineSeed {
@@ -98,9 +118,36 @@ export function createPilotBoard(): Board {
     rows: PILOT_GRID.rows,
     tiles: PILOT_TILE_SEED.map((seed) => ({
       label: seed.label,
+      ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
       position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
     })),
   });
+}
+
+/** The choice board that the home board opens (COM-05). */
+export function createPilotChoiceBoard(): Board {
+  return createBoard({
+    id: PILOT_CHOICE_BOARD_ID,
+    title: "Auswahl",
+    locale: PILOT_LOCALE,
+    columns: PILOT_GRID.columns,
+    rows: PILOT_GRID.rows,
+    tiles: PILOT_CHOICE_TILE_SEED.map((seed) => ({
+      label: seed.label,
+      ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
+      position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
+    })),
+  });
+}
+
+/**
+ * The boards of the pilot, in the order the state holds them.
+ *
+ * The first board is the home board that every other board returns to
+ * (GEN-04); the choice board is opened from it (COM-05).
+ */
+export function createPilotBoards(): Board[] {
+  return [createPilotBoard(), createPilotChoiceBoard()];
 }
 
 /** The starter routines of the pilot, in de-AT (EDU-04). */

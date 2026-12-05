@@ -6,19 +6,26 @@
  * the board has to work without sound.
  */
 
+import { text } from "./texts.js";
 import type { SpeechVoiceInfo } from "../core/ports.js";
 
-/** Fills the selection with the offerable voices. */
+/**
+ * Fills the selection with the offerable voices.
+ *
+ * The empty entry comes from the text catalogue, so it follows the interface
+ * language (LAN-01).
+ */
 export function renderVoiceOptions(
   select: HTMLSelectElement,
   voices: SpeechVoiceInfo[],
   selectedUri: string | undefined,
+  locale: string,
 ): void {
   const previous = selectedUri ?? select.value;
   select.replaceChildren();
   const empty = document.createElement("option");
   empty.value = "";
-  empty.textContent = "Keine Stimme";
+  empty.textContent = text("voice.none", locale);
   select.append(empty);
   for (const voice of voices) {
     const option = document.createElement("option");

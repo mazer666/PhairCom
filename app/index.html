@@ -8,146 +8,151 @@
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
-    <a class="skip-link" href="#workspace-communicate">Zum Inhalt springen</a>
+    <a class="skip-link" href="#workspace-communicate" data-i18n="skipLink">Zum Inhalt springen</a>
 
     <header class="app-header">
-      <h1 class="app-title">PhairCom</h1>
+      <h1 class="app-title" data-i18n="app.title">PhairCom</h1>
       <div class="app-controls">
         <label class="control">
-          <span>Sprache</span>
+          <span data-i18n="control.locale">Sprache</span>
           <select id="ui-locale"></select>
         </label>
         <label class="control">
-          <span>Inhaltssprache</span>
+          <span data-i18n="control.contentLocale">Inhaltssprache</span>
           <select id="content-locale"></select>
         </label>
         <label class="control">
-          <span>Design</span>
+          <span data-i18n="control.theme">Design</span>
           <select id="ui-theme"></select>
         </label>
         <label class="control">
-          <span>Stimme</span>
+          <span data-i18n="control.voice">Stimme</span>
           <select id="voice-select"></select>
         </label>
-        <button type="button" id="toggle-protection" aria-pressed="false">Editor schützen</button>
-        <button type="button" id="open-help">Hilfe öffnen</button>
+        <button type="button" id="toggle-protection" aria-pressed="false" data-i18n="button.protect">Editor schützen</button>
+        <button type="button" id="open-help" data-i18n="button.help">Hilfe öffnen</button>
       </div>
     </header>
 
-    <nav class="app-navigation" aria-label="Arbeitsbereiche">
-      <button type="button" id="open-communicate" aria-current="page">Kommunizieren</button>
-      <button type="button" id="open-prepare">Vorbereiten</button>
+    <nav class="app-navigation" aria-label="Arbeitsbereiche" data-i18n-aria="nav.label">
+      <button type="button" id="open-communicate" aria-current="page" data-i18n="nav.communicate">Kommunizieren</button>
+      <button type="button" id="open-prepare" data-i18n="nav.prepare">Vorbereiten</button>
     </nav>
 
     <p id="app-notice" class="notice" role="status" aria-live="polite" hidden></p>
-    <section id="help-panel" class="help-panel" aria-label="Hilfe" hidden></section>
+    <section id="help-panel" class="help-panel" aria-label="Hilfe" data-i18n-aria="help.title" hidden></section>
     <p id="offline-notice" class="notice notice-offline" role="status" aria-live="polite" hidden></p>
     <div id="restore-decision" class="restore-decision" hidden>
       <p id="restore-text" class="notice"></p>
       <div class="editor-actions">
-        <button type="button" id="restore-keep">Alles behalten</button>
-        <button type="button" id="restore-replace">Genannte ersetzen</button>
-        <button type="button" id="restore-cancel">Abbrechen</button>
+        <button type="button" id="restore-keep" data-i18n="restore.keep">Alles behalten</button>
+        <button type="button" id="restore-replace" data-i18n="restore.replace">Genannte ersetzen</button>
+        <button type="button" id="restore-cancel" data-i18n="restore.cancel">Abbrechen</button>
       </div>
     </div>
 
     <main id="workspace-communicate" class="workspace" aria-label="Kommunikationstafel">
-      <h2 class="visually-hidden">Aktive Tafel</h2>
+      <h2 class="visually-hidden" data-i18n="board.title">Aktive Tafel</h2>
       <p id="board-position" class="board-position" aria-live="polite"></p>
       <div id="board-grid" class="board-grid" role="group" aria-label="Tafel"></div>
       <div class="sentence-bar" id="sentence-bar">
         <p id="sentence-text" class="sentence-text" aria-live="polite"></p>
         <div class="sentence-actions">
-          <button type="button" id="sentence-speak">Sprechen</button>
-          <button type="button" id="sentence-undo">Rückgängig</button>
-          <button type="button" id="sentence-clear">Leeren</button>
+          <button type="button" id="sentence-speak" data-i18n="sentence.speak">Sprechen</button>
+          <button type="button" id="sentence-undo" data-i18n="sentence.undo">Rückgängig</button>
+          <button type="button" id="sentence-clear" data-i18n="sentence.clear">Leeren</button>
+          <button type="button" id="cancel-speech" data-i18n="button.cancelSpeech">Ausgabe abbrechen</button>
         </div>
       </div>
-      <button type="button" id="back-one" class="return-home">Eine Tafel zurück</button>
-      <button type="button" id="return-home" class="return-home">Zurück zur Haupttafel</button>
+      <button type="button" id="back-one" class="return-home" data-i18n="button.backOne">Eine Tafel zurück</button>
+      <button type="button" id="return-home" class="return-home" data-i18n="button.home">Zurück zur Haupttafel</button>
     </main>
 
     <main id="workspace-prepare" class="workspace" aria-label="Vorbereiten" hidden>
-      <h2>Routinen und Vorlagen</h2>
+      <h2 data-i18n="prepare.title">Routinen und Vorlagen</h2>
 
-      <section class="editor-section" aria-label="Vorlagenbibliothek">
+      <section class="editor-section" aria-label="Vorlagenbibliothek" data-i18n-aria="section.templateLibrary">
         <label class="control">
-          <span>Vorlage aus der Bibliothek</span>
+          <span data-i18n="label.templateLibrary">Vorlage aus der Bibliothek</span>
           <select id="template-library"></select>
         </label>
         <p id="template-hint" class="template-hint"></p>
-        <button type="button" id="load-template">Vorlage hinzufügen</button>
+        <button type="button" id="load-template" data-i18n="button.loadTemplate">Vorlage hinzufügen</button>
       </section>
 
       <section class="editor-section">
         <label class="control">
-          <span>Vorlage</span>
+          <span data-i18n="label.template">Vorlage</span>
           <select id="template-select"></select>
         </label>
         <div class="editor-actions">
-          <button type="button" id="copy-template">Kopie anlegen</button>
-          <button type="button" id="delete-routine">Kopie löschen</button>
-          <button type="button" id="return-to-board">Tafel verwenden</button>
+          <button type="button" id="copy-template" data-i18n="button.copy">Kopie anlegen</button>
+          <button type="button" id="delete-routine" data-i18n="button.delete">Kopie löschen</button>
+          <button type="button" id="return-to-board" data-i18n="button.useBoard">Tafel verwenden</button>
         </div>
       </section>
 
       <label class="control">
-        <span>Titel</span>
+        <span data-i18n="label.routineTitle">Titel</span>
         <input id="routine-title" type="text" autocomplete="off" />
       </label>
 
       <ol id="step-list" class="step-list"></ol>
 
       <div class="editor-actions">
-        <button type="button" id="add-step">Schritt hinzufügen</button>
-        <button type="button" id="save-routine">Speichern</button>
-        <button type="button" id="print-routine">Drucken</button>
-        <button type="button" id="export-docx">Word-Datei exportieren</button>
-        <button type="button" id="export-backup">Sicherung exportieren</button>
-        <button type="button" id="export-package">Tafel als Datei exportieren</button>
-        <button type="button" id="reset-app">Gerät zurücksetzen</button>
+        <button type="button" id="add-step" data-i18n="button.addStep">Schritt hinzufügen</button>
+        <button type="button" id="save-routine" data-i18n="button.save">Speichern</button>
+        <button type="button" id="print-routine" data-i18n="button.print">Drucken</button>
+        <button type="button" id="export-docx" data-i18n="button.exportDocx">Word-Datei exportieren</button>
+        <button type="button" id="export-backup" data-i18n="button.exportBackup">Sicherung exportieren</button>
+        <button type="button" id="export-package" data-i18n="button.exportPackage">Tafel als Datei exportieren</button>
+        <button type="button" id="reset-app" data-i18n="button.reset">Gerät zurücksetzen</button>
         <label class="control">
-          <span>Sicherung importieren</span>
+          <span data-i18n="label.importBackup">Sicherung importieren</span>
           <input id="import-backup" type="file" accept=".phy,application/json" />
         </label>
         <label class="control">
-          <span>Tafel oder Routine importieren</span>
+          <span data-i18n="label.importPackage">Tafel oder Routine importieren</span>
           <input id="import-package" type="file" accept=".phy,application/json" />
         </label>
       </div>
 
-      <section class="editor-section" aria-label="Tafel bearbeiten">
+      <section class="editor-section" aria-label="Tafel bearbeiten" data-i18n-aria="section.boardEditor">
         <label class="control">
-          <span>Feld der Tafel</span>
+          <span data-i18n="label.cell">Feld der Tafel</span>
           <select id="cell-select"></select>
         </label>
         <label class="control">
-          <span>Beschriftung</span>
+          <span data-i18n="label.cellLabel">Beschriftung</span>
           <input id="cell-label" type="text" autocomplete="off" />
         </label>
         <label class="control">
-          <span>Sprachtext</span>
+          <span data-i18n="label.cellSpeech">Sprachtext</span>
           <input id="cell-speech" type="text" autocomplete="off" />
         </label>
+        <label class="control">
+          <span data-i18n="label.moveTarget">Zielzelle</span>
+          <select id="cell-target"></select>
+        </label>
         <div class="editor-actions">
-          <button type="button" id="apply-cell">Änderung übernehmen</button>
+          <button type="button" id="apply-cell" data-i18n="button.applyCell">Änderung übernehmen</button>
           <button type="button" id="toggle-cell">Feld ausblenden</button>
-          <button type="button" id="move-cell">Feld verschieben</button>
-          <button type="button" id="remove-cell">Feld entfernen</button>
-          <button type="button" id="add-cell">Feld hinzufügen</button>
-          <button type="button" id="undo-edit">Änderung zurücknehmen</button>
+          <button type="button" id="move-cell" data-i18n="button.moveCell">Feld verschieben</button>
+          <button type="button" id="remove-cell" data-i18n="button.removeCell">Feld entfernen</button>
+          <button type="button" id="add-cell" data-i18n="button.addCell">Feld hinzufügen</button>
+          <button type="button" id="undo-edit" data-i18n="button.undo">Änderung zurücknehmen</button>
         </div>
       </section>
 
-      <section class="editor-section" aria-label="Symbole suchen">
+      <section class="editor-section" aria-label="Symbole suchen" data-i18n-aria="section.symbols">
         <label class="control">
-          <span>Symbol suchen</span>
-          <input id="symbol-search" type="search" autocomplete="off" placeholder="z. B. Jause" />
+          <span data-i18n="label.symbolSearch">Symbol suchen</span>
+          <input id="symbol-search" type="search" autocomplete="off" placeholder="z. B. Jause" data-i18n-placeholder="symbol.placeholder" />
         </label>
         <ul id="symbol-results" class="symbol-results"></ul>
       </section>
 
-      <section id="print-area" class="print-area" aria-label="Druckvorschau">
+      <section id="print-area" class="print-area" aria-label="Druckvorschau" data-i18n-aria="section.print">
         <p id="print-warning" class="notice" role="status" hidden></p>
         <h3 id="print-title"></h3>
         <ol id="print-steps" class="print-steps"></ol>

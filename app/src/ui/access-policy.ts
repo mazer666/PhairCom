@@ -15,6 +15,7 @@
  *   exists. A path without evidence is never described as available (ACC-02).
  */
 
+import { text } from "./texts.js";
 import type { Preferences } from "../core/types.js";
 
 /** The actions of the preparation workspace and of the board. */
@@ -100,11 +101,19 @@ export function canEdit(preferences: Preferences, action: EditorAction): Decisio
   return { allowed: true, reason: null };
 }
 
-/** The state of the protection as shown on the toggle. */
-export function protectionStatus(preferences: Preferences): ProtectionStatus {
+/**
+ * The state of the protection as shown on the toggle.
+ *
+ * The label comes from the text catalogue, so it follows the interface
+ * language (LAN-01).
+ */
+export function protectionStatus(preferences: Preferences, locale: string): ProtectionStatus {
   return {
     protected: preferences.protectedEditor,
-    label: preferences.protectedEditor ? "Geschützt" : "Selbstverwaltet",
+    label: text(
+      preferences.protectedEditor ? "button.protectProtected" : "button.protectSelf",
+      locale,
+    ),
   };
 }
 

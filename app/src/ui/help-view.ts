@@ -7,13 +7,16 @@
  */
 
 import type { HelpRole, HelpTopic } from "./help.js";
-import { helpForRole, helpRoleTitle } from "./help.js";
+import { helpForRole, helpRoleKey } from "./help.js";
+import { text } from "./texts.js";
 
 export interface HelpViewOptions {
   /** Called when the person closes the help. */
   onClose(): void;
   /** Called when the person picks another role. */
   onRole(role: HelpRole): void;
+  /** The interface language of the chrome of the help (LAN-01). */
+  locale: string;
 }
 
 /**
@@ -30,17 +33,17 @@ export function renderHelp(
   container.replaceChildren();
 
   const heading = document.createElement("h2");
-  heading.textContent = "Hilfe";
+  heading.textContent = text("help.title", options.locale);
   container.append(heading);
 
   const roles = document.createElement("div");
   roles.className = "help-roles";
   roles.setAttribute("role", "group");
-  roles.setAttribute("aria-label", "Rolle wählen");
+  roles.setAttribute("aria-label", text("help.roleLabel", options.locale));
   for (const role of ["self", "support", "family"] as const) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = helpRoleTitle(role);
+    button.textContent = text(helpRoleKey(role), options.locale);
     button.addEventListener("click", () => options.onRole(role));
     roles.append(button);
   }
@@ -68,7 +71,7 @@ export function renderHelp(
 
   const close = document.createElement("button");
   close.type = "button";
-  close.textContent = "Hilfe schließen";
+  close.textContent = text("help.close", options.locale);
   close.addEventListener("click", () => options.onClose());
   container.append(close);
 }

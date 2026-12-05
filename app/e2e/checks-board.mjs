@@ -168,5 +168,38 @@ export function boardChecks() {
   const text = await page.locator("#board-position").innerText();
   assert.match(text, /Zelle 1, 3: Hilfe/);
     }},
+
+    { id: "COM-05", name: "a cell opens the choice board and the way back leads home", fn: async (page) => {
+      await page.click("#open-communicate");
+      await page.getByRole("button", { name: "Auswahl", exact: true }).first().click();
+      await page.waitForFunction(() => document.querySelectorAll("#board-grid .tile").length === 6);
+      assert.match(await page.getAttribute("#board-grid", "aria-label"), /Auswahl/, "the board announces itself");
+      await page.getByRole("button", { name: "Zurück", exact: true }).first().click();
+      await page.waitForFunction(() => document.querySelectorAll("#board-grid .tile").length === 16);
+      assert.equal(await page.locator("#board-grid .tile").count(), 16, "the home board is shown again");
+    } },
+
+    { id: "COM-03", name: "the sentence bar speaks, undoes and clears itself", fn: async (page) => {
+      await page.click("#open-communicate");
+      await page.click("#sentence-clear");
+      await page.getByRole("button", { name: "Ja", exact: true }).first().click();
+      assert.equal(await page.locator("#sentence-text").innerText(), "Ja");
+      await page.getByRole("button", { name: "Nein", exact: true }).first().click();
+      assert.equal(await page.locator("#sentence-text").innerText(), "Ja Nein");
+      await page.click("#sentence-undo");
+      assert.equal(await page.locator("#sentence-text").innerText(), "Ja");
+      await page.click("#sentence-clear");
+      assert.equal(await page.locator("#sentence-text").innerText(), "");
+    } },
+
+    { id: "COM-09", name: "the running output can be stopped without changing the board", fn: async (page) => {
+      await page.click("#open-communicate");
+      await page.getByRole("button", { name: "Hilfe", exact: true }).first().click();
+      const before = await page.locator("#board-grid .tile").evaluateAll((elements) => elements.map((element) => element.id));
+      await page.click("#cancel-speech");
+      const after = await page.locator("#board-grid .tile").evaluateAll((elements) => elements.map((element) => element.id));
+      assert.deepEqual(after, before, "the board keeps every cell");
+      assert.equal(await page.locator("#sentence-text").innerText(), "Hilfe", "the sentence stays");
+    } },
   ];
 }

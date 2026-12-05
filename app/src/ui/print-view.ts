@@ -19,6 +19,7 @@ export function drawPrintPreview(
   routine: Routine | null,
   pages: HTMLElement,
   warning: HTMLElement,
+  languageWarning: string | null = null,
 ): void {
   pages.replaceChildren();
   warning.hidden = true;
@@ -40,8 +41,12 @@ export function drawPrintPreview(
     box.append(list);
     pages.append(box);
   }
-  if (report.warnings.length > 0) {
-    warning.textContent = report.warnings.join(" ");
+  const messages = [...report.warnings];
+  if (languageWarning !== null) {
+    messages.push(languageWarning);
+  }
+  if (messages.length > 0) {
+    warning.textContent = messages.join(" ");
     warning.hidden = false;
   }
 }

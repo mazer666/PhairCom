@@ -55,14 +55,19 @@ test("the protection never blocks communication, the home board and the backup",
 });
 
 test("the toggle shows a short label for both states", () => {
-  assert.deepEqual(protectionStatus(preferences(true)), {
+  assert.deepEqual(protectionStatus(preferences(true), "de-AT"), {
     protected: true,
     label: "Geschützt",
   });
-  assert.deepEqual(protectionStatus(preferences(false)), {
+  assert.deepEqual(protectionStatus(preferences(false), "de-AT"), {
     protected: false,
     label: "Selbstverwaltet",
   });
+});
+
+test("the label of the toggle follows the interface language (LAN-01)", () => {
+  assert.equal(protectionStatus(preferences(true), "en").label, "Protected");
+  assert.equal(protectionStatus(preferences(false), "en").label, "Self-managed");
 });
 
 function path(overrides: Partial<AccessPathStatus> = {}): AccessPathStatus {
