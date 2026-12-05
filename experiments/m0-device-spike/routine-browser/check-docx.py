@@ -22,11 +22,19 @@ with zipfile.ZipFile(sys.argv[1]) as package:
 for path, root in roots.items():
     if path.endswith(".rels"):
         assert not any(node.get("TargetMode") == "External" for node in root)
+if "--language-unset" in sys.argv[3:]:
+    assert not any(root.findall(".//w:lang", w) for root in roots.values()), (
+        "DOCX must not claim a language when the copy has no document-language metadata"
+    )
 document = roots["word/document.xml"]
 paragraphs = document.findall("w:body/w:p", w)
 assert ["".join(node.itertext()) for p in paragraphs for node in p.findall(".//w:t", w)] == json.loads(sys.argv[2])
-assert paragraphs[0].find("w:pPr/w:outlineLvl", w) is not None
-assert all(p.find("w:pPr/w:numPr", w) is not None for p in paragraphs[1:])
+value = f"{{{w['w']}}}val"
+assert paragraphs[0].find("w:pPr/w:outlineLvl", w).get(value) == "0"
+for paragraph in paragraphs[1:]:
+    number = paragraph.find("w:pPr/w:numPr", w)
+    assert number.find("w:ilvl", w).get(value) == "0"
+    assert number.find("w:numId", w).get(value) == "1"
 assert roots["word/numbering.xml"].find(".//w:num", w) is not None
 page = document.find("w:body/w:sectPr/w:pgSz", w)
 for key, expected in (("w", 11906), ("h", 16838)):

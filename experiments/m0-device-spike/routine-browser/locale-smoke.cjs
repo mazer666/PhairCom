@@ -78,7 +78,7 @@ const { chromium } = require("playwright");
     const docx = join(temp, "routine.docx");
     await download.saveAs(docx);
     execFileSync("python3", [join(__dirname, "check-docx.py"), docx,
-      JSON.stringify([english.title, ...english.steps])], { stdio: "inherit" });
+      JSON.stringify([english.title, ...english.steps]), "--language-unset"], { stdio: "inherit" });
     const pdf = join(temp, "routine.pdf");
     await page.pdf({ path: pdf, preferCSSPageSize: true });
     const sizes = execFileSync("pdfinfo", [pdf], { encoding: "utf8" });

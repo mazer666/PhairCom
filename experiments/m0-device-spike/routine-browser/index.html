@@ -2081,8 +2081,8 @@ function createRoutineDocx(title, steps) {
   };
 
   // --- document body ---
-  const headRPr = '<w:b/><w:sz w:val="44"/><w:szCs w:val="44"/><w:lang w:val="de-AT"/>';
-  const bodyRPr = '<w:sz w:val="32"/><w:szCs w:val="32"/><w:lang w:val="de-AT"/>';
+  const headRPr = '<w:b/><w:sz w:val="44"/><w:szCs w:val="44"/>';
+  const bodyRPr = '<w:sz w:val="32"/><w:szCs w:val="32"/>';
   const headingXml =
     `<w:p><w:pPr><w:spacing w:after="160"/><w:outlineLvl w:val="0"/></w:pPr>` +
     `${runXml(title, headRPr)}</w:p>`;
@@ -2116,7 +2116,7 @@ function createRoutineDocx(title, steps) {
     '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>' +
     '<w:lvlText w:val="%1."/><w:lvlJc w:val="left"/>' +
     '<w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>' +
-    '<w:rPr><w:sz w:val="32"/><w:szCs w:val="32"/><w:lang w:val="de-AT"/></w:rPr>' +
+    '<w:rPr><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr>' +
     '</w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' +
     '</w:numbering>';
 

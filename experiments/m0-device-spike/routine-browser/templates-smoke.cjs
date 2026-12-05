@@ -76,7 +76,7 @@ async function smokeTemplates() {
     const docx = join(temp, "routine.docx");
     await file.saveAs(docx);
     const expected = ["Toilettenbeispiel gespeichert", ...await page.locator("#preview-steps li").allTextContents()];
-    execFileSync("python3", [join(__dirname, "check-docx.py"), docx, JSON.stringify(expected)]);
+    execFileSync("python3", [join(__dirname, "check-docx.py"), docx, JSON.stringify(expected), "--language-unset"]);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(network, []);
     assert.deepEqual(errors, []);
