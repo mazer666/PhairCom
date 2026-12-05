@@ -1,39 +1,39 @@
-# PhairCom · M0B-Desktop-Experiment
+# PhairCom · M0B Desktop Experiment
 
-Isolierte Tauri-Hülle für dieselbe synthetische 4×4-Tafel. Separater App-Identifier, eingebettete Oberfläche, kein Entwicklungsserver, kein Service Worker, keine Tauri-Kommandos, kein Nutzerkonto. Fünf Designs und visuelle Äußerung; kein Desktop-Adapter für Stimme, Export oder Druck. Keine Produkt- oder Plattformfreigabe.
+An isolated Tauri shell for the same synthetic 4×4 board. It has a separate app identifier and an embedded interface, with no development server, service worker, Tauri commands, or user account. It provides five designs and a visual utterance, but no desktop adapter for voice, export, or printing. This is not product or platform approval.
 
-## Auf Apple Silicon bauen
+## Building on Apple Silicon
 
-Voraussetzungen: Apple-Silicon-Mac, Xcode und installierte Kommandozeilenwerkzeuge, Python 3, Rust 1.100.1 für `aarch64-apple-darwin`. Im Repo:
+Prerequisites: an Apple Silicon Mac, Xcode and the installed command-line tools, Python 3, and Rust 1.100.1 for `aarch64-apple-darwin`. In the repository:
 
 ```bash
 rustup toolchain install 1.100.1 --profile minimal --target aarch64-apple-darwin
 RUSTUP_TOOLCHAIN=1.100.1 bash experiments/m0-device-spike/desktop/package-macos.sh
 ```
 
-Der Befehl erzeugt und prüft auf dem Mac ein lokales `.app`-Paket unter `desktop/src-tauri/target/macos-bundle/` relativ zum Experiment. Der Build übernimmt den gepinnten Tauri-Abhängigkeitsbaum des Android-Spikes mit eigenem Paketnamen und baut mit `--locked`. Die minimale Bündelung dient nur der Technikprüfung. Keine Entwickleridentität, keine Notarisierung; lokale Ad-hoc-Signatur, keine öffentliche Distribution.
+On the Mac, this command generates and verifies a local `.app` package under `desktop/src-tauri/target/macos-bundle/`, relative to the experiment. The build uses the pinned Tauri dependency tree of the Android spike with its own package name and builds using `--locked`. The minimal bundle serves only as a technical check. There is no developer identity or notarization; it uses a local ad hoc signature and is not intended for public distribution.
 
-## Getrennte Belege
+## Separate Evidence
 
-- **PASS am Linux-Testhost, 3. Dezember 2026:** Desktop-Ressourcen in Chromium 158 geprüft. Fünf Designs, 16 feste Zellen, Tastaturausgabe, Theme nach Reload, keine gespeicherte Äußerung, keine externen Requests oder Service Worker. Reproduzierbar mit Playwright/Chromium: im Desktop-Unterordner `bash prepare.sh && node smoke.cjs`. Kein nativer App-Start.
-- **PASS für Konfiguration:** `cargo metadata --locked --filter-platform aarch64-apple-darwin` auf Linux löst den gepinnten Abhängigkeitsbaum auf. Bundle-Metadaten und Workflow statisch geprüft; Build-Skript weist Linux explizit ab.
-- **PASS für macOS-Build, 3. Dezember 2026:** [manueller GitHub-Lauf #1](https://github.com/mazer666/PhairCom/actions/runs/47166829358) für `a9acaa8` auf `macos-15`, macOS 15.8.2, Xcode 16.4. `cargo build --locked` erfolgreich (1 min 42 s), `.app`-Metadaten und ARM64-Mach-O geprüft, lokale Ad-hoc-Signatur validiert. GitHub meldet null publizierte Artefakte. Kein Start der App und kein VoiceOver auf diesem Runner.
-- **Physisches Gerät: NOT RUN.** Erststart ohne Netz aus dem Finder, 16 feste Zellen, alle fünf Designs, Tastatur und VoiceOver. App beenden und neu öffnen: gewähltes Design bleibt, letzte Äußerung nicht. macOS-/WebKit-Version, Gerätekategorie und Ergebnisse ohne Kennungen erfassen.
-- Lokale Stimme, Dateioperationen, Druck und Update-Recovery bleiben getrennte Aufgaben. Der Desktop-Spike erfüllt diese Kriterien nicht.
+- **PASS on the Linux test host, 3 December 2026:** Desktop resources were tested in Chromium 158. Five designs, 16 fixed cells, keyboard output, theme persistence after reload, no persisted utterance, no external requests, and no service worker. Reproducible with Playwright/Chromium: in the desktop subdirectory, run `bash prepare.sh && node smoke.cjs`. No native app launch.
+- **PASS for configuration:** `cargo metadata --locked --filter-platform aarch64-apple-darwin` on Linux resolved the pinned dependency tree. Bundle metadata and the workflow were checked statically; the build script explicitly rejects Linux.
+- **PASS for the macOS build, 3 December 2026:** [manual GitHub run #1](https://github.com/mazer666/PhairCom/actions/runs/47166829358) for `a9acaa8` on `macos-15`, macOS 15.8.2, Xcode 16.4. `cargo build --locked` succeeded (1 min 42 s), `.app` metadata and the ARM64 Mach-O were checked, and the local ad hoc signature was validated. GitHub reported no published artifacts. The app was not launched, and VoiceOver was not tested on this runner.
+- **Physical device: NOT RUN.** First launch without a network from Finder, 16 fixed cells, all five designs, keyboard, and VoiceOver. Terminate and reopen the app: the selected design persists, but the last utterance does not. Record the macOS/WebKit version, device category, and results without any identifying information.
+- Local voice, file operations, printing, and update recovery remain separate tasks. The desktop spike does not meet these criteria.
 
 The manual [macOS runner test #2](https://github.com/mazer666/PhairCom/actions/runs/47377084252) passed on 4 December 2026: it built and started the ARM64 bundle and observed the embedded WebView load without publishing artifacts. See the [physical Mac device check](../../../docs/05-quality/device-spike/MACOS-DEVICE-CHECK.md) for the separate Finder, VoiceOver and Safari print cases.
 
-## Linux-Starttest (getrennter Beleg)
+## Linux Launch Test (Separate Evidence)
 
-Auf Ubuntu 24.04 mit den [Tauri-Systempaketen](https://v2.tauri.app/start/prerequisites/), Rust 1.100.1, Python 3, Xvfb, xauth, xdotool und dbus-run-session:
+On Ubuntu 24.04 with the [Tauri system packages](https://v2.tauri.app/start/prerequisites/), Rust 1.100.1, Python 3, Xvfb, xauth, xdotool, and dbus-run-session:
 
 ```bash
 RUSTUP_TOOLCHAIN=1.100.1 bash experiments/m0-device-spike/desktop/launch-linux.sh
 ```
 
-Der ausschließlich manuelle Linux-Workflow baut auf dem Ubuntu-Standardrunner. Er startet das kompilierte Programm auf einem frisch erzeugten virtuellen X11-Display, ohne Webserver und ohne Abschalten von Sandbox-Funktionen. PASS setzt einen lebenden Prozess, ein sichtbares Fenster und das WebKit-Ladeereignis für die eingebettete App-Seite voraus. Das Ladeereignis beweist keine visuelle Prüfung der Zeichnung, Offline-Isolation, Orca oder Persistenz. Keine öffentlichen Binärartefakte.
+The manual-only Linux workflow builds on the standard Ubuntu runner. It starts the compiled program on a newly created virtual X11 display, without a web server and without disabling any sandbox features. PASS requires a live process, a visible window, and the WebKit load event for the embedded app page. The load event does not prove a visual inspection of the board, offline isolation, Orca, or persistence. No public binary artifacts are produced.
 
-**PASS für den virtuellen Linux-Start, 3. Dezember 2026:** [manueller GitHub-Lauf #1](https://github.com/mazer666/PhairCom/actions/runs/47170476497) auf Ubuntu 24.04.5 LTS, x86_64, WebKitGTK 2.52.6. `cargo build --locked` erfolgreich (58 s). Nativer Prozess blieb aktiv, X11-Fenster war sichtbar, WebKit meldete das abgeschlossene Laden der eingebetteten `tauri://localhost`-Seite. Kein Webserver gestartet, keine Sandbox-Funktion abgeschaltet, keine Artefakte veröffentlicht. Echter Linux-Desktop, Tastatur-/Orca-Test, Offline-Messung, Persistenz, Stimme und Druck bleiben NOT RUN.
+**PASS for the virtual Linux launch, 3 December 2026:** [manual GitHub run #1](https://github.com/mazer666/PhairCom/actions/runs/47170476497) on Ubuntu 24.04.5 LTS, x86_64, WebKitGTK 2.52.6. `cargo build --locked` succeeded (58 s). The native process remained active, the X11 window was visible, and WebKit reported completion of the load of the embedded `tauri://localhost` page. No web server was started, no sandbox features were disabled, and no artifacts were published. A physical Linux desktop, keyboard/Orca testing, offline measurement, persistence, voice, and printing remain NOT RUN.
 
 ### Desktop asset restart regression on Linux
 

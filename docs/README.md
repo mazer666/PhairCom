@@ -17,3 +17,5 @@ Project documentation is written in English. Older active documents are being tr
 | 99 · Archive | [Historical baselines](99-archive/README.md) |
 
 See [where to make changes](../WHERE_TO_CHANGE.md) for a task-based guide.
+
+English is the source language for active project documentation. Localized UI labels, utterances, prompts and example routines remain in the language being documented or tested. [Historical snapshots](99-archive/README.md) are preserved without rewriting their contents. Follow the [documentation policy](00-governance/DOCUMENTATION-POLICY.md) and [live acceptance checklist](https://github.com/mazer666/PhairCom/issues/3#live-acceptance-checklist) when changing behavior or evidence.

@@ -1,12 +1,12 @@
-# M0B · PhairCom Android-Experiment
+# M0B · PhairCom Android Experiment
 
-Isolierte Tauri-Hülle für dieselbe synthetische 4×4-Tafel wie im übergeordneten Browser-Experiment. Enthält keinen Produktkern. Für A4 wird ein festes monochromes Test-PDF gebündelt. Die optionale Teststimme ist standardmäßig aus und verarbeitet nur die 16 synthetischen Slots. Die App-Ressourcen werden gebündelt; kein Entwicklungsserver, Browser-Service-Worker, Konto oder Cloud-Dienst ist Teil des Startpfads.
+An isolated Tauri shell for the same synthetic 4×4 board as the parent browser experiment. It contains no product core. A fixed monochrome test PDF is bundled for A4. The optional test voice is disabled by default and processes only the 16 synthetic slots. App resources are bundled; the launch path includes no development server, browser service worker, account, or cloud service.
 
-## ARM64-Debugbuild reproduzieren
+## Reproducing the ARM64 Debug Build
 
-Voraussetzungen: [Tauri Android prerequisites](https://v2.tauri.app/start/prerequisites/), Linux x86_64, JDK 17, Node/npm, Python 3, Rust 1.100.1 mit Target `aarch64-linux-android`, installiertes Android-SDK mit Plattform 36 und Build-Tools 36.0.0, NDK 27.3.13750724. `JAVA_HOME`, `ANDROID_HOME` und `NDK_HOME` auf diese Installationen setzen. Für die Werkzeugkette gelten die jeweiligen Lizenzen; keine Lizenzdateien durch dieses Projekt austauschen oder automatisch akzeptieren. Cargo-Abhängigkeiten sind in `src-tauri/Cargo.lock` festgehalten. Testhülle, keine Lizenzfreigabe zur Distribution.
+Prerequisites: [Tauri Android prerequisites](https://v2.tauri.app/start/prerequisites/), Linux x86_64, JDK 17, Node/npm, Python 3, Rust 1.100.1 with the `aarch64-linux-android` target, an installed Android SDK with platform 36 and Build-Tools 36.0.0, and NDK 27.3.13750724. Set `JAVA_HOME`, `ANDROID_HOME`, and `NDK_HOME` to these installations. The respective licenses apply to the toolchain; this project must not replace or automatically accept any license files. Cargo dependencies are pinned in `src-tauri/Cargo.lock`. This is a test shell, not approval to distribute.
 
-Aus diesem Ordner in einer frischen Arbeitskopie:
+From this directory, in a fresh working copy:
 
 ```bash
 bash prepare.sh
@@ -15,15 +15,15 @@ python3 configure-generated.py
 npm exec --yes --package=@tauri-apps/cli@2.13.0 -- tauri android build --debug --apk --target aarch64
 ```
 
-Der Konfigurationsschritt übernimmt die lokalen Adapterdateien, setzt den generierten Beispiel-Build auf die tatsächlich bereitgestellte SDK-Plattform 36, schaltet HTTP-Klartext auch im Debug-Build ab prüft Gradle 9.9.2 per SHA-256 und erzeugt das A4-Test-PDF aus den 16 festen Labels der Browser-Tafel. Er verändert keine Android-Systemeinstellungen. Fehler bei SDK, Paketdownload oder Gradle sind fehlgeschlagene Builds, keine Geräteergebnisse.
+The configuration step copies the local adapter files, changes the generated example build to the actually provided SDK platform 36, disables cleartext HTTP even in the debug build, verifies Gradle 9.9.2 using SHA-256, and generates the A4 test PDF from the 16 fixed labels of the browser board. It does not change any Android system settings. SDK, package download, or Gradle errors represent failed builds, not device results.
 
-Eine vorhandene APK zuerst über `apksigner verify` und `aapt dump badging` prüfen: erwarteter Test-Identifier `org.phaircom.m0spike`, ARM64-Bibliothek und Launcher-Aktivität. Debugsignatur ist ausschließlich für diesen Versuch. Kein Store-Upload und keine Aufforderung, Geräteschutz abzuschalten.
+First verify an existing APK using `apksigner verify` and `aapt dump badging`: the expected test identifier is `org.phaircom.m0spike`, and it must contain the ARM64 library and launcher activity. The debug signature is exclusively for this experiment. Do not upload it to a store or request that device protection be disabled.
 
-## Stimme abgrenzen und isoliert prüfen
+## Isolating and Testing the Voice
 
-Der Adapter sendet nur Slot-IDs über die lokale Tauri-Schnittstelle. Android wählt explizit eine als lokal ausgewiesene deutsche, bereits installierte Stimme (bevorzugt de-AT, sonst de-DE, dann andere deutsche Variante). Kein automatisches Nachladen, keine Web-Speech- oder Server-Ausweichstimme. Die Angabe des Android-Dienstes beweist noch nicht, dass die Stimme ohne Netz tatsächlich funktioniert. Wenn Initialisierung, Auswahl oder Ausgabe scheitern, bleibt die Äußerung sichtbar. Annahme oder Abschluss durch das Betriebssystem ist kein Nachweis hörbarer Wiedergabe. Die kleine Warteschlange ist flüchtig, die Stimmauswahl wird nicht protokolliert.
+The adapter sends only slot IDs through the local Tauri interface. Android explicitly selects an already installed German voice identified as local (preferably de-AT, otherwise de-DE, and then another German variant). There is no automatic downloading and no Web Speech or server fallback voice. Identification of the Android service does not yet prove that the voice works without a network. If initialization, selection, or output fails, the utterance remains visible. Acceptance or completion by the operating system is not evidence of audible playback. The small queue is ephemeral, and the voice selection is not logged.
 
-Nach `bash prepare.sh`:
+After `bash prepare.sh`:
 
 ```bash
 mkdir -p /tmp/phaircom-m0-policy
@@ -32,13 +32,13 @@ java -cp /tmp/phaircom-m0-policy org.phaircom.m0spike.SpeechPolicyCheck dist/ind
 node tests/speech-interface.cjs
 ```
 
-Der zweite Test braucht Playwright und Chromium im Testsystem (optional `CHROMIUM_EXECUTABLE`). Er simuliert die native Schnittstelle und testet weder Androids TTS-Engine noch TalkBack. In einer eingeschränkten Build-Umgebung den Android-Tools zusätzlich ein beschreibbares `ANDROID_USER_HOME` zuweisen.
+The second test requires Playwright and Chromium in the test system (`CHROMIUM_EXECUTABLE` is optional). It simulates the native interface and does not test either Android's TTS engine or TalkBack. In a restricted build environment, additionally assign a writable `ANDROID_USER_HOME` for the Android tools.
 
-## Druckweg isoliert prüfen
+## Isolating and Testing the Print Path
 
-„A4 drucken“ fordert ausdrücklich den Android-Systemdialog an. Dort entscheidet die Person über PDF, Druckdienst oder Abbruch. Der Adapter übergibt nur die gebündelte Testseite; kein Screenshot, keine Äußerung, keine Verlaufsliste, kein Theme. Das Experiment liefert nur A4 im Hochformat und lehnt zu breite Druckerränder ab. Ein ausgewählter Systemdruckdienst kann eine eigene Datenübertragung haben; PhairCom adressiert keinen Drucker oder Dienst direkt.
+„A4 drucken“ explicitly requests the Android system dialog. There, the person chooses PDF, a print service, or cancellation. The adapter transfers only the bundled test page: no screenshot, utterance, history list, or theme. The experiment supports only A4 portrait and rejects print margins that are too wide. A selected system print service may have its own data transfer; PhairCom does not address a printer or service directly.
 
-Nach `bash prepare.sh` (Playwright/Chromium wie oben), für die PDF-Prüfung mit Poppler und PyMuPDF im Testsystem:
+After `bash prepare.sh` (with Playwright/Chromium as above), for PDF testing with Poppler and PyMuPDF in the test system:
 
 ```bash
 node tests/print-interface.cjs
@@ -46,8 +46,8 @@ python3 native/make-print-fixture.py ../index.html /tmp/phaircom-m0-a4.pdf
 python3 tests/check-print-pdf.py /tmp/phaircom-m0-a4.pdf
 ```
 
-Derselbe PDF-Test ist auf dem aus dem APK-Eintrag `assets/phaircom-m0-board-a4.pdf` extrahierten PDF auszuführen. Golden Fixture ohne eingebettete Symbolgrafiken; kein allgemeiner Exportgenerator. Weder der Mock noch das Paket beweist den Systemdialog, Androids PDF-Vorschau oder Papier.
+Run the same PDF test on the PDF extracted from the APK entry `assets/phaircom-m0-board-a4.pdf`. Golden fixture without embedded icon graphics; this is not a general-purpose export generator. Neither the mock nor the package proves the behavior of the system dialog, Android's PDF preview, or paper output.
 
-## Manuelle Prüfung
+## Manual Testing
 
-Die [Android-Checkliste](ANDROID-CHECKLIST.md) trennt APK-Verifikation, physisches Gerät, TalkBack, lokale Stimme, Persistenz und physischen A4-Druck. Ein ARM64-ELF, eine erzeugte APK oder ein Desktop-Browserlauf ersetzen keinen erfolgreichen Launcher- und Gerätetest.
+The [Android checklist](ANDROID-CHECKLIST.md) separates APK verification, physical-device testing, TalkBack, local voice, persistence, and physical A4 printing. An ARM64 ELF binary, a generated APK, or a desktop browser run does not replace a successful launcher and device test.
