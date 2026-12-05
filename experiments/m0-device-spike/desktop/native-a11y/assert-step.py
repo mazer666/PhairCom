@@ -22,7 +22,12 @@ def assert_step(board, expected_focus, expected_utterance, old_path):
     path = status["path"]
     if old_path is not None and path != old_path:
         raise ValueError("the AX status node changed position after keyboard input")
-    content = {value for value in (status["name"], status["text"]) if value}
+    # WebKit can put the live text in a static text descendant instead of the
+    # status bar itself. Scope both paths to the same status, and fail on conflict.
+    content = {
+        value for obj in [status, *status["static_text"]]
+        for value in (obj["name"], obj["text"]) if value
+    }
     if content != ({expected_utterance} if expected_utterance else set()):
         raise ValueError(f"expected AX utterance {expected_utterance!r}, observed {sorted(content)!r}")
     return path

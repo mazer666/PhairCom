@@ -168,12 +168,20 @@ def build_snapshot(app, nodes, pid):
         })
     statuses = []
     for node in status_nodes:
+        status_path = node["path"]
+        static_text = []
+        for child in nodes:
+            path = child["path"]
+            if (len(path) > len(status_path) and path[:len(status_path)] == status_path
+                    and child["role"] == Atspi.Role.STATIC):
+                static_text.append({"name": child["name"], "text": status_text(child["obj"])})
         statuses.append({
             "path": list(node["path"]),
             "role": node["role_name"],
             "name": node["name"],
             "text": status_text(node["obj"]),
             "html_id": (node["obj"].get_attributes() or {}).get("id"),
+            "static_text": static_text,
         })
     focused = [button for button in buttons if button["focused"]]
     focusable_names = [button["name"] for button in buttons if button["focusable"]]
