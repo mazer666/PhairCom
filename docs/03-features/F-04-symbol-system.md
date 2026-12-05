@@ -1,57 +1,57 @@
-# F-04 · Symbolsystem
+# F-04 · Symbol System
 
-**Status:** Entwurf v0.2, nicht freigegeben. **Tests:** NOT RUN. **Rolle:** Symbolsystem und QA. **Meilenstein:** M1. **IDs:** SYM-01, SYM-02.
+**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Symbol system and QA. **Milestone:** M1. **IDs:** SYM-01, SYM-02.
 
-## Zweck und Nicht-Umfang
+## Purpose and Non-Goals
 
-F04 definiert das de-AT-Lieferziel für das Symbolsystem, die Nachvollziehbarkeit seiner Herkunft und die Prüfung kritischer Symbole. Nicht-Umfang sind automatisch in der App erzeugte Symbole, Übersetzung in weitere Sprachen und die endgültige rechtliche Freigabe der Symbolgestaltung. Der Kernwortschatz ist unabhängig von Alter, Diagnose und Setting nutzbar.
+F04 defines the de-AT delivery target for the symbol system, the traceability of its provenance, and the assessment of critical symbols. Symbols generated automatically within the app, translation into additional languages, and final legal approval of the symbol design are out of scope. The core vocabulary is usable independently of age, diagnosis, and setting.
 
-## Verhalten und technische Grenzen
+## Behavior and Technical Boundaries
 
-Das Lieferziel umfasst 48 Begriffe: ungefähr 24 kontextübergreifende und 24 situative Begriffe, zunächst für den Schulpilot. Jeder Begriff besitzt eine stabile ID, eine sichtbare Beschriftung, einen Sprechtext, Suchvarianten sowie nachvollziehbare Herkunft. Die Suche muss „Jause“, „Toilette/Klo“ und „Pause“ zu den vereinbarten Treffern führen. Die exakte Zuordnung dieser Begriffe zu den Zieltreffern bleibt offen und darf nicht angenommen werden.
+The delivery target comprises 48 concepts: approximately 24 cross-context concepts and 24 situational concepts, initially for the school pilot. Each concept has a stable ID, a visible label, a spoken text, search variants, and traceable provenance. Search must return the agreed matches for “Jause”, “Toilette/Klo”, and “Pause”. The exact mapping of these concepts to the target matches remains open and must not be assumed.
 
-Symbole müssen auch in Graustufen unterscheidbar sein. Kritische und leicht verwechselbare Symbole werden vor Freigabe kontextbezogen geprüft. Verwechslungsfolgen können Korrektur oder eine klar erkennbare Alternative erfordern.
+Symbols must also be distinguishable in grayscale. Critical and easily confused symbols must be assessed in context before approval. Confusion patterns may require correction or a clearly recognizable alternative.
 
 ## Performance
 
-Zielprofil: Gemessen wird getrennt von Suchanfrage bis zum stabilen Trefferbild und vom Öffnen des Editors bis zum verfügbaren Symbolbestand, einschließlich kalter und warmer Läufe. Ein konkreter Zeit- oder Mengengrenzwert wird nicht ohne Messpunkt erfunden. Vor Abnahme sind ein messbarer Startzustand, ein geeigneter Zielwert und das Testgerät festzulegen.
+Target profile: Search performance and editor loading performance are measured separately, from search request to stable search results and from opening the editor to the available symbol inventory, including cold and warm runs. No specific time or quantity limit will be invented without a measurement point. Before acceptance, a measurable starting state, an appropriate target value, and the test device must be defined.
 
-## Bedienung, Fehler und Wiederherstellung
+## Interaction, Errors, and Recovery
 
-Die Suche berücksichtigt Beschriftung und vereinbarte Suchvarianten. Sprechtext, sichtbares Label und Suchvarianten sind getrennte Felder. Eine revidierte Grafik behält ihre Begriff-ID; der Versionswechsel und der Retest werden dokumentiert. Fehlende Pflichtangaben im Liefermanifest verhindern die Aufnahme eines Symbols in den abnahmefähigen Bestand. Wird ein Symbol während einer Prüfung geändert, erhält es eine neue Version und muss erneut geprüft werden.
+Search considers the label and agreed search variants. Spoken text, visible label, and search variants are separate fields. Revised artwork retains its concept ID; the version change and retest are documented. Missing mandatory information in the delivery manifest prevents a symbol from being included in the acceptance-ready inventory. If a symbol is changed during an assessment, it receives a new version and must be assessed again.
 
-## Datenschutz, Rechte und Austausch
+## Privacy, Rights, and Exchange
 
-Je ausgeliefertem Symbol werden ID, Autor, Quelle, Lizenz, Version und Reviewstatus dokumentiert. Unklare Lizenzangaben sind als offener Prüfpunkt zu behandeln. Die rechtliche Bewertung einzelner Lizenzen erfolgt separat; dieser Entwurf erteilt keine Rechtefreigabe. Export und Import der Symbole richten sich nach F06. Die Suche bleibt lokal. Im Paket enthaltene vorbereitete Sprechtexte gehören zur exportierten Tafel; die aktuelle Äußerung gehört nicht zum Symbolbestand.
+For each delivered symbol, the ID, author, source, license, version, and review status are documented. Unclear license information is to be treated as an open review point. The legal assessment of individual licenses is carried out separately; this draft does not grant rights approval. Symbol export and import are governed by F06. Search remains local. Prepared spoken texts included in the package belong to the exported board; the current utterance does not belong to the symbol inventory.
 
-## Abnahme
+## Acceptance
 
-Alle Testfälle sind NOT RUN. Eine Freigabe setzt einen vollständigen, nachvollziehbaren Lieferumfang und die erfolgreiche Wiederholungsprüfung verwechselter kritischer Symbole voraus.
+All test cases are NOT RUN. Approval requires a complete, traceable delivery scope and a successful retest of critical symbols that were confused.
 
 ### F04-AC-01 · SYM-01
 
-- Vorbedingung: Der de-AT-Lieferbestand enthält die vorgesehenen 48 Begriffe mit allen Pflichtmetadaten.
-- Handlung: Manifeste werden auf ID, Autor, Quelle, Lizenz, Version und Reviewstatus geprüft; anschließend wird nach „Jause“, „Toilette“, „Klo“ und „Pause“ gesucht. Symbole werden in Graustufen betrachtet.
-- Erwartung: Die vier Eingaben führen zu den vereinbarten Treffern; jedes Symbol besitzt vollständige Metadaten und ist in Graustufen nachvollziehbar.
-- Methode/Zielprofil: Automatisierte Manifestprüfung ergänzt durch manuelle Sichtprüfung; kein Zeitgrenzwert, bis ein Messpunkt festgelegt ist.
-- Evidenz: Manifest, Prüfbericht, Suchprotokoll, Screenshots der Graustufendarstellung und offene Zieltrefferdefinition.
+- Precondition: The de-AT delivery inventory contains the intended 48 concepts with all mandatory metadata.
+- Action: Manifests are checked for ID, author, source, license, version, and review status; searches are then performed for “Jause”, “Toilette”, “Klo”, and “Pause”. Symbols are viewed in grayscale.
+- Expected result: The four inputs return the agreed matches; every symbol has complete metadata and is discernible in grayscale.
+- Method/Target profile: Automated manifest check supplemented by manual visual inspection; no time limit until a measurement point has been defined.
+- Evidence: Manifest, review report, search protocol, grayscale screenshots, and the open target-match definition.
 
 ### F04-AC-02 · SYM-02
 
-- Vorbedingung: Kritische Symbole sowie die Paare Hilfe/Stopp und Pause/Fertig liegen in zwei vereinbarten Größen und in Graustufe vor.
-- Handlung: In jedem relevanten Kontext werden die Symbole auf Verständlichkeit geprüft. Bei wiederholter Verwechslung wird das Symbol korrigiert oder durch eine klar erkennbare Alternative ersetzt und anschließend erneut geprüft.
-- Erwartung: Verwechselte kritische Symbole werden nicht unverändert zur Freigabe weitergegeben; jede Korrektur besitzt einen dokumentierten Retest.
-- Methode/Zielprofil: Kontextbezogene Prüfung mit freiwilligen Personen anhand synthetischer Situationen; Teilnehmerzahl, Kontexte und Bewertungsmaßstab sind vorab zu protokollieren.
-- Evidenz: Prüfmaterial, Bewertungsbögen, Fehlerprotokoll, Revisionen und Ergebnisse des Retests.
+- Precondition: Critical symbols, as well as the pairs Hilfe/Stopp and Pause/Fertig, are available in two agreed sizes and in grayscale.
+- Action: The symbols are assessed for comprehensibility in each relevant context. If confusion occurs repeatedly, the symbol is corrected or replaced with a clearly recognizable alternative and then assessed again.
+- Expected result: Critical symbols that were confused are not passed on unchanged for approval; every correction has a documented retest.
+- Method/Target profile: Context-based assessment with volunteers using synthetic situations; the number of participants, contexts, and assessment criteria must be recorded in advance.
+- Evidence: Assessment materials, rating sheets, error protocol, revisions, and retest results.
 
 ### F04-AC-03 · SYM-01, SYM-02
-- Vorbedingung: Synthetisches Testpaket ohne Lizenzbeleg und ein bereits verwendetes Symbol mit revidierter Grafik.
-- Handlung: Paket zur Aufnahme prüfen; danach Revision laden und bestehende Tafel öffnen.
-- Erwartung: Ungeklärtes Asset wird mit Grund von der Auslieferung ausgeschlossen. Die ID und Slot-Referenz des revidierten Symbols bleiben stabil. Die Revision gilt bis zum Retest nicht als freigegeben.
-- Methode/Zielprofil: Manifest-Negativtest und Tafelvergleich am Pilotgerät.
-- Evidenz: Manifestbefund, Versionsvergleich und Reteststatus.
+- Precondition: A synthetic test package without license documentation and an already used symbol with revised artwork are available.
+- Action: Review the package for inclusion; then load the revision and open an existing board.
+- Expected result: The unresolved asset is excluded from delivery, with the reason recorded. The ID and slot reference of the revised symbol remain stable. The revision is not considered approved until the retest has been completed.
+- Method/Target profile: Negative manifest test and board comparison on the pilot device.
+- Evidence: Manifest finding, version comparison, and retest status.
 
-## Offene Entscheidungen
+## Open Decisions
 
-- Konkrete Zieltreffer und Suchvarianten, Symbolgrößen, Prüfsetting und Regeln für den Retest in #6 bestätigen.
-- Verantwortliche für Manifestprüfung und Überarbeitung sowie zulässige Paketgrößen festlegen.
+- Confirm the specific target matches and search variants, symbol sizes, assessment setting, and retest rules in #6.
+- Define responsibility for manifest review and revision, as well as permitted package sizes.

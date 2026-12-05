@@ -1,75 +1,75 @@
-# F-03 · Vorlagen, Editor und Druck
+# F-03 · Templates, Editor, and Printing
 
-**Status:** Entwurf v0.2, nicht freigegeben. **Tests:** NOT RUN. **Rolle:** Product/UK und QA. **Meilenstein:** M1. **IDs:** EDU-01, EDU-02, EDU-03, GEN-01.
+**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Product/AAC and QA. **Milestone:** M1. **IDs:** EDU-01, EDU-02, EDU-03, GEN-01.
 
-## Zweck und Nicht-Umfang
+## Purpose and Non-Goals
 
-Die F03-Datei beschreibt die Bedienoberfläche für Vorlagen, symbolbasierte Kommunikation sowie A4-Druck. Nicht-Umfang sind Diagnosefunktionen und ein vom Produkt getrenntes Redaktionssystem. Die Anforderungen aus ACC-01 gelten unverändert; die zentralen Editor- und Druckwege erhalten benannte Bedienelemente und sichtbaren Fokus. Die Kern-App und der Kernwortschatz gelten unabhängig von Alter, Diagnose und Setting. Schule wird als Vorlagenpaket, nicht als Voraussetzung angeboten.
+The F03 document describes the user interface for templates, symbol-based communication, and A4 printing. Diagnostic features and a separate editorial system outside the product are out of scope. The requirements from ACC-01 apply unchanged; the primary editing and printing workflows have named interactive elements and visible focus. The core app and core vocabulary are usable independently of age, diagnosis, and setting. School is offered as a template package, not as a prerequisite.
 
-## Verhalten und technische Grenzen
+## Behavior and Technical Boundaries
 
-Es stehen die Vorlagen „Kommunikation im Alltag“, „Jetzt–Danach“, „Visueller Tagesablauf“ und „Auswahltafel“ zur Verfügung. Der Editor bietet Vorlagenwahl, Duplizieren, Symbolsuche, Feldersetzung, Text- und Positionsänderungen sowie Rückgängig-Funktionen. Alle Bedienschritte sind mit Tastatur möglich; Drag-and-drop ist nicht erforderlich. Der Abruf der Kommunikationstafel ist nie vom Fortschritt im Vorlagenablauf abhängig. Symbole, Texte und unbesetzte Plätze werden beim Druck aus derselben Tafelfassung übernommen.
+The templates “Kommunikation im Alltag”, “Jetzt–Danach”, “Visueller Tagesablauf”, and “Auswahltafel” are available. The editor provides template selection, duplication, symbol search, field replacement, text and position changes, and undo functions. All interactions can be completed using the keyboard; drag-and-drop is not required. Access to the communication board never depends on progress through the template workflow. Symbols, text, and empty spaces are carried over into the print output from the same version of the board.
 
-Familien- und Erwachsenenabläufe werden getrennt geführt. Die allgemeine Kommunikationsvorlage enthält keine Schulbegriffe und kann für Erwachsene sowie für Familie und Zuhause verwendet werden. Der Austauschformat- und Backup-Umfang wird in F06 und F05 beschrieben.
+Adult and family workflows are maintained separately. The general communication template contains no school-related terminology and can be used by adults as well as for family and home use. The scope of exchange formats and backups is described in F06 and F05.
 
 ## Performance
 
-Zielprofil: Zwei Lehrkräfte erstellen aus einer geöffneten Vorlage ohne Hilfe eine A4-Druckfassung in höchstens zwei Minuten. Die Zeit beginnt bei bereits geöffneter Vorlage und endet mit der bereitgestellten A4-Druckfassung, ohne die Wartezeit des physischen Druckers. Die physische Ausgabe wird separat geprüft. Ein Messpunkt für Bearbeitungsreaktionen ist offen und vor der Abnahme festzulegen.
+Target profile: Two teachers create an A4 print version from an already open template, without assistance, in no more than two minutes. Timing begins with the template already open and ends when the A4 print version is ready, excluding the wait time for the physical printer. Physical output is tested separately. A measurement point for editing responsiveness remains to be defined and must be established before acceptance.
 
-## Bedienung, Fehler und Wiederherstellung
+## Interaction, Errors, and Recovery
 
-Beim Wechsel zwischen Tagesablauf und Kommunikation bleibt der aktuelle Schritt erhalten. Bei fehlgeschlagener Druckvorbereitung bleibt die Tafel unverändert bearbeitbar. Nach einem abgebrochenen oder fehlgeschlagenen Export bleibt der vorige Arbeitsstand erhalten. Ein Beispiel für eine Meldung: „Druckfassung konnte nicht erstellt werden. Deine Tafel ist unverändert.“
+When switching between the daily routine and communication, the current step is preserved. If print preparation fails, the board remains editable and unchanged. After an export is cancelled or fails, the previous working state is preserved. An example message is: “Druckfassung konnte nicht erstellt werden. Deine Tafel ist unverändert.” (Literal app message.)
 
-## Datenschutz, Rechte und Austausch
+## Privacy, Rights, and Exchange
 
-Die App arbeitet ohne Konto, Werbung, Telemetrie oder Cloud-Synchronisation. Tafel und Einstellungen verbleiben lokal. Export und Import folgen F06. Rechte an Vorlagen, Symbolen und Texten werden nicht durch diese Datei geregelt; entsprechende Nachweise sind in F04 zu führen.
+The app operates without an account, advertising, telemetry, or cloud synchronization. Boards and settings remain local. Export and import follow F06. Rights to templates, symbols, and text are not governed by this document; corresponding evidence is to be maintained in F04.
 
-## Abnahme
+## Acceptance
 
-Alle Testfälle sind NOT RUN. Freigabe erfolgt erst nach dokumentierter Evidenz und offener Klärung der offenen Entscheidungen.
+All test cases are NOT RUN. Approval will be granted only after documented evidence has been provided and all open decisions have been resolved.
 
 ### F03-AC-01 · EDU-01
 
-- Vorbedingung: Eine Vorlage ist geöffnet; zwei Lehrkräfte sind ohne fachliche Anleitung verfügbar.
-- Handlung: Jede Lehrkraft dupliziert die bereits geöffnete Vorlage, bearbeitet die synthetische Auswahltafel und erzeugt die A4-Druckfassung. Die vollständige Funktionsliste inklusive Symbolsuche, Positionsänderung und Rückgängig wird separat ausschließlich per Tastatur geprüft.
-- Erwartung: Jede Aktion ist ohne Drag-and-drop erreichbar; Rückgängig macht die jeweils letzte wirksame Änderung rückgängig.
-- Methode/Zielprofil: Beobachtete Einzeltests mit Stoppuhr; Zielprofil ist höchstens zwei Minuten je Person, gemessen ab vorgeöffneter Vorlage bis zur bereitstehenden A4-Druckfassung. Die separate Tastaturprüfung läuft ohne Zeitvorgabe.
-- Evidenz: Testprotokoll, Zeitwerte, Aufgabenliste, Bildschirmaufnahmen und A4-Drucke.
+- Precondition: A template is open; two teachers are available without subject-matter guidance.
+- Action: Each teacher duplicates the already open template, edits the synthetic selection board, and generates the A4 print version. The complete feature list, including symbol search, position changes, and undo, is tested separately using only the keyboard.
+- Expected result: Every action is accessible without drag-and-drop; undo reverses the respective latest effective change.
+- Method/Target profile: Observed individual tests using a stopwatch; the target profile is no more than two minutes per person, measured from the pre-opened template until the A4 print version is ready. The separate keyboard test has no time limit.
+- Evidence: Test protocol, timing values, task list, screenshots, and A4 printouts.
 
 ### F03-AC-02 · EDU-02
 
-- Vorbedingung: Der visuelle Tagesablauf ist geöffnet.
-- Handlung: Eine Lehrkraft wechselt zur Vorlage „Kommunikation im Alltag“ und anschließend zurück.
-- Erwartung: Der zuvor aktive Schritt bleibt beim Hin- und Zurückwechseln erhalten; die Vier-Vorlagen-Auswahl steht ohne versteckten Vorlauf zur Verfügung.
-- Methode/Zielprofil: Funktionaler Test ohne Zeitvorgabe.
-- Evidenz: Vorher-Nachher-Aufzeichnung, Testprotokoll und Fehlerbericht.
+- Precondition: The visual daily routine is open.
+- Action: A teacher switches to the template “Kommunikation im Alltag” and then switches back.
+- Expected result: The previously active step is preserved when switching back and forth; the four-template selection is available without any hidden prerequisite.
+- Method/Target profile: Functional test with no time limit.
+- Evidence: Before-and-after recording, test protocol, and error report.
 
 ### F03-AC-03 · EDU-03
 
-- Vorbedingung: Farbige und farbfreie Pilot-Tafeln mit Positionen, Symbolen und Texten stehen bereit; die verfügbare Druckansicht ist ohne Netz erreichbar.
-- Handlung: Die Tafeln werden in Farbe und Graustufen als A4 gedruckt und mit der Bildschirmdarstellung beziehungsweise einem Tablet verglichen.
-- Erwartung: Position, Symbol und Text bleiben stabil zugeordnet; Langtext, bewusst leere Plätze und Symbole behalten Zuordnung und Reihenfolge; bei normalem A4-Druck werden keine Elemente abgeschnitten.
-- Methode/Zielprofil: Funktionaler Abnahme- und visueller Vergleichstest; Drucker und Einstellungen sind im Testprotokoll zu dokumentieren.
-- Evidenz: Drucke in beiden Modi, Vergleichsfotos, Zuordnungsprotokoll und Abweichungsliste.
+- Precondition: Color and grayscale pilot boards containing positions, symbols, and text are ready; the available print preview is reachable without network access.
+- Action: The boards are printed as A4 pages in color and grayscale and compared with the on-screen display or a tablet.
+- Expected result: Position, symbol, and text remain consistently associated; long text, intentionally empty spaces, and symbols retain their associations and order; no elements are cut off during standard A4 printing.
+- Method/Target profile: Functional acceptance and visual comparison test; the printer and settings must be documented in the test protocol.
+- Evidence: Printouts in both modes, comparison photos, association protocol, and discrepancy list.
 
 ### F03-AC-04 · GEN-01
 
-- Vorbedingung: Die allgemeine Vorlage ohne Schulbezug steht zur Verfügung.
-- Handlung: Ein Erwachsener erstellt daraus eine Tafel für „unterwegs / Arztbesuch“ mit „Ich möchte etwas fragen“, „Bitte langsamer“ und „Ich entscheide selbst“. Ein zweiter Test erstellt daraus eine Tafel für Familie und Zuhause.
-- Erwartung: Beide Abläufe sind ohne Alters-, Diagnose- oder Setting-Auswahl möglich; beide Tafeln sind ohne Schulbegriffe nutz- und druckbar. Altersneutralität zusätzlich mit einem strukturierten UI-Review bewerten.
-- Methode/Zielprofil: Zwei getrennte Szenarien ohne Zeitvorgabe.
-- Evidenz: Beide Tafelentwürfe, Druckausgaben, Sichtprüfungsprotokoll und verwendete Symbolherkunftsnachweise.
+- Precondition: The general template with no school-related content is available.
+- Action: An adult creates a board for “unterwegs / Arztbesuch” from it, containing “Ich möchte etwas fragen”, “Bitte langsamer”, and “Ich entscheide selbst”. A second test creates a board for family and home use from the same template.
+- Expected result: Both workflows are possible without age, diagnosis, or setting selection; both boards are usable and printable without school-related terminology. Age neutrality is additionally assessed through a structured UI review.
+- Method/Target profile: Two separate scenarios with no time limit.
+- Evidence: Both board drafts, printed outputs, visual inspection protocol, and symbol provenance evidence used.
 
 ### F03-AC-05 · EDU-01, EDU-02, EDU-03
-- Vorbedingung: Aktive Tafel und getrennte Kopie im Editor; in einem Ablauf ist Schritt 2 aktiv.
-- Handlung: Kopie bearbeiten, Wechsel zur Kommunikation prüfen, Druckvorschau abbrechen und anschließend einen nicht verfügbaren Ausgabeweg simulieren.
-- Erwartung: Die aktive Tafel bleibt unverändert zugänglich, der Ablauf kehrt zu Schritt 2 zurück, die Kopie geht nicht verloren und der Fehler wird ohne Fokusfalle gemeldet.
-- Methode/Zielprofil: Tastatur und Screenreader im bestätigten Desktop-Profil; ein zweiter Durchlauf per Touch auf dem Pilotgerät.
-- Evidenz: Synthetische Tafelstände und Fokus-/Fehlerprotokoll.
+- Precondition: An active board and a separate copy are open in the editor; in one workflow, step 2 is active.
+- Action: Edit the copy, check switching to communication, cancel the print preview, and then simulate an unavailable output path.
+- Expected result: The active board remains unchanged and accessible, the workflow returns to step 2, the copy is not lost, and the error is reported without creating a focus trap.
+- Method/Target profile: Keyboard and screen reader in the confirmed desktop profile; a second run using touch on the pilot device.
+- Evidence: Synthetic board states and focus/error protocol.
 
-## Offene Entscheidungen
+## Open Decisions
 
-- Messpunkt und Schwellenwert für allgemeine Editor-Reaktionszeit sind festzulegen.
-- Unterstützte A4-Drucker und zulässige Layoutabweichungen sind zu definieren.
-- Umfang und Priorisierung der Rückgängig-Funktion über mehrere Ebenen sind zu bestätigen.
-- Freigabe und Rechtsbeurteilung erfolgen nicht auf Grundlage dieser Datei.
+- Define the measurement point and threshold for general editor response time.
+- Define supported A4 printers and permissible layout deviations.
+- Confirm the scope and prioritization of the undo function across multiple levels.
+- Approval and legal assessment are not based on this document.
