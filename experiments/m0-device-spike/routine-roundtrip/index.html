@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="de-AT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JwN2MiLnY5tCgO86Ho799ba1TfJdqT8RKDN9gV0T3H8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PhairCom · Routinen-Sicherung (Experiment)</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #182b2a; background: #f6f1e8 }
+  body { max-width: 42rem; margin: auto; padding: 1rem; line-height: 1.5 }
+  main { display: grid; gap: 1rem }
+  section { background: white; border: 1px solid #576d66; border-radius: .6rem; padding: .8rem; min-width: 0 }
+  h1, h2 { overflow-wrap: anywhere }
+  .field { display: grid; margin-block: .4rem; gap: .2rem }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .6rem }
+  button, input { font: inherit; color: inherit; min-height: 44px }
+  button { padding: .25rem .55rem; background: white; border: 2px solid #145a53; border-radius: .35rem; min-width: 44px; cursor: pointer }
+  input:not([type=file]) { border: 1px solid #576d66; padding-inline: .5rem; border-radius: .35rem; min-width: 0 }
+  button:disabled { opacity: .6; cursor: default }
+  :focus-visible { outline: 3px solid #123f97; outline-offset: 3px }
+  #source-preview { overflow-wrap: anywhere }
+</style>
+<main>
+<h1>Routinen-Sicherung</h1>
+<p>Isoliertes Experiment. Nur Testdaten verwenden. Die Datei enthält den Text im Klartext und wird nicht automatisch gespeichert.</p>
+<section aria-labelledby="editor-heading">
+  <h2 id="editor-heading">Offener Entwurf</h2>
+  <div class="field"><label for="title">Titel</label><input id="title" maxlength="60" autocomplete="off"></div>
+  <div id="steps"></div>
+  <div class="bar">
+    <button id="add" type="button">Schritt hinzufügen</button>
+    <button id="remove" type="button">Letzten Schritt entfernen</button>
+    <button id="download" type="button">Sicherung speichern</button>
+  </div>
+</section>
+<section aria-labelledby="import-heading">
+  <h2 id="import-heading">Sicherung öffnen</h2>
+  <p>Der offene Entwurf bleibt unverändert, bis du die Vorschau übernimmst.</p>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="open" type="button">Sicherungsdatei auswählen</button>
+  <div id="source-preview" hidden>
+    <h3 id="preview-title">Vorschau</h3>
+    <p id="candidate-title"></p>
+    <ol id="candidate-steps"></ol>
+  </div>
+  <div class="bar">
+    <button id="apply" type="button" disabled>In den Entwurf übernehmen</button>
+    <button id="cancel" type="button" disabled>Vorschau verwerfen</button>
+  </div>
+  <p id="status" role="status" aria-atomic="true"></p>
+</section>
+</main>
+<script>
+"use strict";
+
+const format = "phaircom.experimental.routine";
+const version = 1;
+const maxBytes = 64 * 1024;
+const maxSteps = 16;
+const byId = id => document.getElementById(id);
+const fileInput = byId("file");
+let requestId = 0;
+let candidate = null;
+
+function isPlainLine(text, maxLength) {
+  return typeof text === "string" && text.length <= maxLength &&
+    !/[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(text);
+}
+
+function collect(title, steps) {
+  if (!isPlainLine(title, 60) || !Array.isArray(steps) || steps.length === 0 ||
+      steps.length > maxSteps || !steps.every(step => isPlainLine(step, 90))) {
+    throw new Error("Die Sicherung enthält ungültige Routinentexte.");
+  }
+  return { format, version, title, steps: [...steps] };
+}
+
+function encode(record) {
+  return JSON.stringify(record) + "\n";
+}
+
+async function parseFile(file) {
+  if (!file || file.size === 0 || file.size > maxBytes) {
+    throw new Error("Die Datei ist leer oder zu groß.");
+  }
+  let raw, record;
+  try {
+    raw = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true}).decode(await file.arrayBuffer());
+    record = JSON.parse(raw);
+  } catch {
+    throw new Error("Die Datei ist keine lesbare UTF-8-Sicherung.");
+  }
+  if (!record || record.format !== format) {
+    throw new Error("Das Dateiformat wird von diesem Experiment nicht unterstützt.");
+  }
+  if (record.version !== version) {
+    throw new Error("Diese Sicherungsversion wird nicht unterstützt.");
+  }
+  const normalized = collect(record.title, record.steps);
+  // Accept only this lab's exact serialisation, not a general interchange format.
+  // This also rejects duplicate or unknown keys and alternate numeric spellings.
+  if (encode(normalized) !== raw) throw new Error("Die Datei entspricht nicht dem Sicherungsformat.");
+  return normalized;
+}
+
+const stepInputs = () => [...byId("steps").querySelectorAll("input")];
+const status = message => { byId("status").textContent = message; };
+
+function addStep(text) {
+  const count = stepInputs().length + 1;
+  const row = document.createElement("div");
+  row.className = "field";
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.id = `step-${count}`;
+  input.maxLength = 90;
+  input.autocomplete = "off";
+  input.value = text;
+  label.htmlFor = input.id;
+  label.textContent = `Schritt ${count}`;
+  row.append(label, input);
+  byId("steps").append(row);
+  return input;
+}
+
+function refreshControls() {
+  const count = stepInputs().length;
+  byId("add").disabled = count >= maxSteps;
+  byId("remove").disabled = count <= 1;
+}
+
+function openDraft(record) {
+  byId("title").value = record.title;
+  byId("steps").replaceChildren();
+  record.steps.forEach(addStep);
+  refreshControls();
+}
+
+function showCandidate(record) {
+  candidate = record;
+  const list = byId("candidate-steps");
+  list.replaceChildren();
+  byId("candidate-title").textContent = record?.title ?? "";
+  for (const step of record?.steps ?? []) {
+    const item = document.createElement("li");
+    item.textContent = step;
+    list.append(item);
+  }
+  byId("source-preview").hidden = !record;
+  byId("apply").disabled = !record;
+  byId("cancel").disabled = !record;
+}
+
+byId("add").addEventListener("click", () => {
+  if (stepInputs().length >= maxSteps) return;
+  const element = addStep("");
+  refreshControls();
+  element.focus();
+});
+byId("remove").addEventListener("click", () => {
+  const fields = stepInputs();
+  if (fields.length <= 1) return;
+  fields.at(-1).parentElement.remove();
+  refreshControls();
+  fields.at(-2).focus();
+});
+byId("download").addEventListener("click", () => {
+  let payload;
+  try {
+    payload = encode(collect(byId("title").value, stepInputs().map(input => input.value)));
+  } catch (error) {
+    status(error.message);
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
+  const link = document.createElement("a");
+  try {
+    link.href = url;
+    link.download = "phaircom-routine.json";
+    document.body.append(link);
+    link.click();
+    status("Sicherungsdatei zum Speichern übergeben.");
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+});
+byId("open").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files[0];
+  fileInput.value = "";
+  const reading = ++requestId;
+  showCandidate(null);
+  status("Datei wird gelesen …");
+  try {
+    const record = await parseFile(file);
+    if (reading !== requestId) return;
+    showCandidate(record);
+    status("Vorschau bereit. Der offene Entwurf ist unverändert.");
+    byId("apply").focus();
+  } catch (error) {
+    if (reading !== requestId) return;
+    status(error.message);
+    byId("open").focus();
+  }
+});
+byId("apply").addEventListener("click", () => {
+  if (!candidate) return;
+  openDraft(candidate);
+  showCandidate(null);
+  status("In den offenen Entwurf übernommen. Noch nicht gespeichert.");
+  byId("title").focus();
+});
+byId("cancel").addEventListener("click", () => {
+  showCandidate(null);
+  status("Vorschau verworfen. Der offene Entwurf ist unverändert.");
+  byId("open").focus();
+});
+openDraft({title:"Beispielroutine", steps:["Material bereitlegen", "Loslegen"]});
+</script>
+</html>

@@ -6,6 +6,8 @@
 
 F05 describes local data storage, restoration, explicit backup and the delineation of profile, writing and network behavior. Excluded are cloud synchronization, telemetry, advertising, accounts and any general statement about the security of the device. The security model must be assessed separately before product approval.
 
+An [isolated M0B single-routine lab](../../experiments/m0-device-spike/routine-roundtrip/README.md) checks explicit file transfer and non-destructive rejection with synthetic text only. It does not implement application backup or change any of the product acceptance statuses below.
+
 ## Behavior and Technical Boundaries
 
 No account, advertising, telemetry or cloud synchronization is permitted. Boards and settings remain local. Backup and restoration work in offline operation and must be explicitly initiated by the user. Current utterances and the history of triggered statements are not stored in backups; speech texts entered on the board are retained as configuration.
