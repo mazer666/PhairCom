@@ -1,6 +1,6 @@
 # PhairCom · Baseline Additions for Decision #6 (Issue #2)
 
-**Status:** Draft prepared for the decision in [#6](https://github.com/mazer666/PhairCom/issues/6). This document changes nothing in the canonical baseline.
+**Status:** Decided on 5 December 2026 and applied to `main`. All 23 proposed IDs are registered; see [DECISION-LOG](../00-governance/DECISION-LOG.md) D-007 to D-011. The document is kept as the record of the check and the wording that entered the baseline.
 **Base:** `main` at `c5fca38` (5 December 2026).
 **Scope:** the next step named in [#2](https://github.com/mazer666/PhairCom/issues/2) — check the candidate IDs from [COVERAGE-REVIEW.md](COVERAGE-REVIEW.md) and [RELIABILITY-REQUIREMENTS-PROPOSAL.md](RELIABILITY-REQUIREMENTS-PROPOSAL.md) for duplication against the 18 canonical IDs, the quality gates and the feature drafts, and prepare prioritized baseline additions for #6.
 **Out of scope:** registering IDs, `docs/03-features/` (owned by #1), `docs/00-governance/` (owner), `scripts/` and `tests/` (repository tooling).
@@ -27,8 +27,8 @@ All findings were reproduced in a throwaway copy; the working tree and `main` we
 | 1 | The row grammar accepts only letter prefixes followed by at least two digits. | `I18N-01` and `NON-MVP-01` were added with metadata and a feature backlink; the generator exited 1 with `Requirement IDs and metadata keys differ`. | The language requirement is proposed as **LAN-01**. `NON-MVP-01` stays a process rule and never enters the register. |
 | 2 | The metadata schema is closed: exactly `area`, `evidence`, `feature`, `milestone`, `status`, `verification`. | `scripts/generate_requirement_views.py` rejects any other field set. | Priority beyond MUST/SHOULD, owner, and open decisions cannot live in the register. They stay in this document and in the decision log. |
 | 3 | Every ID must appear literally in exactly one feature file. | The generator aborts with `missing feature or backlink` otherwise. | The 23 IDs need backlinks in 8 feature files, which #1 owns. The exact lines are in section 6. |
-| 4 | No controlled vocabulary for `milestone`, `area`, `status`, or `verification`. | `COM-01` was set to milestone `M9` and area `anything at all`; after regeneration the gate exited 0. | A milestone such as `M0` or a free-text area can enter the register silently. No requirement in this proposal uses `M0`: spike evidence is not requirement verification. |
-| 5 | The gate checks the form of evidence, not its existence. | `COM-01` was set to `status: Verified` with `evidence: TODO`; the gate exited 0. The unit suite went red only incidentally, because its own negative control could no longer raise (`ValueError not raised`). No test covers a verified claim with a non-empty but meaningless evidence string. | QG-01 can be satisfied by a placeholder. Recommendation for #6, not implemented here: add a negative control for placeholder evidence and decide whether milestone, status, and area get allowed value lists. |
+| 4 | No controlled vocabulary for `milestone`, `area`, `status`, or `verification`. | `COM-01` was set to milestone `M9` and area `anything at all`; after regeneration the gate exited 0. | Decided and implemented (D-008): `milestone` is limited to M1, M2 and M3, `status` to Draft, Approved, Implemented and Verified. `area` and `verification` stay free text. No requirement uses `M0`: spike evidence is not requirement verification. |
+| 5 | The gate checks the form of evidence, not its existence. | `COM-01` was set to `status: Verified` with `evidence: TODO`; the gate exited 0. The unit suite went red only incidentally, because its own negative control could no longer raise (`ValueError not raised`). No test covers a verified claim with a non-empty but meaningless evidence string. | QG-01 could be satisfied by a placeholder. Decided and implemented (D-008): placeholder evidence is rejected and covered by a negative control. |
 | 6 | Two feature files share the prefix `F-03`. | The generated index renders `[F-03](../03-features/F-03-materials-and-print.md)` and `[F-03](../03-features/F-03-visual-routines-and-locales.md)` with the same label. | The links are correct, the label is ambiguous. #6 decides between renaming one file and accepting the ambiguity. |
 | 7 | `COVERAGE-REVIEW.md` contains two stale statements. | It records the register status as `Entwurf` while `requirements-metadata.json` says `Draft`, and it counts "30 new proposals" while its own matrix names 34 requirement IDs. | Both sentences are corrected in this package; the candidate total in section 3 uses the matrix, not the summary line. |
 
@@ -386,11 +386,13 @@ The generator rejects a register in which an ID is missing from its feature file
 | Throwaway copy C: all 23 rows, metadata entries and backlinks applied | Regenerate exit 0, `--check` exit 0, 4 unit tests OK, index grew from 18 to 41 rows, all 23 IDs present |
 | Product, device, audio, print, update, privacy and accessibility checks | **NOT RUN** — no product code, no approved device, no pilot |
 
-No requirement status was changed and no evidence was recorded. All 18 existing IDs remain `Draft` with `evidence: null`.
+| After the registration commit and the gate hardening | Generator `--check` exit 0 on the 41-ID register; 8 unit tests, 0 failures |
+
+No requirement status was changed and no evidence was recorded. All 41 IDs are `Draft` with `evidence: null`.
 
 ## 10 · Boundaries and application
 
-This package does not register anything. `PRODUCT-REQUIREMENTS.md`, `requirements-metadata.json`, the coverage map and the generated views are unchanged, and the checklist item "#1 and #2: Complete feature specifications and register approved requirements" stays open: it needs the owner decision in #6 and an independent review.
+**Applied on 5 December 2026.** The rows of section 4 are in `PRODUCT-REQUIREMENTS.md`, the metadata of section 5 in `requirements-metadata.json`, the backlinks of section 6 in the eight feature files, and the domains of section 7 in `REQUIREMENTS-METHOD.md`. The amendments of section 3.3 were applied to COM-02, COM-05, ACC-01 and SYM-01; the milestone of PLT-01 and PLT-02 stays M3. The checklist item "#1 and #2" stays open, because the independent review of the feature specifications is still outstanding (D-011).
 
 After approval, the change is five steps:
 

@@ -2,7 +2,7 @@
 
 This audit records the state on 3 December 2026. See [current project status](../07-project/STATUS.md) for subsequent experimental evidence. Its proposals are not approved requirements.
 
-**Follow-up (5 December 2026):** the duplication check against the canonical IDs, the gates and the feature drafts, and the prioritized baseline additions for #6, are in [BASELINE-ADDITIONS-PROPOSAL.md](BASELINE-ADDITIONS-PROPOSAL.md). It supersedes the recommended order in section 5 of this audit; the findings themselves are unchanged.
+**Follow-up (5 December 2026):** the duplication check against the canonical IDs, the gates and the feature drafts, and the prioritized baseline additions for #6, are in [BASELINE-ADDITIONS-PROPOSAL.md](BASELINE-ADDITIONS-PROPOSAL.md). It supersedes the recommended order in section 5 of this audit; the findings themselves are unchanged. The owner decided on 5 December 2026: 23 of the 40 candidates are now registered (DECISION-LOG D-007).
 
 **Sources (all public):** Issue #2 “M0A · Elaborate usage flows and release requirements” (open, backlog, no comments), `AGENTS.md`, `docs/01-product/REQUIREMENTS-COVERAGE.md`, `docs/01-product/PRODUCT-REQUIREMENTS.md`; additionally consulted for grounding: `docs/05-quality/QUALITY-GATES.md`, `docs/05-quality/BEST-IN-CLASS-SPECIFICATION.md`, `docs/01-product/REQUIREMENTS-INDEX.md`, `docs/01-product/requirements-metadata.json`, and Issues #15 and #16.
 **Scope:** 21 coverage-map areas checked against the 18 canonical IDs (COM-01…05, EDU-01…03, SYM-01/02, ACC-01, LOC-01, INT-01/02, GEN-01/02, PLT-01/02).
