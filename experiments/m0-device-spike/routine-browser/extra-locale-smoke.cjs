@@ -8,6 +8,12 @@ const { chromium } = require("playwright");
 
 (async () => {
   const fixtures = {
+    it: {
+      titles: ["Lavati le mani", "Usa il bagno", "Lavati i denti", "Esci di casa", "Prepara uno spuntino", "Torna a casa"],
+      warning: "Non inserire informazioni personali o sensibili.",
+      copy: "Copia il modello", save: "Salva la copia localmente", download: "Scarica DOCX",
+      action: "Apri la chiusura dei pantaloni, se necessario"
+    },
     fr: {
       titles: ["Se laver les mains", "Utiliser les toilettes", "Se brosser les dents", "Quitter le domicile", "Préparer une collation", "Rentrer à la maison"],
       warning: "N’indiquez aucune information personnelle ou sensible.",
