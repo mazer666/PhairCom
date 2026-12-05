@@ -13,6 +13,32 @@ const fixture = Array.from({ length: 16 }, (_, index) =>
 );
 const expected = [fixture[1], fixture[0], ...fixture.slice(2)];
 
+function countA4Pages(pdf) {
+  const summary = execFileSync("pdfinfo", [pdf], { encoding:"utf8" });
+  const pages = Number(/^Pages:\s+(\d+)$/mu.exec(summary)?.[1]);
+  assert(pages > 0, "A searchable PDF must have pages");
+  const metadata = execFileSync("pdfinfo", ["-f", "1", "-l", String(pages), pdf], { encoding:"utf8" });
+  const sizes = [...metadata.matchAll(/^Page\s+\d+\s+size:\s+([\d.]+) x ([\d.]+)/gmu)];
+  assert.equal(sizes.length, pages);
+  assert(sizes.every(([,w,h]) => Math.abs(+w - 595.28) < 1 && Math.abs(+h - 841.89) < 1),
+    "Every page must be A4 portrait");
+  return pages;
+}
+
+function checkWholeSteps(pdfText, steps) {
+  const sheets = pdfText.split("\f").map(compact).filter(Boolean);
+  for (const [index, step] of steps.entries()) {
+    const numberedStep = compact(`${index + 1}. ${step}`);
+    assert.equal(sheets.filter(sheet => sheet.includes(numberedStep)).length, 1,
+      `Step ${index + 1} must be complete on one page`);
+  }
+  return sheets.length;
+}
+
+assert.throws(() => checkWholeSteps("1. A split\fstep", ["A split step"]),
+  /Step 1 must be complete on one page/);
+assert.equal(checkWholeSteps("1. A wrapped\nstep\f2. Another step", ["A wrapped step", "Another step"]), 2);
+
 (async () => {
   const temp = mkdtempSync(join(tmpdir(), "phaircom-export-parity-"));
   const browser = await chromium.launch({
@@ -58,22 +84,36 @@ const expected = [fixture[1], fixture[0], ...fixture.slice(2)];
     assert.equal(printCalls, 1);
     const pdf = join(temp, "routine.pdf");
     await page.pdf({ path: pdf, preferCSSPageSize: true });
-    const metadata = execFileSync("pdfinfo", [pdf], { encoding: "utf8" });
-    const pages = Number(/^Pages:\s+(\d+)$/mu.exec(metadata)?.[1]);
-    assert(pages >= 3, "Long routines must paginate across A4 sheets");
-    const size = metadata.match(/^Page size:\s+([\d.]+) x ([\d.]+)/mu);
-    assert(size && Math.abs(+size[1] - 595.28) < 1 && Math.abs(+size[2] - 841.89) < 1);
+    const pages = countA4Pages(pdf);
+    assert(pages >= 3, "The browser fixture must exercise multi-page output");
     const pdfText = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
     assert.equal(compact(pdfText), compact([title, ...expected.map((value, i) => `${i + 1}. ${value}`)].join(" ")));
+    assert.equal(checkWholeSteps(pdfText, expected), pages, "All A4 pages must contain content");
 
     const downloadReady = page.waitForEvent("download");
     await page.locator("#docx-button").click();
     const docx = join(temp, "routine.docx");
     await (await downloadReady).saveAs(docx);
     execFileSync("python3", [join(__dirname, "check-docx.py"), docx, JSON.stringify([title, ...expected])]);
+    const libreOffice = process.env.PHAIRCOM_LIBREOFFICE_EXECUTABLE;
+    if (libreOffice) {
+      // Convert the exported DOCX in a separate process and temporary profile.
+      const docxPdf = join(temp, "office", "routine.pdf");
+      execFileSync(libreOffice, [
+        `-env:UserInstallation=${pathToFileURL(join(temp, "office-profile")).href}`,
+        "--headless", "--convert-to", "pdf", "--outdir", join(temp, "office"), docx,
+      ], { stdio:"pipe", timeout:45000 });
+      const officePages = countA4Pages(docxPdf);
+      const text = execFileSync("pdftotext", ["-layout", docxPdf, "-"], { encoding:"utf8" });
+      assert.equal(compact(text), compact([title, ...expected.map((value, i) => `${i + 1}. ${value}`)].join(" ")));
+      assert.equal(checkWholeSteps(text, expected), officePages);
+      console.log(`PASS: LibreOffice rendered the exported DOCX as ${officePages} A4 pages, with all steps intact`);
+    } else {
+      console.log("NOT RUN: LibreOffice DOCX pagination (no executable selected)");
+    }
     assert.deepEqual(network, []);
     assert.deepEqual(errors, []);
-    console.log("PASS: saved 16-step copy, 320px offline layout, ordered preview, multi-page A4 PDF and matching editable DOCX.");
+    console.log(`PASS: 16 whole ordered steps on ${pages} browser A4 pages; local copy and editable DOCX match.`);
   } finally {
     await browser.close();
     rmSync(temp, { recursive: true, force: true });
