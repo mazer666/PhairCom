@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-93FOey1avBEYlBZs7ZUDT7GMcsWXHohHY5h93JrZsvo='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sicherungsvorschau · PhairCom-Test</title>
+<style>
+  body{font:1rem/1.5 system-ui;color:#172321;background:#fff;margin:0}
+  main{max-width:38rem;margin:auto;padding:1rem;overflow-wrap:anywhere}
+  h1{line-height:1.15} p{margin-block:.75rem}
+  button,input{box-sizing:border-box;font:inherit;min-height:44px;max-width:100%}
+  button{white-space:normal} button:focus-visible,input:focus-visible{outline:3px solid #163f95;outline-offset:2px}
+  label{display:block;font-weight:650} li{margin-block:.5rem} [hidden]{display:none}
+  #status:not(:empty){border-inline-start:4px solid #145a53;padding-inline-start:.6rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Sicherungsvorschau</h1>
+<p>Isolierter Test mit Beispieldaten. Diese Seite stellt keine Dateien wieder her und speichert nichts.</p>
+<h2>Vorhandene Beispiele</h2>
+<ul id="existing"><li>Frühstück vorbereiten</li><li>Rucksack packen</li></ul>
+<label for="draft">Offener Beispielentwurf</label>
+<input id="draft" type="text" value="Noch nicht gespeichert">
+<h2>Sicherungsdatei prüfen</h2>
+<label for="file">Beispieldatei auswählen (JSON)</label>
+<input id="file" type="file" accept=".json,application/json">
+<p id="status" role="status"></p>
+<section id="preview" aria-labelledby="preview-title" hidden>
+<h2 id="preview-title">Vorschau der Sicherung</h2>
+<ul id="rows"></ul>
+<button id="close" type="button">Vorschau schließen</button>
+</section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const file = byId("file");
+const status = byId("status");
+const rows = byId("rows");
+const existing = new Map([
+  ["breakfast", "Frühstück vorbereiten"],
+  ["bag", "Rucksack packen"]
+]);
+const allowed = new Set(["breakfast", "bag", "evening"]);
+const maxBytes = 8192;
+let generation = 0;
+
+function canonical(records) {
+  return JSON.stringify({format:"phaircom-synthetic-preview",version:1,routines:records});
+}
+function plainLine(value, maxLength) {
+  return typeof value === "string" && value.length <= maxLength && value.isWellFormed() &&
+      !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(value);
+}
+function decode(buffer) {
+  if (buffer.byteLength > maxBytes) throw Error();
+  const raw = new TextDecoder("utf-8", {fatal:true,ignoreBOM:true}).decode(buffer);
+  const object = JSON.parse(raw);
+  if (!object || object.format !== "phaircom-synthetic-preview" || object.version !== 1 ||
+      !Array.isArray(object.routines) || object.routines.length < 1 || object.routines.length > 3) throw Error();
+  const seen = new Set();
+  const routines = object.routines.map(r => {
+    if (!r || !allowed.has(r.id) || seen.has(r.id) || !plainLine(r.title,60) ||
+        !Array.isArray(r.steps) || r.steps.length < 1 || r.steps.length > 16 ||
+        !r.steps.every(v => plainLine(v,90))) throw Error();
+    seen.add(r.id);
+    return {id:r.id,title:r.title,steps:r.steps};
+  });
+  if (canonical(routines) !== raw) throw Error();
+  return routines;
+}
+function reset() {
+  rows.replaceChildren();
+  byId("preview").hidden = true;
+}
+function element(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+function show(routines) {
+  let conflicts = 0;
+  const items = routines.map(r => {
+    const item = element("li","");
+    item.append(element("strong",r.title || "(Ohne Titel)"));
+    if (existing.has(r.id)) {
+      conflicts++;
+      item.append(element("p","Konflikt mit „" + existing.get(r.id) + "“. Standard: vorhandene Kopie behalten."));
+    } else {
+      item.append(element("p","Neuer Eintrag in dieser Vorschau. Nichts wurde hinzugefügt."));
+    }
+    const steps = element("ol","");
+    for (const step of r.steps) steps.append(element("li",step || "(Leerer Schritt)"));
+    item.append(steps);
+    return item;
+  });
+  rows.replaceChildren(...items);
+  byId("preview").hidden = false;
+  status.textContent = routines.length + " Einträge, " + conflicts + " Konflikt(e). Nichts wurde geändert.";
+}
+file.addEventListener("change", async () => {
+  const ticket = ++generation;
+  const selected = file.files?.[0];
+  reset();
+  status.textContent = "";
+  if (!selected) return;
+  try {
+    if (selected.size > maxBytes) throw Error();
+    const records = decode(await selected.arrayBuffer());
+    if (ticket === generation) show(records);
+  } catch {
+    if (ticket === generation) status.textContent = "Datei abgelehnt. Keine Vorschau und keine Änderungen.";
+  }
+});
+byId("close").addEventListener("click", () => {
+  generation++;
+  file.value = "";
+  reset();
+  status.textContent = "Vorschau geschlossen. Nichts wurde geändert.";
+  file.focus();
+});
+</script>
+</body></html>

@@ -1,0 +1,7 @@
+# Multi-routine backup preview lab
+
+This isolated M0B exercise is deliberately read-only. It takes only its private canonical JSON format from the browser file chooser and uses a fixed synthetic inventory. A matching fixture ID is clearly flagged with “keep existing”; a new record is visible separately. There is no restore, merge, overwrite, deletion, product schema, network transfer, or browser storage access. Do not select real user files.
+
+Open index.html locally and choose example.json. The file is exact single-line UTF-8 (no final newline) in the order produced by JSON.stringify. Unsupported versions, whole batches with invalid records, duplicate IDs and noncanonical or oversized files are rejected. The limits are 8192 bytes, three fixture records and 16 steps per routine. If editing the inline script, recalculate its CSP SHA-256 over the exact UTF-8 script body including surrounding newlines.
+
+From this directory, run node smoke.cjs with Playwright available on Node's module path. Set PHAIRCOM_BROWSER_ENGINE=webkit for WPE WebKit; BROWSER_EXECUTABLE optionally overrides the engine binary by absolute path. Chromium 158 and WPE WebKit 26.5 passed actual file chooser, conflict-plus-new preview, all-or-none rejection, 320 CSS pixels at doubled root text, Tab and Enter to close with return focus, and unchanged two storage sentinels, inventory and open draft. Only the initial loopback page load is allowed. No real backup restoration, native chooser accessibility, screen-reader announcement or product change was tested.
