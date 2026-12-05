@@ -9,7 +9,7 @@ Project documentation is written in English. Older active documents are being tr
 | 02 · Architecture | [Architecture](02-architecture/ARCHITECTURE.md) |
 | 03 · Features | [Feature catalog](03-features/FEATURE-CATALOG.md), [visual routines and languages](03-features/F-03-visual-routines-and-locales.md) |
 | 04 · Security | [Security model](04-security/SECURITY-MODEL.md), [privacy release gate](04-security/PRIVACY-RELEASE-GATE.md) |
-| 05 · Quality | [Quality gates](05-quality/QUALITY-GATES.md), [product quality specification](05-quality/BEST-IN-CLASS-SPECIFICATION.md), [benchmark plan](05-quality/COMPETITIVE-BENCHMARK-PLAN.md), [requirement coverage of the browser profile](05-quality/REQUIREMENT-COVERAGE.md), [evidence records](05-quality/EVIDENCE-RECORDS.md) |
+| 05 · Quality | [Quality gates](05-quality/QUALITY-GATES.md), [product quality specification](05-quality/BEST-IN-CLASS-SPECIFICATION.md), [benchmark plan](05-quality/COMPETITIVE-BENCHMARK-PLAN.md), [requirement coverage of the browser profile](05-quality/REQUIREMENT-COVERAGE.md), [evidence records](05-quality/EVIDENCE-RECORDS.md), [access paths](05-quality/ACCESS-PATHS.md), [data inventory](05-quality/DATA-INVENTORY.md) |
 | 06 · Development | [Getting started](06-development/GETTING-STARTED.md) |
 | 07 · Project | [Status](07-project/STATUS.md), [roadmap](07-project/ROADMAP.md), [traceability](07-project/TRACEABILITY-MATRIX.md), [agent coordination](07-project/AGENT-ORCHESTRATION.md) |
 | 08 · Releases | [Release policy](08-releases/RELEASE-POLICY.md) |

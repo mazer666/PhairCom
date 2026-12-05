@@ -288,3 +288,55 @@ button:hover {
     margin: 12mm;
   }
 }
+
+.help-panel {
+  margin: 0 var(--gap);
+  padding: var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  max-width: 40rem;
+}
+
+.help-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: var(--gap);
+}
+
+.help-steps {
+  padding-left: 1.25rem;
+}
+
+.print-pages {
+  margin-top: var(--gap);
+}
+
+.print-page {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.restore-decision {
+  margin: 0 var(--gap);
+  padding: var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+}
+
+/* The paginated preview is what reaches the paper; the flat list is for the screen. */
+@media print {
+  #print-steps {
+    display: none;
+  }
+
+  .print-page {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 0;
+  }
+}

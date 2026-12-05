@@ -30,6 +30,7 @@
           <select id="voice-select"></select>
         </label>
         <button type="button" id="toggle-protection" aria-pressed="false">Editor schützen</button>
+        <button type="button" id="open-help">Hilfe öffnen</button>
       </div>
     </header>
 
@@ -39,7 +40,16 @@
     </nav>
 
     <p id="app-notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <section id="help-panel" class="help-panel" aria-label="Hilfe" hidden></section>
     <p id="offline-notice" class="notice notice-offline" role="status" aria-live="polite" hidden></p>
+    <div id="restore-decision" class="restore-decision" hidden>
+      <p id="restore-text" class="notice"></p>
+      <div class="editor-actions">
+        <button type="button" id="restore-keep">Alles behalten</button>
+        <button type="button" id="restore-replace">Genannte ersetzen</button>
+        <button type="button" id="restore-cancel">Abbrechen</button>
+      </div>
+    </div>
 
     <main id="workspace-communicate" class="workspace" aria-label="Kommunikationstafel">
       <h2 class="visually-hidden">Aktive Tafel</h2>
@@ -53,6 +63,7 @@
           <button type="button" id="sentence-clear">Leeren</button>
         </div>
       </div>
+      <button type="button" id="back-one" class="return-home">Eine Tafel zurück</button>
       <button type="button" id="return-home" class="return-home">Zurück zur Haupttafel</button>
     </main>
 
@@ -94,6 +105,7 @@
         <button type="button" id="export-docx">Word-Datei exportieren</button>
         <button type="button" id="export-backup">Sicherung exportieren</button>
         <button type="button" id="export-package">Tafel als Datei exportieren</button>
+        <button type="button" id="reset-app">Gerät zurücksetzen</button>
         <label class="control">
           <span>Sicherung importieren</span>
           <input id="import-backup" type="file" accept=".phy,application/json" />
@@ -104,6 +116,29 @@
         </label>
       </div>
 
+      <section class="editor-section" aria-label="Tafel bearbeiten">
+        <label class="control">
+          <span>Feld der Tafel</span>
+          <select id="cell-select"></select>
+        </label>
+        <label class="control">
+          <span>Beschriftung</span>
+          <input id="cell-label" type="text" autocomplete="off" />
+        </label>
+        <label class="control">
+          <span>Sprachtext</span>
+          <input id="cell-speech" type="text" autocomplete="off" />
+        </label>
+        <div class="editor-actions">
+          <button type="button" id="apply-cell">Änderung übernehmen</button>
+          <button type="button" id="toggle-cell">Feld ausblenden</button>
+          <button type="button" id="move-cell">Feld verschieben</button>
+          <button type="button" id="remove-cell">Feld entfernen</button>
+          <button type="button" id="add-cell">Feld hinzufügen</button>
+          <button type="button" id="undo-edit">Änderung zurücknehmen</button>
+        </div>
+      </section>
+
       <section class="editor-section" aria-label="Symbole suchen">
         <label class="control">
           <span>Symbol suchen</span>
@@ -113,8 +148,10 @@
       </section>
 
       <section id="print-area" class="print-area" aria-label="Druckvorschau">
+        <p id="print-warning" class="notice" role="status" hidden></p>
         <h3 id="print-title"></h3>
         <ol id="print-steps" class="print-steps"></ol>
+        <div id="print-pages" class="print-pages"></div>
       </section>
     </main>
 

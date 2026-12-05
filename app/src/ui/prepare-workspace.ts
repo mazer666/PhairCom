@@ -1,0 +1,141 @@
+/**
+ * The preparation workspace of the browser profile (EDU-01, EDU-02, EDU-04).
+ *
+ * The module wires the template library and the routine editor to the state
+ * of the application. The cell editor and the print preview have their own
+ * modules, so every part stays small.
+ *
+ * Every action reports what it did in a visible notice, because a change
+ * that happens without a word is a change nobody can undo (GEN-02).
+ */
+
+import { TEMPLATES } from "../routines/library.js";
+import { createCellEditor } from "./cell-editor-view.js";
+import { createEditorController } from "./editor-controller.js";
+import { renderPrintArea, renderSteps, renderTemplates } from "./editor-view.js";
+import { drawPrintPreview } from "./print-view.js";
+import { renderSymbolResults } from "./symbol-search.js";
+import type { Routine } from "../core/types.js";
+import type { WorkspaceDeps } from "./workspace-deps.js";
+
+function element<T extends HTMLElement>(id: string): T {
+  const found = document.getElementById(id);
+  if (found === null) {
+    throw new Error("missing element " + id);
+  }
+  return found as T;
+}
+
+/**
+ * Wires the preparation workspace.
+ *
+ * The returned function draws the workspace again; the application calls it
+ * after every change of the state.
+ */
+export function createPrepareWorkspace(deps: WorkspaceDeps): () => void {
+  const templateSelect = element<HTMLSelectElement>("template-select");
+  const templateLibrary = element<HTMLSelectElement>("template-library");
+  const templateHint = element<HTMLParagraphElement>("template-hint");
+  const routineTitle = element<HTMLInputElement>("routine-title");
+  const stepList = element<HTMLOListElement>("step-list");
+  const printTitle = element<HTMLHeadingElement>("print-title");
+  const printSteps = element<HTMLOListElement>("print-steps");
+  const printPages = element<HTMLDivElement>("print-pages");
+  const printWarning = element<HTMLParagraphElement>("print-warning");
+  const symbolSearch = element<HTMLInputElement>("symbol-search");
+  const symbolResults = element<HTMLUListElement>("symbol-results");
+
+  const editor = createEditorController({
+    state: () => deps.state(),
+    update: (next) => deps.update(next),
+    selected: () => selectedRoutine(),
+    select: (routineId) => deps.selectRoutine(routineId),
+    notify: (message) => deps.notify(message),
+    allowed: (action) => deps.allowed(action),
+    refusalReason: (action) => deps.refusalReason(action),
+    confirm: (question) => deps.confirm(question),
+  });
+
+  const drawCells = createCellEditor(deps);
+
+  function selectedRoutine(): Routine | null {
+    const id = deps.selectedRoutineId();
+    if (id === null) {
+      return null;
+    }
+    return deps.state().routines.find((routine) => routine.id === id) ?? null;
+  }
+
+  /** Draws the list of the routines and the hint of the template library. */
+  function drawTemplates(): void {
+    renderTemplates(templateSelect, deps.state().routines, (routineId) => {
+      deps.selectRoutine(routineId);
+      draw();
+    });
+    const template = TEMPLATES.find((entry) => entry.id === templateLibrary.value);
+    templateHint.textContent = template?.description ?? "";
+  }
+
+  /** Draws the steps of the routine that is worked on. */
+  function drawSteps(): void {
+    renderSteps(stepList, selectedRoutine(), {
+      onSelectTemplate: () => undefined,
+      onCopyTemplate: editor.copyRoutine,
+      onDeleteRoutine: editor.deleteRoutine,
+      onTitleChange: editor.changeTitle,
+      onStepChange: editor.changeStep,
+      onStepMove: editor.moveStepBy,
+      onStepRemove: editor.removeStepBy,
+    });
+  }
+
+  /** Draws the print preview with the pages of the print profile (EDU-05). */
+  function drawPrint(): void {
+    const routine = selectedRoutine();
+    renderPrintArea(printTitle, printSteps, routine);
+    drawPrintPreview(routine, printPages, printWarning);
+  }
+
+  /** Connects the controls with the actions. */
+  function wire(): void {
+    element<HTMLButtonElement>("copy-template").addEventListener("click", editor.copyRoutine);
+    element<HTMLButtonElement>("delete-routine").addEventListener("click", editor.deleteRoutine);
+    element<HTMLButtonElement>("add-step").addEventListener("click", editor.addStepText);
+    element<HTMLButtonElement>("load-template").addEventListener("click", () => {
+      editor.loadTemplate(templateLibrary.value);
+    });
+    element<HTMLButtonElement>("print-routine").addEventListener("click", () => {
+      drawPrint();
+      window.print();
+    });
+    element<HTMLButtonElement>("save-routine").addEventListener("click", () => {
+      deps.notify("Gespeichert.");
+    });
+    routineTitle.addEventListener("change", () => {
+      editor.changeTitle(routineTitle.value);
+    });
+    symbolSearch.addEventListener("input", () => {
+      const pack = deps.state().packs[0];
+      if (pack !== undefined) {
+        renderSymbolResults(symbolResults, pack, symbolSearch.value);
+      }
+    });
+    templateLibrary.addEventListener("change", drawTemplates);
+  }
+
+  /** Draws everything of the workspace again. */
+  function draw(): void {
+    drawTemplates();
+    drawSteps();
+    drawCells();
+    drawPrint();
+  }
+
+  for (const template of TEMPLATES) {
+    templateLibrary.append(new Option(template.title, template.id));
+  }
+  wire();
+  draw();
+  return draw;
+}
+

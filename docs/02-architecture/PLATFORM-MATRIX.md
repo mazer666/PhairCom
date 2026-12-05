@@ -1,6 +1,6 @@
 # PhairCom · Platform Matrix and Architecture Comparison
 
-**Status:** Draft for [#16](https://github.com/mazer666/PhairCom/issues/16), 3 December 2026. **Practical evidence: NOT RUN** for all profiles. No toolchain, minimum version, store route, or release order has been approved. References: [F-07](../03-features/F-07-platform-delivery.md), PLT-01/02, and [QG-08](../05-quality/QUALITY-GATES.md).
+**Status:** Draft for [#16](https://github.com/mazer666/PhairCom/issues/16), updated 5 December 2026. **Practical evidence:** the M1 browser profile has a recorded run in Chrome for Testing 159 ([EV-01](../05-quality/EVIDENCE-RECORDS.md) to EV-06); every native profile is **NOT RUN**. No toolchain, minimum version, store route, or release order has been approved. References: [F-07](../03-features/F-07-platform-delivery.md), PLT-01/02, PLT-03, and [QG-08](../05-quality/QUALITY-GATES.md).
 
 ## 1. Six Target Profiles
 
@@ -42,3 +42,18 @@ The table identifies **candidate test ranges**, not guaranteed support. During t
 **Release gate per column:** Installer/URL and exact support range; startup after an update and without a network; local board, voice, or explicitly limited profile; validated assistive technologies; local backup/restore path; documented file/printing scope; and no confirmed boards lost after the tested disruptions. For an app release, also provide evidence of signing, integrity, admissibility of the distribution route, and update behavior. For the browser, explicitly document which profiles support offline operation and what may be lost during cleanup. Missing evidence for a mandatory requirement blocks only the claimed scope, not an independent stage. Release approval remains separate.
 
 **To clarify before #6:** Concrete device models/minimum OS and printers, access to testing both Apple form factors, initial offline voices and their installability, expected minimum browsers, and resource and storage budgets. No procurement or store access is assumed for this planning stage.
+## 4. Evidence Status per Profile (PLT-03)
+
+Every profile names what is proven and what is not. A cell that is not backed by a recorded run stays **NOT RUN**; the evidence of another profile never carries over (PLT-03).
+
+| Profile | Entry point | Offline start and storage | Local voice | Access paths | File and print | Update and recovery | Evidence status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Browser, desktop | URL, no installation, one self-contained file | Service worker prepares the shell; the profile starts again without a network; the board data stays in the local storage of the page | **NOT RUN**: no device, no measurement of the onset | Keyboard and pointer **verified** (EV-04); touch, screen reader and magnification **promised** | Package and Word file **verified** (EV-04); physical print **NOT RUN** | No update path; a reset is **NOT RUN**; a restore is by export | Partial: Chrome for Testing 159.0.8154.6 only, viewport 320 x 680, no assistive technology |
+| Browser, mobile | URL, no installation | **NOT RUN**: no device | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no run |
+| macOS | App bundle candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
+| Windows | Installer candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
+| Linux | Distribution package candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
+| Android | Local test build candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
+| iOS and iPadOS | Signed test build candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
+
+The status of the access paths per profile is published separately, with the rule that only a recorded run raises a path to *verified*: [access paths](../05-quality/ACCESS-PATHS.md). The gap of every requirement ID is in the [requirement coverage](../05-quality/REQUIREMENT-COVERAGE.md).

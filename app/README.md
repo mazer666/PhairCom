@@ -43,8 +43,10 @@ target of M1. The five app shells stay M3 (PLT-01).
 | `src/speech/` | Which voices may be offered. |
 | `src/export/` | Word export and the zip writer of the package format. |
 | `src/routines/` | The template library with the four templates of EDU-02. |
+| `src/print/` | Print profile, pagination and the report before printing (EDU-05). |
+| `src/core/history.ts` | Undo and redo over the application state (EDU-01). |
 | `src/adapters/` | Browser adapters: local storage, speech, offline preparation. |
-| `src/ui/` | Board view, preparation workspace, accessibility helpers, policies. |
+| `src/ui/` | Board view, preparation workspace, cell editor, navigation, accessibility helpers, help, policies, file actions. |
 | `public/` | Service worker and web manifest of the offline preparation. |
 | `src/main.ts` | Wiring of the application. |
 | `tests/` | Unit tests, one folder per area. |
@@ -61,3 +63,6 @@ target of M1. The five app shells stay M3 (PLT-01).
   telemetry and no cloud speech.
 - The service worker caches the application shell only. The board data stays in
   the local storage of the page and is never written into the cache.
+- Every text that a person reads is German (de-AT). The language setting for
+  the interface does not switch the texts yet; the gap is named as LAN-01 in
+  the requirement coverage.
