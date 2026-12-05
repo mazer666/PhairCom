@@ -5,7 +5,7 @@ const themeKey = "phaircom.m0.theme.v1";
 const themeSelect = document.querySelector("#theme");
 const allowedThemes = new Set(Array.from(themeSelect.options, option => option.value));
 const themeState = document.querySelector("#theme-state");
-const utterance = document.querySelector("#utterance");
+const utterance = document.querySelector("#utterance-text");
 const offlineState = document.querySelector("#offline-state");
 
 function applyTheme(value) {

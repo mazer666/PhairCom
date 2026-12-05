@@ -32,7 +32,7 @@ async function run() {
     const output = page.locator("#utterance");
     await output.waitFor({ state: "visible" });
     await page.evaluate(() => {
-      const node = document.querySelector("#utterance");
+      const node = document.querySelector("#utterance-text");
       window.visualTrial = null;
       document.addEventListener("click", event => {
         if (!window.visualTrial) return;
