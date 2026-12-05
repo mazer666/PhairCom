@@ -60,3 +60,5 @@ Disconnect the network before the first launch.
 ## Hosted native restart probe
 
 The manual macOS workflow runs the debug bundle on a single-use Apple Silicon GitHub-hosted runner. It checks a fresh profile, a synthetic theme change and visual utterance, then reopens the same bundle to require the theme to persist and the utterance to be empty. It does not change networking, access a personal profile, or upload artifacts. Only three exact success markers and successful process exits count as a pass. Physical Mac use, VoiceOver, OS-offline behavior and printing remain separate.
+
+**Observed on 5 December 2026:** [manual run 47490455225](https://github.com/mazer666/PhairCom/actions/runs/47490455225) at `8188b807ff65ef56e0b17455f90aeca385c2fa68` passed. Native output contained one marker for each of `fresh`, `write` and `read`; the shell required successful process exits. The separate launch marker also passed. This is hosted VM evidence only.
