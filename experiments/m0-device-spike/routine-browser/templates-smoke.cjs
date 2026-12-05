@@ -16,7 +16,7 @@ async function smokeTemplates() {
     page.on("pageerror", e => errors.push(e.message));
     page.on("request", r => { if (/^https?:/.test(r.url())) network.push(r.url()); });
     await page.goto(pathToFileURL(join(__dirname, "index.html")).href);
-    const select = page.getByRole("combobox", { name: /vorlage/i });
+    const select = page.getByRole("combobox", { name: "Vorlage", exact: true });
     const defaultId = await select.evaluate(el => el.value);
     const options = await select.evaluate(el => [...el.options].map(x => ({ id:x.value, title:x.text })));
     assert.equal(options.length, 6);

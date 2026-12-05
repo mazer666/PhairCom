@@ -18,7 +18,11 @@ Run `node tab-conflict-smoke.cjs` to check two offline Chromium tabs share stora
 
 Run `node saved-routines-smoke.cjs` to check the one-tap list at 320 CSS px, keyboard focus, safe labels for local titles, unreadable records, and preservation of open drafts across template and browser-tab changes. It does not replace physical mobile testing.
 
-This experiment has six immutable examples, one explicitly saved copy per template, a single de-AT UI, no symbols, and monochrome print. No screen-reader, physical mobile browser, physical printer, backup, or long multi-template acceptance is claimed.
+Austrian German is the default template language. **Sprache der Vorlage** changes only the built-in content; all six originals also have an offline English translation. Existing unsaved or saved copies are never translated or overwritten by this choice. A new copy starts with the selected original's text. Unsupported or incomplete bundled content falls back to the German original, as a whole, with a visible notice for a missing translation. The interface stays in German, and the language selector resets to German on reload. Saved copies use the existing v1 schema; they retain their text, not a document-language identifier. Language packs and localized UI are not part of this experiment.
+
+Run `node locale-smoke.cjs` to check six translated originals, unchanged saved copies and drafts, fallback, and ordered English A4 PDF and editable DOCX output at 320 CSS px. It requires the same Python and Poppler tools as the other export tests.
+
+This experiment has six immutable examples, one explicitly saved copy per template, no symbols, and monochrome print. No screen-reader, physical mobile browser, physical printer, backup, or long multi-template acceptance is claimed.
 
 ## Browser-engine check against the staged demo
 

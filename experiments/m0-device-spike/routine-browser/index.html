@@ -284,6 +284,15 @@
           </div>
         </div>
         <div class="field">
+          <label for="template-language">Sprache der Vorlage</label>
+          <select id="template-language" aria-describedby="template-language-help">
+            <option value="de-AT" lang="de-AT">Deutsch (Österreich)</option>
+            <option value="en" lang="en">English</option>
+          </select>
+          <small id="template-language-help">Ändert nur die Vorlage. Eigene Kopien bleiben unverändert.</small>
+          <small id="template-language-status" role="status" hidden></small>
+        </div>
+        <div class="field">
           <label for="template-select">Vorlage</label>
           <select id="template-select" aria-describedby="template-select-help"></select>
           <small id="template-select-help">Wähle eine der sechs eingebauten Vorlagen.</small>
@@ -477,10 +486,118 @@ const TEMPLATE_DEFS = Object.freeze([
   })
 ]);
 
+// Only bundled content; this experiment does not import language packs.
+const TEMPLATE_CONTENT_LOCALES = Object.freeze({
+  en: {
+    "wash-hands": {
+      "title": "Wash your hands",
+      "steps": [
+        "Turn on the tap",
+        "Wet your hands",
+        "Put soap in your hand",
+        "Rub your palms together",
+        "Rub soap over the backs of both hands",
+        "Rub between your fingers",
+        "Rub soap around each thumb",
+        "Rub your fingertips against your palms",
+        "Rinse off the soap",
+        "Turn off the tap",
+        "Dry your hands"
+      ]
+    },
+    "using-the-toilet": {
+      "title": "Use the toilet",
+      "steps": [
+        "Go to the toilet",
+        "Close the door if you want",
+        "Unfasten your trousers if needed",
+        "Pull down your trousers and underwear",
+        "Sit on the toilet",
+        "Use the toilet",
+        "Wipe yourself with toilet paper",
+        "Pull up your trousers and underwear",
+        "Fasten your trousers if needed",
+        "Press the flush button",
+        "Open the door on the way to the sink if needed",
+        "Wet your hands",
+        "Rub your hands with soap",
+        "Rinse off the soap",
+        "Dry your hands"
+      ]
+    },
+    "brushing-teeth": {
+      "title": "Brush your teeth",
+      "steps": [
+        "Take the toothbrush out of the cup",
+        "Put toothpaste on the toothbrush",
+        "Open your mouth",
+        "Brush the outside of your upper teeth",
+        "Brush the outside of your lower teeth",
+        "Brush the inside of your upper teeth",
+        "Brush the inside of your lower teeth",
+        "Brush the chewing surfaces of your upper teeth",
+        "Brush the chewing surfaces of your lower teeth",
+        "Spit out the toothpaste",
+        "Rinse the toothbrush",
+        "Put the toothbrush back in the cup"
+      ]
+    },
+    "leaving-home": {
+      "title": "Leave home",
+      "steps": [
+        "Check what you want to take with you",
+        "Pack your water bottle",
+        "Pack a snack if you need one",
+        "Put your key in your pocket",
+        "Put on your shoes",
+        "Put on your jacket if needed",
+        "Take your bag",
+        "Open the apartment door",
+        "Leave the apartment",
+        "Close the door behind you",
+        "Lock the door if needed"
+      ]
+    },
+    "getting-a-snack-ready": {
+      "title": "Prepare a snack",
+      "steps": [
+        "Wash your hands",
+        "Get a plate",
+        "Place a slice of bread on the plate",
+        "Choose a topping you want to eat",
+        "Place the topping on the bread",
+        "Get a glass or cup",
+        "Pour water into the glass or cup",
+        "Bring the plate to the table",
+        "Bring the drink to the table",
+        "Put the ingredients away",
+        "Wipe the work surface"
+      ]
+    },
+    "coming-home": {
+      "title": "Come home",
+      "steps": [
+        "Unlock the door if it is locked",
+        "Open the door",
+        "Go inside",
+        "Close the door behind you",
+        "Put the key in its place",
+        "Put down your bag",
+        "Take off your shoes",
+        "Put your shoes in their place",
+        "Hang up your jacket if you are wearing one",
+        "Wash your hands"
+      ]
+    }
+  }
+});
+
+const DEFAULT_TEMPLATE_LOCALE = "de-AT";
 const ROUTINE_MAX_STEPS = 16;
 let nextStepId = 1;
 const state = {
   currentTemplateId: "wash-hands",
+  templateLocale: DEFAULT_TEMPLATE_LOCALE,
   copy: null,
   undoAction: null,
   storageRevision: undefined,
@@ -506,10 +623,36 @@ function currentTemplate() {
   return TEMPLATE_DEFS.find(template => template.id === state.currentTemplateId);
 }
 
+function localizedTemplate(template, locale = state.templateLocale) {
+  const bundle = Object.hasOwn(TEMPLATE_CONTENT_LOCALES, locale) ? TEMPLATE_CONTENT_LOCALES[locale] : null;
+  const entry = bundle && Object.hasOwn(bundle, template.id) ? bundle[template.id] : null;
+  const isShortText = (value, limit) => typeof value === "string" && value.trim() && value.length <= limit;
+  if (!entry || !isShortText(entry.title, 60) || !Array.isArray(entry.steps) ||
+      entry.steps.length !== template.steps.length || !entry.steps.every(text => isShortText(text, 90))) {
+    return { title: template.title, steps: template.steps, locale: DEFAULT_TEMPLATE_LOCALE };
+  }
+  return { title: entry.title, steps: entry.steps, locale };
+}
+
+function updateTemplateOptionLabels() {
+  const options = document.getElementById("template-select").options;
+  TEMPLATE_DEFS.forEach((template, index) => {
+    const content = localizedTemplate(template);
+    options[index].textContent = content.title;
+    options[index].lang = content.locale;
+  });
+}
+
 function renderOriginal() {
-  const template = currentTemplate();
-  document.getElementById("original-title").textContent = template.title;
+  const template = localizedTemplate(currentTemplate());
+  const title = document.getElementById("original-title");
   const list = document.getElementById("original-steps");
+  title.textContent = template.title;
+  title.lang = list.lang = template.locale;
+  const notice = document.getElementById("template-language-status");
+  const fallback = template.locale !== state.templateLocale;
+  notice.hidden = !fallback;
+  notice.textContent = fallback ? "Diese Übersetzung fehlt. Die deutsche Vorlage wird angezeigt." : "";
   list.replaceChildren();
   template.steps.forEach((step) => {
     const item = document.createElement("li");
@@ -1016,7 +1159,7 @@ function copyTemplate() {
     return;
   }
   const template = currentTemplate();
-  openCopy(template.id, { title: template.title, steps: template.steps }, true);
+  openCopy(template.id, localizedTemplate(template), true);
   captureDraft();
 }
 
@@ -1300,13 +1443,20 @@ forgetDialog.addEventListener("close", () => {
   if (forgetDialog.returnValue === "forget") forgetCopy();
 });
 
+document.getElementById("template-language").addEventListener("change", event => {
+  const language = event.target.value;
+  state.templateLocale = Object.hasOwn(TEMPLATE_CONTENT_LOCALES, language) ? language : DEFAULT_TEMPLATE_LOCALE;
+  updateTemplateOptionLabels();
+  renderOriginal();
+});
+
 const templateSelect = document.getElementById("template-select");
 TEMPLATE_DEFS.forEach(template => {
   const option = document.createElement("option");
   option.value = template.id;
-  option.textContent = template.title;
   templateSelect.appendChild(option);
 });
+updateTemplateOptionLabels();
 loadTemplate(state.currentTemplateId);
 renderSavedRoutines();
 </script>
