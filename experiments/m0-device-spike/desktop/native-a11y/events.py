@@ -5,7 +5,7 @@ import sys
 import time
 
 from snapshot import Atspi, select_application, traverse
-from gi.repository import GLib
+from gi.repository import GLib, GObject
 
 EVENT_TYPES = (
     "object:state-changed:focused",
@@ -25,6 +25,35 @@ def owns_ancestor(source, target):
             return True
         source = source.get_parent()
     return False
+
+
+def added_child_result(payload, status):
+    if isinstance(payload, GObject.Value):
+        payload = payload.get_value()
+    if not isinstance(payload, Atspi.Accessible):
+        return "OBJECT_UNAVAILABLE"
+    try:
+        # The exact event child must stay in the pinned live region. A matching
+        # string, same-named sibling, and the activated board button are not evidence.
+        if payload == status or not owns_ancestor(payload, status):
+            return "OUT_OF_SCOPE_OR_DEFUNCT"
+        role = payload.get_role()
+        if role not in (Atspi.Role.STATIC, Atspi.Role.TEXT, Atspi.Role.LABEL):
+            return "NON_TEXT_ROLE"
+        values = {payload.get_name() or ""}
+        iface = payload.get_text_iface()
+        if iface is not None:
+            count = iface.get_character_count()
+            if count > 32:
+                return "UNEXPECTED_TEXT"
+            if count > 0:
+                values.add(iface.get_text(0, count) or "")
+        values.discard("")
+        if not values:
+            return "EMPTY_TEXT"
+        return "EXACT_TEXT" if values == {"Nein"} else "UNEXPECTED_TEXT"
+    except Exception:
+        return "DEFUNCT_OR_UNREADABLE"
 
 
 def main():
@@ -58,6 +87,7 @@ def main():
     control = False
     announced = False
     kinds = set()
+    child_results = set()
     callback_failed = False
 
     def on_event(event, *_):
@@ -75,6 +105,8 @@ def main():
             kinds.add(kind)
             # Inspect only the bounded synthetic value, never log event data.
             announced |= kind == "object:announcement" and event.any_data == "Nein"
+            if kind == "object:children-changed:add" and len(child_results) < 8:
+                child_results.add(added_child_result(event.any_data, targets[0]))
         except Exception:
             callback_failed = True
 
@@ -109,6 +141,10 @@ def main():
         "SCOPED_CHANGE_ONLY" if kinds else "NONE_OBSERVED"
     ))
     print("PHAIRCOM_M0_AX_EVENT_KINDS:" + ",".join(sorted(kinds)))
+    print("PHAIRCOM_M0_AX_EVENT_CHILD:" + (
+        ",".join(sorted(child_results)) if control and not callback_failed and child_results
+        else "UNVERIFIED" if not control or callback_failed else "NO_CHILD_EVENT"
+    ))
 
 
 if __name__ == "__main__":
