@@ -13,11 +13,11 @@
   .field { display: grid; margin-block: .4rem; gap: .2rem }
   .bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .6rem }
   button, input { font: inherit; color: inherit; min-height: 44px }
-  button { padding: .25rem .55rem; background: white; border: 2px solid #145a53; border-radius: .35rem; min-width: 44px; cursor: pointer }
+  button { box-sizing: border-box; padding: .25rem .55rem; background: white; border: 2px solid #145a53; border-radius: .35rem; min-width: 44px; max-inline-size: 100%; overflow-wrap: anywhere; cursor: pointer }
   input:not([type=file]) { border: 1px solid #576d66; padding-inline: .5rem; border-radius: .35rem; min-width: 0 }
   button:disabled { opacity: .6; cursor: default }
   :focus-visible { outline: 3px solid #123f97; outline-offset: 3px }
-  #source-preview { overflow-wrap: anywhere }
+  #source-preview, #status { overflow-wrap: anywhere }
 </style>
 <main>
 <h1>Routinen-Sicherung</h1>

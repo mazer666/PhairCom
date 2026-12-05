@@ -43,8 +43,19 @@ async function run() {
       page.locator("#title").inputValue(),
       page.locator("#steps input").evaluateAll(inputs => inputs.map(input => input.value)),
     ]);
+    const assertControlsFit = async page => {
+      const layout = await page.evaluate(() => ({
+        document: document.documentElement.scrollWidth,
+        clipped: [...document.querySelectorAll("button")].flatMap(button => {
+          const r = button.getBoundingClientRect();
+          return r.width && (r.left < 0 || r.right > 320 || r.width < 44 || r.height < 44 ||
+            button.scrollWidth > button.clientWidth + 1) ? [button.id] : [];
+        }),
+      }));
+      assert.deepEqual(layout,{document:320,clipped:[]});
+    };
     const choose = async (page, files) => {
-      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator("#open").click()]);
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator("#open").press("Enter")]);
       await chooser.setFiles(files);
     };
 
@@ -69,20 +80,25 @@ async function run() {
 
     const second = await fresh();
     const page = second.page;
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await assertControlsFit(page);
     const starting = await getDraft(page);
     assert.notDeepEqual(starting, [title, steps]);
     await choose(page, file);
     await page.locator("#source-preview").waitFor();
     assert.equal(await page.locator("#candidate-title").textContent(), title);
     assert.deepEqual(await page.locator("#candidate-steps li").allTextContents(), steps);
+    await assertControlsFit(page);
     assert.deepEqual(await getDraft(page), starting);
     assert.equal(await page.locator("#apply").evaluate(node => document.activeElement === node), true);
     await page.locator("#cancel").press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "open");
     assert(!(await page.locator("#source-preview").isVisible()));
     assert.deepEqual(await getDraft(page), starting);
     await choose(page, file);
     await page.locator("#source-preview").waitFor();
     await page.locator("#apply").press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "title");
     assert.deepEqual(await getDraft(page), [title, steps]);
 
     const bytes = item => Buffer.from(JSON.stringify(item)+"\n");
@@ -104,6 +120,8 @@ async function run() {
       // The discarded preview must never alter the active draft.
       await choose(page,{name:"neutral.json",mimeType:"application/json",buffer});
       await page.locator("#status").filter({hasText:message}).waitFor();
+      assert.equal(await page.evaluate(() => document.activeElement.id), "open");
+      await assertControlsFit(page);
       assert(await page.locator("#apply").isDisabled());
       assert(!(await page.locator("#source-preview").isVisible()));
       assert.deepEqual(await getDraft(page), [title, steps]);
