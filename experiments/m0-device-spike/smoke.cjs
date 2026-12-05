@@ -154,6 +154,36 @@ async function checkLargeText(page) {
   }
 }
 
+async function checkTouch(page) {
+  await page.evaluate(() => {
+    window.__phaircomTouch = { pointers: 0, pointerType: "", utterances: 0 };
+    document.querySelector(".board").addEventListener("pointerdown", event => {
+      if (event.pointerType === "touch") {
+        window.__phaircomTouch.pointers++;
+        window.__phaircomTouch.pointerType = event.pointerType;
+      }
+    }, true);
+    new MutationObserver(records => {
+      window.__phaircomTouch.utterances += records.length;
+    }).observe(document.querySelector("#utterance"), { childList: true });
+  });
+
+  const status = page.locator("#utterance");
+  const tap = async label => {
+    const before = await page.evaluate(() => ({ ...window.__phaircomTouch }));
+    await page.getByRole("button", { name: label, exact: true }).tap();
+    const after = await page.evaluate(() => ({ ...window.__phaircomTouch }));
+    assert.equal(after.pointers, before.pointers + 1, "one touch pointerdown per tap");
+    assert.equal(after.pointerType, "touch");
+    assert.equal(after.utterances, before.utterances + 1, "one utterance per touch");
+    assert.equal(await status.textContent(), label);
+  };
+
+  for (const label of ["Nein", "Stopp", "Hilfe", "Pause"]) await tap(label);
+  await tap("Hilfe");
+  await tap("Hilfe"); // Intentional repeat of the same tile.
+}
+
 async function checkPrint(page) {
   await page.emulateMedia({media:"print"});
   assert(!(await page.getByLabel("Design").isVisible()));
@@ -211,7 +241,7 @@ async function run() {
     assert.equal(await page.getByLabel("Design").inputValue(), "linen");
     await context.close();
     context = undefined;
-    context = await browser.launchPersistentContext(profile, { ...options, viewport:{width:320,height:740} });
+    context = await browser.launchPersistentContext(profile, { ...options, viewport:{width:320,height:740}, hasTouch:true });
     await context.addInitScript(() => Object.defineProperty(window, "localStorage", {
       get() { throw new DOMException("Test", "SecurityError"); },
     }));
@@ -225,6 +255,9 @@ async function run() {
     assert.equal(await page.locator("#utterance").textContent(), "Stopp");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     console.log("PASS: safe theme fallback; blocked storage leaves design & communication usable at 320 px");
+    assert(!server.listening, "Touch path must run with the local origin stopped");
+    await checkTouch(page);
+    console.log("PASS: each of the four core tiles and a deliberate repeat emit one update per touch");
   } finally {
     if (context) await context.close();
     if (server.listening) server.close();

@@ -12,7 +12,7 @@ For automated testing, provide Node.js and Playwright (no app runtime dependenci
 
 ### WebKit evidence · 5 December 2026
 
-Linux x86_64 with the Playwright WPE WebKit runner passed the same five-theme, keyboard, 200% root text, print CSS and storage checks as Chromium. It also reopened the prepared board from the same profile after a process restart with the loopback server stopped. Chromium additionally enabled Playwright's simulated offline state. On WPE WebKit that extra simulation caused an internal navigation error; the stopped-origin run passed without it. This is not a real Safari/iOS, audible screen reader, physical printer, or OS network-state result.
+Linux x86_64 with the Playwright WPE WebKit runner passed the same five-theme, keyboard, 200% root text, print CSS and storage checks as Chromium. It also reopened the prepared board from the same profile after a process restart with the loopback server stopped. Chromium additionally enabled Playwright's simulated offline state. On WPE WebKit that extra simulation caused an internal navigation error; the stopped-origin run passed without it. Both engines also passed browser-emulated touch at 320 CSS px with the origin stopped and storage blocked: a real touch pointer event per tap, one visual status update for each of the four core tiles, and a deliberate repeat. These are not physical touchscreen, real Safari/iOS, audible screen reader, physical printer, or OS network-state results.
 
 ## Observed · 3 December 2026
 
