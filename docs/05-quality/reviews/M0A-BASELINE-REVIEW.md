@@ -1,12 +1,14 @@
-# M0A · Review vor Baseline-Freigabe
+# M0A · Review before baseline approval
 
-**Geprüfter Stand:** `1b73715fba995865f3926a831282e45b757ecd1d`. **Empfehlung:** Noch nicht zur Freigabe vorlegen. Zuerst Klickpfade belegen, PLT-Prüffälle eindeutig machen und die offenen Grenzen im Entscheidungspaket auflösen. Das ist keine Implementierungs- oder Pilotabnahme.
+**Reviewed state:** `1b73715fba995865f3926a831282e45b757ecd1d`. **Recommendation:** Do not yet submit for approval. First document click paths, make the PLT test cases unambiguous, and resolve the open boundaries in the decision package. This is not an implementation or pilot acceptance review.
 
-## Nachvollziehbarkeit
+This is a historical review of the commit above. The later [baseline decision](https://github.com/mazer666/PhairCom/issues/6) authorized the isolated M0B feasibility work, not a pilot or product release. See [current project status](../../07-project/STATUS.md) for updated evidence.
 
-18 kanonische MUSS-IDs stimmen mit Metadaten und Zuordnung zu sieben Feature-Dateien überein. Alle stehen auf Entwurf, ohne ausgeführten Produktbeleg. In F-01 bis F-06 sind 26 eindeutige Testfall-IDs für 16 Anforderungen vorhanden. F-07 und die Plattformmatrix beschreiben Verfahren und Profile, enthalten am bewerteten Stand aber keine einzelnen stabilen Prüfschlüssel für die beiden PLT-IDs. Andere ergänzende Fälle bleiben separat. Die Prüfung umfasst die Existenz der Zuordnung, nicht die Erfüllung der Tests.
+## Traceability
 
-| Anforderung | Feature / Meilenstein | Explizite Testzuordnung |
+The 18 canonical MUST IDs agree with the metadata and the mapping to seven feature files. All remain at draft status, without executed product evidence. F-01 through F-06 contain 26 unique test case IDs for 16 requirements. F-07 and the platform matrix describe procedures and profiles, but at the reviewed state do not contain individual stable test keys for the two PLT IDs. Other supplementary cases remain separate. This review covers the existence of the mapping, not whether the tests have passed.
+
+| Requirement | Feature / milestone | Explicit test mapping |
 | --- | --- | --- |
 | COM-01 | F-01 / M1 | F01-AC-01, F01-AC-07 |
 | COM-02 | F-01 / M1 | F01-AC-02 |
@@ -24,35 +26,35 @@
 | INT-02 | F-06 / M2 | F06-AC-02, F06-AC-03 |
 | GEN-01 | F-03 / M1 | F03-AC-04 |
 | GEN-02 | F-01 / M1 | F01-AC-05, F01-AC-07 |
-| PLT-01 | F-07 / M3 | Verfahren vorhanden, stabiler Prüfschlüssel fehlt |
-| PLT-02 | F-07 / M3 | Verfahren vorhanden, stabiler Prüfschlüssel fehlt |
+| PLT-01 | F-07 / M3 | Procedure exists; stable test key missing |
+| PLT-02 | F-07 / M3 | Procedure exists; stable test key missing |
 
-**Ausgeführt am geprüften Snapshot:** Abgleich der ID-Mengen und Eindeutigkeit der Testfälle; `generate_requirement_views.py --check` und vier Unit-Tests zur Requirements-Dokumentation bestanden. **NOT RUN:** reale Kommunikation, Audio, Zugänglichkeit, A4-Druck, Import-/Recovery, Benchmark, Formatschnittstellen, Plattform- und Geräteprüfung.
+**Executed on the reviewed snapshot:** comparison of the ID sets and uniqueness of the test cases; `generate_requirement_views.py --check` and four unit tests for the requirements documentation passed. **NOT RUN:** real communication, audio, accessibility, A4 printing, import/recovery, benchmark, format interfaces, platform, and device testing.
 
-## Befunde
+## Findings
 
-| Priorität | Befund | Korrektur oder Entscheidung |
+| Priority | Finding | Correction or decision |
 | --- | --- | --- |
-| Freigabeblocker U-01 | UX-01–04 sind beschrieben, aber die Pflichtpfade sind nicht vollständig durchgeklickt belegt. Statische Ansichten belegen keine Übergänge oder Rückkehr. | #15: überprüfbare Klickdemo (Haupttafel, Untertafel und zurück, Editor und A4, Offline ohne Stimme) mit Hoch-/Quer- und schmalem Profil dokumentieren. Sichtbare Zustände und reale Assistenztechnik getrennt prüfen. |
-| Nacharbeit P-01 | F-07 / PLT-01/02: Verweis auf Profilverfahren vorhanden, aber nicht mit einzelnen Prüfschlüsseln und reproduzierbaren Pass-/Fail-Bedingungen pro Ziel. | In den zuständigen Feature-/Profil-Dokumenten stabile ACs für App-Start ohne Website, Web-URL ohne Konto, vorbereiteten Offline-Neustart, profilabhängigen Restore und Negativfälle ergänzen. |
-| Nacharbeit P-02 | Vorgeschlagene Geräte sind nicht bestätigte Referenzprofile. Abweichungen zwischen Pilot-MUSS COM-04, rein visueller Nutzung und späterer Freigabe sind bei Produktbeschreibungen missverständlich. | Vor Spike konkretes reales Mobil- und Desktop-Ziel plus Browser festlegen. Pro Profil Stimme, Screenreader, Druckweg und Netztest nachweisen. Fallback erhält Ausdruck, ersetzt keinen Audio-PASS. |
-| Nacharbeit R-01 | REL-03–08 aus #2 und NT-01–08 aus #4 überschneiden sich mit F-01/02/05/06/07, ohne bereits selbst normative IDs zu sein. Mehrere offene Regeln beeinflussen Testausgänge. | Bestehende IDs zuerst präzisieren: Geste vs. bewusste Wiederholung (COM-03/04); kein Datenverlust beim kontrollierten Schreibfehler und expliziter Restore bei gelöschtem Browserprofil (LOC-01/PLT-02); ungültige Pakete vor Schreiben zurückweisen (INT-01). Paketgrenze/Importkonflikt, bewusste Bestätigung und Assetfreigabe klar entscheiden statt doppelt normieren. |
-| Nacharbeit R-02 | „Offline“ ist je Pfad anders: vorbereitete URL, App-Start, Stimme, Betriebssystemdruck und Export sind keine gemeinsame Messung. | Offline und bei erreichbarem Netz instrumentiert prüfen; Sprachausgabe ohne Netz-Ersatz, gewählte OS-Druckroute als eigene Grenze. Vorbereitete Kacheltexte bleiben Teil der Tafel, flüchtige Äußerung/Historie nicht Teil von Export, Backup oder Protokoll. |
-| Entscheidung Q-01 | Zwei-Aktivierungen-Limit, p95 für sichtbare Rückmeldung und vorbereiteten Kaltstart sowie 20-%-Vergleichsziel sind noch nicht verabschiedet. | Zielwerte und Messprofile explizit entscheiden. COM-04 (p95 800 ms in 20 Pilotäußerungen) ist bereits ein MUSS des Entwurfs; fehlende Ausgaben nicht aus der Erfolgsprüfung löschen. Für Benchmark gleiche Aufgaben und Hilfe, keine niedrigere Erfolgsquote, kein pauschales Gesamtranking. |
-| Hinweis I-01 | Interner Backup-Rundlauf in M1 und unabhängiger OBF-/OBZ-Austausch in M2 sind getrennt und prüfbar beschrieben. | Haltet die unabhängige Gegenstelle und beide Richtungen je Format als Beleg fest; Produkt- und Formatversionen sowie nicht darstellbare Felder angeben. |
+| Approval blocker U-01 | UX-01–04 are described, but the mandatory paths are not fully evidenced through actual clicking. Static views do not establish transitions or return navigation. | #15: document a verifiable click demonstration (main board, subboard and back, editor and A4, offline without voice) in portrait and landscape orientations and a narrow profile. Check visible states and real assistive technology separately. |
+| Follow-up P-01 | F-07 / PLT-01/02: references to profile procedures exist, but there are no individual test keys or reproducible pass/fail conditions for each target. | Add stable ACs to the responsible feature/profile documents for app launch without the website, web URL without an account, prepared offline restart, profile-dependent restore, and negative cases. |
+| Follow-up P-02 | The proposed devices are not confirmed reference profiles. Deviations between the pilot MUST COM-04, purely visual use, and later approval are misleading in the product descriptions. | Before the spike, define a concrete real mobile and desktop target, including the browser. Demonstrate voice, screen reader, print path, and network testing for each profile. The fallback preserves expression but does not replace an audio PASS. |
+| Follow-up R-01 | REL-03–08 from #2 and NT-01–08 from #4 overlap with F-01/02/05/06/07 without yet being normative IDs themselves. Several open rules affect test outcomes. | First clarify the existing IDs: gesture versus deliberate repetition (COM-03/04); no data loss during a controlled write error and explicit restore after deleting the browser profile (LOC-01/PLT-02); reject invalid packages before writing (INT-01). Clearly decide the package boundary/import conflict, deliberate confirmation, and asset release instead of specifying them twice. |
+| Follow-up R-02 | “Offline” differs by path: a prepared URL, app launch, voice, operating-system printing, and export are not one shared measurement. | Test offline and with reachable network under instrumentation; separately assess speech output without a network fallback and the selected OS print path. Prepared tile text remains part of the board; a transient utterance/history is not part of export, backup, or the log. |
+| Decision Q-01 | The two-activation limit, p95 for visible feedback and prepared cold start, and the 20% comparison target have not yet been approved. | Explicitly decide the target values and measurement profiles. COM-04 (p95 of 800 ms over 20 pilot utterances) is already a draft MUST; do not remove missing outputs from the success check. For benchmarks, use identical tasks and assistance, a lower success rate, and no blanket overall ranking. |
+| Note I-01 | The internal backup run in M1 and the independent OBF/OBZ exchange in M2 are separate and verifiably described. | Record the independent counterparty and both directions for each format as evidence; specify product and format versions and fields that cannot be represented. |
 
-## Getrennter Gegencheck
+## Separate counter-check
 
-Ein separat gebriefter, nur lesender MiniMax-Review bestätigte die Lücken bei PLT-Prüfschlüsseln, Offline-Geltungsbereichen und fehlendem Klickbeleg. Seine Vorschläge wurden gegen Quelle und Scope geprüft. Ein einziger verbindlicher Primärfall pro Anforderung ist nicht nötig: unabhängige Pfade dürfen mehrere Fälle haben. Die 48 tatsächlich ausgelieferten Begriffe, 120-Sekunden-Aufgaben bei realem A4-Workflow und reale Assistenztechnik sind spätere M1-Nachweise, keine Gründe, einen Dokumentationsentwurf als Produktfehler zu werten. Die fehlenden PLT-Testdefinitionen sind vor Freigabe nachzuliefern; ihre Ausführung folgt erst im vorgesehenen Meilenstein.
+A separately briefed, read-only MiniMax review confirmed the gaps concerning PLT test keys, the scope of offline operation, and missing click evidence. Its suggestions were checked against the source and scope. A single binding primary case per requirement is not necessary: independent paths may have multiple cases. The 48 terms actually delivered, 120-second tasks in a real A4 workflow, and real assistive technology are later M1 evidence, not grounds for treating a documentation draft as a product defect. The missing PLT test definitions must be supplied before approval; their execution follows only in the intended milestone.
 
-## Übergabe
+## Handover
 
-[#15](https://github.com/mazer666/PhairCom/issues/15) validiert die Designpfade, [#16](https://github.com/mazer666/PhairCom/issues/16) und [F-07](../../03-features/F-07-platform-delivery.md) konkretisieren die Profilprüfungen. Nacharbeit und Beschlussreihenfolge stehen in [Offene Entscheidungen](../../07-project/OPEN-DECISIONS.md). Referenzprofilwahl ist ein Planungsschritt; der konkrete Machbarkeitsnachweis folgt erst in #7. Keine Änderung der kanonischen Requirements durch dieses Review.
+[#15](https://github.com/mazer666/PhairCom/issues/15) validates the design paths, while [#16](https://github.com/mazer666/PhairCom/issues/16) and [F-07](../../03-features/F-07-platform-delivery.md) specify the profile checks. Follow-up work and the order of decisions are recorded in [Open Decisions](../../07-project/OPEN-DECISIONS.md). Selecting a reference profile is a planning step; concrete feasibility evidence will only follow in #7. This review makes no changes to the canonical requirements.
 
-## Nachprüfung vor Freigabevorlage
+## Recheck before submission for approval
 
-- **U-01 · Design-Klickbeleg:** [UX-01–04](../../../design/ux/CLICK-DEMO-EVIDENCE.md) am Entwurf in Chrome bestätigt, bei Desktop-Breite und in drei simulierten Handy-/Tablet-Größen. Kein Android-Hardware-, Audio-, Druck-, Screenreader- oder Nutzertest, keine visuelle Freigabe durch den Projektinhaber.
-- **P-01 · PLT-Testdefinitionen:** [F-07](../../03-features/F-07-platform-delivery.md) enthält F07-AC-01 bis F07-AC-05. Zusammen mit den 26 übrigen ACs hat jede der 18 kanonischen IDs eine zuordenbare Prüfspezifikation. Die fünf neuen IDs und Klartextzuordnung zu beiden PLT-IDs wurden statisch geprüft und auf `main` bestätigt. Alle fünf sind NOT RUN.
-- **P-02 / R-01 / R-02 / Q-01:** Konkrete Empfehlung zu Geräte-Gates, Kandidaten und Messwerten im [Entscheidungspaket](../../07-project/OPEN-DECISIONS.md). Keine Behauptung zur Eignung realer Geräte, kein Architekturentscheid und keine neuen normativen IDs. Belegstände: Klickdemo `8ce908fa4c9b9abce0297021f16e69ff8585d29e`, F-07 `8913756a43279c167d5ae6e4770de7555e96f7d0`.
+- **U-01 · Design click evidence:** [UX-01–04](../../../design/ux/CLICK-DEMO-EVIDENCE.md) confirmed on the draft in Chrome, at desktop width and in three simulated phone/tablet sizes. No Android hardware, audio, printing, screen reader, or user testing; no visual approval by the project owner.
+- **P-01 · PLT test definitions:** [F-07](../../03-features/F-07-platform-delivery.md) contains F07-AC-01 through F07-AC-05. Together with the other 26 ACs, each of the 18 canonical IDs has an assignable test specification. The five new IDs and plaintext mapping to both PLT IDs were statically checked and confirmed on `main`. All five are NOT RUN.
+- **P-02 / R-01 / R-02 / Q-01:** Concrete recommendation concerning device gates, candidates, and measured values in the [decision package](../../07-project/OPEN-DECISIONS.md). No claim that real devices are suitable, no architecture decision, and no new normative IDs. Evidence states: click demonstration `8ce908fa4c9b9abce0297021f16e69ff8585d29e`, F-07 `8913756a43279c167d5ae6e4770de7555e96f7d0`.
 
-**Aktuelle Empfehlung:** Die drei Entscheidungen D-01 bis D-03 können vorgelegt werden. Wenn der Projektinhaber D-03 freigibt, beginnt #7 mit Geräte-Vorprüfung; nur bestätigte Referenzprofile werden getestet. Die erste Review-Empfehlung oben dokumentiert den historischen Quellstand.
+**Current recommendation:** The three decisions D-01 through D-03 can be submitted. If the project owner approves D-03, #7 will begin with device prequalification; only confirmed reference profiles will be tested. The initial review recommendation above documents the historical source state.

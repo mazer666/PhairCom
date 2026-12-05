@@ -1,17 +1,17 @@
-# M0B · Android ARM64: Paketprüfung
+# M0B · Android ARM64: package inspection
 
-**Stand:** 3. Dezember 2026. Quellstand der Testhülle: [4b1f89b](https://github.com/mazer666/PhairCom/commit/4b1f89bbe307879c894bbd2db13457b9469d1874). Kein Produkt- oder Release-Build.
+**As of:** 3 December 2026. Source state of the test shell: [4b1f89b](https://github.com/mazer666/PhairCom/commit/4b1f89bbe307879c894bbd2db13457b9469d1874). Not a product or release build.
 
-| Prüfpunkt | Ergebnis |
+| Test item | Result |
 | --- | --- |
-| Host und Werkzeugkette | Linux x86_64; Rust 1.100.1, Tauri CLI 2.13.0, NDK r27d, JDK 17.0.21.1, Gradle 9.9.2, Android SDK und Build-Tools 36.0.0. |
-| ARM64-Debugpaket | PASS. Tauri Android Build erzeugte eine APK; ZIP-Integrität bestanden; enthaltene native Bibliothek ist AArch64-ELF. |
-| Paketmetadaten | PASS. Test-ID `org.phaircom.m0spike`; Version 0.1.0; Launcher-Eintrag `MainActivity`; ABI `arm64-v8a`; targetSdk 36. Android-Manifest lehnt Klartextverkehr ab. |
-| Signatur und Prüfsumme | PASS. `apksigner verify`: APK Signature Scheme v2, ein Testsignierer. Größe 135276403 Bytes; SHA-256 `5a186a05b57b2463c1488e33578897dfef6f0241f38d072bb3299765efa0801e`. Kein öffentlich verteiltes APK oder Store-Upload. |
-| Installation und Launcher | **NOT RUN.** ADB listete kein angeschlossenes Gerät. Ein Manifest-Eintrag ist kein Nachweis eines erfolgreichen Gerätestarts. |
-| TalkBack, Offline-Start und Persistenz | **NOT RUN.** Nur die Browser-Testvariante wurde bereits separat offline ausgeführt. |
-| Stimme und physischer Druck | **NOT RUN.** Die APK enthält die rein visuelle Tafel. Android-TTS und nativer Druckadapter fehlen in diesem Build. |
+| Host and toolchain | Linux x86_64; Rust 1.100.1, Tauri CLI 2.13.0, NDK r27d, JDK 17.0.21.1, Gradle 9.9.2, Android SDK, and Build Tools 36.0.0. |
+| ARM64 debug package | PASS. Tauri Android Build produced an APK; ZIP integrity passed; the included native library is AArch64 ELF. |
+| Package metadata | PASS. Test ID `org.phaircom.m0spike`; version 0.1.0; launcher entry `MainActivity`; ABI `arm64-v8a`; targetSdk 36. The Android manifest rejects cleartext traffic. |
+| Signature and checksum | PASS. `apksigner verify`: APK Signature Scheme v2, with one test signer. Size 135276403 bytes; SHA-256 `5a186a05b57b2463c1488e33578897dfef6f0241f38d072bb3299765efa0801e`. No publicly distributed APK or store upload. |
+| Installation and launcher | **NOT RUN.** ADB listed no connected device. A manifest entry is not evidence of a successful device launch. |
+| TalkBack, offline launch, and persistence | **NOT RUN.** Only the browser test variant has so far been executed separately offline. |
+| Voice and physical printing | **NOT RUN.** The APK contains only the visual board. Android TTS and the native print adapter are absent from this build. |
 
-Der native Compile-Schritt gelang vor der APK-Erstellung. Der Gradle-Download im Build-Kontext und ein nicht beschreibbares Android-Benutzerverzeichnis waren getrennte Blocker; nach Bereitstellung des offiziellen, per SHA-256 kontrollierten Gradle-Archivs, korrekter Nutzung des bestehenden Build-Netzzugangs und schreibbarem `ANDROID_USER_HOME` war der Build erfolgreich. Keine Zertifikatsprüfung ausgesetzt und keine Produktionssignatur angelegt. Die Debug-Signatur und Paketgröße sind keine Vorgabe für spätere Builds.
+The native compilation step succeeded before APK generation. The Gradle download in the build context and an unwritable Android user directory were separate blockers; after the official Gradle archive, verified by SHA-256, had been provided, the existing build network access had been used correctly, and `ANDROID_USER_HOME` was writable, the build succeeded. No certificate validation was bypassed, and no production signature was created. The debug signature and package size are not specifications for later builds.
 
-Weiter: Android-Adapter für strikt lokale deutsche Stimme samt stummem visuellen Fallback, danach tatsächlicher Launcher-/Offline-/TalkBack-Nachweis gemäß [Geräte-Checkliste](../../../experiments/m0-device-spike/android/ANDROID-CHECKLIST.md). #7 bleibt offen; die Architektur ist noch nicht endgültig gewählt.
+Next: an Android adapter for a strictly local German voice, together with a silent visual fallback, followed by actual launcher, offline, and TalkBack evidence in accordance with the [device checklist](../../../experiments/m0-device-spike/android/ANDROID-CHECKLIST.md). #7 remains open; the architecture has not yet been finally selected.
