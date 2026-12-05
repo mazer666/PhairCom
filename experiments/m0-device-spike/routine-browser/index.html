@@ -16,6 +16,50 @@
     --rand: #b9b3a8;
     --fokus: #b84d24;
     --schatten: 0 14px 38px rgba(23, 76, 80, .09);
+    --accent-ink: white;
+    --badge-edge: rgba(255,255,255,.5);
+    --trail: #4e5c5d;
+    --summary: #4b5757;
+    --tag-text: #586262;
+    --help-text: #596464;
+    --footer-text: #566161;
+    --input-bg: white;
+    --input-edge: #8c9695;
+    --divider: #ded9d0;
+    --preview-bg: #ece7de;
+    --accent-hover: #103f42;
+  }
+  :root[data-routine-theme="light"] {
+    color-scheme: light; --linen: #f6f7fa; --papier: #fff; --text: #1d2634;
+    --rand: #5f6b7c; --petrol: #344762; --accent-ink: #fff; --fokus: #0043a6;
+  }
+  :root[data-routine-theme="dark"] {
+    color-scheme: dark; --linen: #17191e; --papier: #252932; --text: #f4f4f6;
+    --rand: #a2abbc; --petrol: #dce1ec; --accent-ink: #17191e; --fokus: #9dd6ff;
+  }
+  :root[data-routine-theme="graphite"] {
+    color-scheme: dark; --linen: #191e2a; --papier: #252f45; --text: #eff5ff;
+    --rand: #9cacc9; --petrol: #9bbbff; --accent-ink: #111f42; --fokus: #c3e9ff;
+  }
+  :root[data-routine-theme="contrast"] {
+    color-scheme: dark; --linen: #000; --papier: #000; --text: #fff;
+    --rand: #fff; --petrol: #ffed65; --accent-ink: #000; --fokus: #50efff;
+  }
+  :root[data-routine-theme]:not([data-routine-theme="linen"]) {
+    --schatten: none;
+    --badge-edge: var(--accent-ink);
+    --trail: var(--text); --summary: var(--text); --tag-text: var(--text);
+    --help-text: var(--text); --footer-text: var(--text);
+    --input-bg: var(--papier); --input-edge: var(--rand); --divider: var(--rand);
+    --preview-bg: var(--linen); --petrol-hell: var(--linen); --accent-hover: var(--petrol);
+  }
+  :root[data-routine-theme]:not([data-routine-theme="linen"]) .button:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+  @media (forced-colors: active) {
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline-color: Highlight;
+    }
   }
   * { box-sizing: border-box; }
   body {
@@ -32,7 +76,7 @@
   }
   .topbar {
     background: var(--petrol);
-    color: white;
+    color: var(--accent-ink);
     padding: 18px 20px;
   }
   .topbar-inner, main, .footer-inner {
@@ -44,7 +88,7 @@
   .badge {
     display: inline-block;
     padding: 5px 10px;
-    border: 1px solid rgba(255,255,255,.5);
+    border: 1px solid var(--badge-edge);
     border-radius: 999px;
     font-size: .82rem;
     font-weight: 700;
@@ -55,7 +99,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    color: #4e5c5d;
+    color: var(--trail);
     margin-bottom: 18px;
     font-size: .92rem;
   }
@@ -79,7 +123,7 @@
   h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 3rem); }
   h2 { margin: 0 0 10px; font-size: 1.35rem; }
   h3 { margin: 0; font-size: 1rem; }
-  .intro { max-width: 68ch; color: #4b5757; }
+  .intro { max-width: 68ch; color: var(--summary); }
   .notice {
     margin: 20px 0 0;
     padding: 13px 15px;
@@ -108,7 +152,7 @@
     margin-bottom: 16px;
   }
   .tag {
-    color: #586262;
+    color: var(--tag-text);
     font-size: .78rem;
     font-weight: 750;
     text-transform: uppercase;
@@ -123,12 +167,12 @@
     border-radius: 10px;
     padding: 10px 15px;
     background: var(--petrol);
-    color: white;
+    color: var(--accent-ink);
     font-weight: 750;
     cursor: pointer;
   }
   .button:disabled { opacity: .6; cursor: default; }
-  .button:hover:not(:disabled) { background: #103f42; }
+  .button:hover:not(:disabled) { background: var(--accent-hover); }
   .button.secondary { background: transparent; color: var(--petrol); }
   .button.secondary:hover { background: var(--petrol-hell); }
   .button.print { width: 100%; min-height: 50px; }
@@ -152,7 +196,7 @@
     text-align: left;
     overflow-wrap: anywhere;
   }
-  .saved-routine-source { color: #4e5c5d; font-size: .88rem; font-weight: 500; }
+  .saved-routine-source { color: var(--trail); font-size: .88rem; font-weight: 500; }
   #copy-heading { scroll-margin-block-start: 16px; }
   #copy-heading:focus-visible, #saved-routines-heading:focus-visible {
     outline: 3px solid var(--fokus);
@@ -164,7 +208,7 @@
     border-radius: 16px;
     padding: 20px;
     color: inherit;
-    background: white;
+    background: var(--input-bg);
   }
   #forget-dialog::backdrop { background: rgb(0 0 0 / .4); }
   #forget-dialog form { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -174,15 +218,15 @@
   .editor[hidden], .copy-area[hidden] { display: none; }
   .field { display: grid; gap: 7px; margin-bottom: 18px; }
   .field label { font-weight: 750; }
-  .field small, .help { color: #596464; font-size: .88rem; }
+  .field small, .help { color: var(--help-text); font-size: .88rem; }
   input[type="text"], select {
     width: 100%;
     min-width: 0;
     min-height: 46px;
-    border: 1px solid #8c9695;
+    border: 1px solid var(--input-edge);
     border-radius: 9px;
     padding: 10px 12px;
-    background: white;
+    background: var(--input-bg);
     color: var(--text);
   }
   .step-editor {
@@ -191,7 +235,7 @@
     gap: 10px 12px;
     align-items: start;
     padding: 14px 0;
-    border-top: 1px solid #ded9d0;
+    border-top: 1px solid var(--divider);
   }
   .step-number {
     display: grid;
@@ -200,7 +244,7 @@
     height: 38px;
     border-radius: 50%;
     background: var(--petrol);
-    color: white;
+    color: var(--accent-ink);
     font-weight: 800;
   }
   .step-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -209,7 +253,7 @@
   .preview {
     margin-top: 20px;
     padding: 22px;
-    background: #ece7de;
+    background: var(--preview-bg);
     border-radius: 12px;
   }
   .paper-preview {
@@ -226,7 +270,7 @@
   .paper-preview li { margin: 10px 0; padding-left: 4px; }
   .status { min-height: 28px; margin: 12px 0 0; color: var(--petrol); font-weight: 700; }
   .print-sheet { display: none; }
-  footer { border-top: 1px solid var(--rand); padding: 22px 0; color: #566161; }
+  footer { border-top: 1px solid var(--rand); padding: 22px 0; color: var(--footer-text); }
   .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
   @media (max-width: 430px) {
     .topbar-inner, main, .footer-inner { width: min(100% - 20px, 1080px); }
@@ -244,7 +288,7 @@
   }
   @media print {
     @page { size: A4 portrait; margin: 18mm; }
-    body { margin: 0; background: white; color: black; }
+    body { margin: 0; background: white; color: black; color-scheme: light; }
     #app, footer { display: none !important; }
     .print-sheet:not([hidden]) {
       display: block !important;
@@ -286,6 +330,17 @@
         <option value="fr" lang="fr">Français</option>
         <option value="it" lang="it">Italiano</option>
         <option value="es" lang="es">Español</option>
+      </select>
+    </div>
+
+    <div class="field ui-language">
+      <label for="routine-theme" data-ui="routineTheme">Design</label>
+      <select id="routine-theme">
+        <option value="linen" data-ui="themeLinen">Leinen &amp; Petrol</option>
+        <option value="light" data-ui="themeLight">Hell</option>
+        <option value="dark" data-ui="themeDark">Dunkel</option>
+        <option value="graphite" data-ui="themeGraphite">Graphit &amp; Kobalt</option>
+        <option value="contrast" data-ui="themeContrast">Kontrast+</option>
       </select>
     </div>
 
@@ -922,6 +977,12 @@ const TEMPLATE_CONTENT_LOCALES = Object.freeze({
 
 // German is the canonical markup; the English UI dictionary is separate from original content.
 const ENGLISH_UI = Object.freeze({
+  "routineTheme": "Appearance",
+  "themeLinen": "Linen & Petrol",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeGraphite": "Graphite & Cobalt",
+  "themeContrast": "Contrast+",
   "pageTitle": "PhairCom M0B · Routines",
   "brand": "PhairCom · Browser M0B",
   "badge": "Prototype with synthetic sample content",
@@ -1018,6 +1079,12 @@ const ENGLISH_UI = Object.freeze({
   "privateIntro": "Private test preview. You need an internet connection to open it. Editing and exports run in your browser. Use sample data only."
 });
 const FRENCH_UI = Object.freeze({
+  "routineTheme": "Apparence",
+  "themeLinen": "Lin et pétrole",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "themeGraphite": "Graphite et cobalt",
+  "themeContrast": "Contraste+",
   "pageTitle": "PhairCom M0B · Routines",
   "brand": "PhairCom · Navigateur M0B",
   "badge": "Prototype avec des exemples fictifs",
@@ -1114,6 +1181,12 @@ const FRENCH_UI = Object.freeze({
   "privateIntro": "Aperçu de test privé. Une connexion Internet est nécessaire pour l’ouvrir. La modification et les exports s’exécutent dans votre navigateur. Utilisez uniquement des données d’exemple."
 });
 const ITALIAN_UI = Object.freeze({
+  "routineTheme": "Aspetto",
+  "themeLinen": "Lino e petrolio",
+  "themeLight": "Chiaro",
+  "themeDark": "Scuro",
+  "themeGraphite": "Grafite e cobalto",
+  "themeContrast": "Contrasto+",
   "pageTitle": "PhairCom M0B · Routine",
   "brand": "PhairCom · Browser M0B",
   "badge": "Prototipo con contenuti campione sintetici",
@@ -1210,6 +1283,12 @@ const ITALIAN_UI = Object.freeze({
   "privateIntro": "Anteprima di test privata. È necessaria una connessione a internet per aprirla. La modifica e l'esportazione avvengono nel browser. Usa solo dati campione."
 });
 const SPANISH_UI = Object.freeze({
+  "routineTheme": "Apariencia",
+  "themeLinen": "Lino y petróleo",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "themeGraphite": "Grafito y cobalto",
+  "themeContrast": "Contraste+",
   "pageTitle": "PhairCom M0B · Rutinas",
   "brand": "PhairCom · Navegador M0B",
   "badge": "Prototipo con contenido de muestra sintético",
@@ -2192,6 +2271,14 @@ forgetDialog.addEventListener("close", () => {
 });
 
 document.getElementById("ui-language").addEventListener("change", event => applyInterfaceLanguage(event.target.value));
+const routineTheme = document.getElementById("routine-theme");
+const routineThemes = new Set(Array.from(routineTheme.options, option => option.value));
+routineTheme.addEventListener("change", event => {
+  const preferred = event.target.value;
+  const theme = routineThemes.has(preferred) ? preferred : "linen";
+  routineTheme.value = theme;
+  document.documentElement.dataset.routineTheme = theme;
+});
 
 document.getElementById("template-language").addEventListener("change", event => {
   const language = event.target.value;

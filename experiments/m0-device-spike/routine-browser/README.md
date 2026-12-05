@@ -26,6 +26,8 @@ Run `node locale-smoke.cjs` to check six translated originals, unchanged saved c
 
 Run `node interface-locale-smoke.cjs /absolute/path/to/staged-public-demo.html` from the experiment directory. It checks localized controls, action messages and demo notices, structural undo, focus, and unchanged draft and stored text.
 
+**Appearance** offers Linen & Petrol (default), Light, Dark, Graphite & Cobalt, and Contrast+. It changes only the screen palette for the current page; theme selection resets on reload and is not stored with the routine or coupled to either language. The on-screen paper preview, A4 PDF, and editable DOCX stay plain for print. The native selection exposes its selected state by option and label, not color alone. Run `node theme-smoke.cjs` to check layout, sampled contrast, focus, untouched drafts and saved copies, and identical print/export content at 320 CSS px with doubled root text. The Chromium path checks real A4 PDF; WPE verifies print styling and DOCX. This is not a manual accessibility audit.
+
 Blank title and step placeholders in preview, PDF and DOCX follow the interface language. Empty fields stay empty in the editor and saved copy; no user text is translated. Run `node blank-export-smoke.cjs` to verify all five languages and local save/reopen, with the same Chromium, Python and Poppler tools. It also accepts a staged HTML path.
 
 Run `node extra-locale-smoke.cjs /absolute/path/to/staged-public-demo.html fr` to verify French controls, all six originals, and A4 PDF/DOCX content. Use `it` for Italian and `es` for Spanish. Independent participant verification remains open.
