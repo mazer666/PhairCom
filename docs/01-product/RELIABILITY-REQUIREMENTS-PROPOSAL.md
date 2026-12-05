@@ -1,77 +1,77 @@
-# PhairCom · Zuverlässigkeits-Anforderungen (Vorschlag zu Issue #2)
+# PhairCom · Reliability Requirements (Proposal for Issue #2)
 
-**Status:** Entwurf, 3. Dezember 2026. Reine Spezifikationsarbeit — keine Implementierung, keine Änderung an der kanonischen Baseline (`PRODUCT-REQUIREMENTS.md`, `requirements-metadata.json`, `REQUIREMENTS-COVERAGE.md` unverändert).
-**Prüfstatus:** alle Prüfungen unten sind **geplant, NOT RUN**. Kein Gerätetest, kein Nutzungstest, kein Abnahmenachweis.
-**Bezug:** Issue #2, `AGENTS.md`, `PRODUCT-REQUIREMENTS.md`, `COVERAGE-REVIEW.md`, F-02/F-05/F-07.
-**ID-Hinweis:** `REL-03…REL-08` sind **Vorschläge**; `REL-01`/`REL-02` nennt das Coverage-Review bereits. Vergabe und Prioritätsbestätigung liegen bei der Projektleitung (#6).
+**Status:** Draft, 3 December 2026. Specification work only — no implementation and no changes to the canonical baseline (`PRODUCT-REQUIREMENTS.md`, `requirements-metadata.json`, `REQUIREMENTS-COVERAGE.md` remain unchanged).
+**Test status:** all checks below are **planned, NOT RUN**. No device test, user test, or acceptance evidence.
+**References:** Issue #2, `AGENTS.md`, `PRODUCT-REQUIREMENTS.md`, `COVERAGE-REVIEW.md`, F-02/F-05/F-07.
+**ID note:** `REL-03…REL-08` are **proposals**; `REL-01`/`REL-02` are already named in the coverage review. Assignment and priority confirmation are the responsibility of project management (#6).
 
-## 1 · Lokale Stimme fehlt oder Audio fällt während der Nutzung aus
+## 1 · Local voice is missing or audio fails during use
 
-**Lücke.** COM-04 sichert die Zeichenansicht nur als **Ausgangslage** ab. Offen bleibt der Alltagsfall, in dem die Stimme **während** der Stunde ausfällt (Audiogerät getrennt, Stimme deaktiviert, Systemaudio blockiert): Was bleibt bedienbar, was erfährt die kommunizierende Person und wie bleibt ihre Auswahl erkennbar? Ebenso ungeregelt ist die unbeabsichtigte Wiederholung — gehaltenes Feld, Doppeltipp oder nachlaufender Auftrag können dieselbe Äußerung mehrfach auslösen. F-07 verlangt bereits „kein Cloud-Fallback“; keine beobachtbare Anforderung sichert das ab.
+**Gap.** COM-04 covers the visual interface only as an **initial condition**. The everyday case in which the voice **fails during** the session remains open (audio device disconnected, voice disabled, system audio blocked): What remains operable, what does the communicating person learn, and how does their selection remain identifiable? Accidental repetition is likewise unregulated: holding a field, double-tapping, or a delayed request can trigger the same utterance more than once. F-07 already requires “no cloud fallback”; no observable requirement safeguards this.
 
-**REL-03 (MUSS).** Fällt die lokale Stimme aus oder wird das Audiogerät getrennt, bleibt die Tafel vollständig bedienbar: alle Felder aktiv, Auswahl und Navigation unverändert, sichtbarer nicht-modaler Hinweis mit Ursache. Kein Netzzugriff, kein Cloud-Fallback, keine nachgeladene Online-Stimme.
+**REL-03 (MUST).** If the local voice fails or the audio device is disconnected, the board remains fully operable: all fields remain active, selection and navigation remain unchanged, and a visible non-modal notice states the cause. There is no network access, cloud fallback, or downloaded online voice.
 
-**REL-04 (SOLL).** Eine Ausgabe startet höchstens einmal je bewusster Auslösung; Mehrfachereignisse derselben Eingabegeste werden entprellt; eine ausdrücklich gewählte Wiederholung bleibt möglich. Eine laufende Ausgabe ist abbrechbar.
+**REL-04 (SHOULD).** An output starts at most once per intentional trigger; multiple events from the same input gesture are debounced; an explicitly selected repeat remains possible. Running output can be cancelled.
 
-**Priorität/Meilenstein.** REL-03: P0, M1 (COM-04 für freigegebene Pilotgeräte; PLT-02 ist ein separates Browser-Auslieferungsziel in M3). REL-04: P1, M1.
+**Priority/milestone.** REL-03: P0, M1 (COM-04 for approved pilot devices; PLT-02 is a separate browser-delivery target in M3). REL-04: P1, M1.
 
-**Abnahme (geplant, NOT RUN — Gerätetest mit synthetischen Tafeln, ohne Netz).**
-- *Positiv (REL-03):* **Given** Tafel mit sechs Feldern und lokale Stimme, **When** das Audiogerät während der Nutzung getrennt wird, **then** bleibt die Tafel bedienbar, der Hinweis ist sichtbar, und das Gerät protokolliert keinen ausgehenden Verbindungsversuch.
-- *Negativ (REL-03):* **Given** deaktivierte Systemstimme, **When** ein Feld aktiviert wird, **then** wird keine Remote-Stimme genutzt und der Inhalt nicht durch eine Fehlermeldung ersetzt.
-- *Positiv (REL-04):* **Given** laufende Ausgabe, **When** eine Eingabegeste durch gehaltene Taste oder mehrfaches Ereignis derselben Berührung ausgelöst wird, **then** wird nur einmal gesprochen. Eine erneute bewusste Auslösung spricht die Äußerung erneut.
-- *Negativ (REL-04):* **Given** laufende Ausgabe, **When** abgebrochen, **then** endet die Wiedergabe; Tafelansicht und Fokusposition bleiben unverändert.
+**Acceptance (planned, NOT RUN — device test with synthetic boards, without network).**
+- *Positive (REL-03):* **Given** a board with six fields and a local voice, **When** the audio device is disconnected during use, **then** the board remains operable, the notice is visible, and the device logs no outgoing connection attempt.
+- *Negative (REL-03):* **Given** a disabled system voice, **When** a field is activated, **then** no remote voice is used and the content is not replaced by an error message.
+- *Positive (REL-04):* **Given** running output, **When** an input gesture is triggered by holding a button or by multiple events from the same touch, **then** the utterance is spoken only once. A subsequent intentional trigger speaks the utterance again.
+- *Negative (REL-04):* **Given** running output, **When** it is cancelled, **then** playback ends; the board view and focus position remain unchanged.
 
-**Offene Entscheidung.** Hinweistext und Abbruch-Semantik (dezente Statuszeile statt Dialog)? Werden Feldklick und Satzleiste gleich behandelt? Welches Pilotgerät und welcher Audiopfad sind Referenz?
-
----
-
-## 2 · Speicher voll, Schreibabbruch oder ungültiger Import
-
-**Lücke.** LOC-01 verlangt explizites Backup und Wiederherstellung, nennt aber weder Speicherdruck noch abgebrochenen Schreibvorgang. INT-01 verlangt, beschädigte oder unbekannte Pakete „mit klarer Fehlermeldung abzulehnen, ohne bestehende Tafeln zu ändern“ — die einzige Aussage zur Fehlertoleranz, und sie endet beim Import. F-05 nennt „unterbrochene Speicherung darf den letzten gültigen Stand nicht verlieren“ nur als Abnahmeszenario, ohne ID. Es fehlt eine prüfbare Zusage gegen stillen Datenverlust und ein definierter Weg zurück zur letzten gültigen Tafel.
-
-**REL-05 (MUSS).** Reicht der Speicher nicht aus oder wird ein Schreibvorgang abgebrochen, bleibt die letzte gültige Tafel unverändert erhalten und jederzeit startbar. Die App meldet den Zustand sichtbar und benennt den nächsten Schritt (Speicher freiräumen, anderes Ziel, Wiederherstellung). Ein Teil- oder Blindzustand wird nicht als gültige Tafel gespeichert.
-
-**REL-06 (MUSS).** Ein ungültiger Import wird vollständig abgewiesen: keine bestehende Tafel wird verändert, kein Teilstand entsteht, die Rückmeldung nennt den Grund (unbekannte Paketversion, nicht auflösbares Pflichtsymbol, beschädigtes Paket, nicht zulässiges Fern-Asset). Der Import ist danach **explizit** wiederholbar — nie automatisch, nie still.
-
-**Priorität/Meilenstein.** REL-05: P0, M1. REL-06: P0, M1 (baut auf INT-01 auf; die Wiederholbarkeit berührt INT-02 in M2, bleibt aber unabhängig prüfbar).
-
-**Abnahme (geplant, NOT RUN — Offline-Gerätetest mit synthetischen Tafeln und Testpaketen).**
-- *Positiv (REL-05):* **Given** gespeicherte Tafel und Gerät mit zu wenig Speicher, **When** eine Änderung gespeichert wird, **then** bleibt die vorherige Fassung startbar, und die Meldung nennt Speicherdruck und nächsten Schritt.
-- *Negativ (REL-05):* **Given** abgebrochener Schreibvorgang, **When** die App neu startet, **then** öffnet sich die letzte gültige Tafel; kein leerer oder beschädigter Zustand wird angeboten.
-- *Positiv (REL-06):* **Given** bestehende Tafel, **When** ein Paket mit unbekannter Paketversion importiert wird, **then** bleibt die Tafel unverändert und es entsteht kein zusätzlicher Tafeleintrag.
-- *Negativ (REL-06):* **Given** dasselbe Paket, **When** der Import erneut angestoßen wird, **then** erfolgt der zweite Versuch nur nach sichtbarer Rückmeldung; kein automatischer Wiederholungsversuch.
-
-**Offene Entscheidung.** Wie groß ist die Reserve vor dem Schreiben (Schwellwert, ab dem gesperrt wird)? Wird Speicherdruck je Betriebssystem gemeldet oder app-intern? Führender Kandidat für den Restore-Weg: lokales, rotierendes Snapshot-Set — Generationenzahl und Speicherort (Gerät oder exportierte Datei) sind zu entscheiden. Darf Restore nur aus app-eigenem Backup kommen oder aus beliebigen Dateien?
+**Open decision.** What should the notice say, and what are the cancellation semantics (a discreet status line rather than a dialog)? Are field taps and the sentence bar handled identically? Which pilot device and audio path are the reference?
 
 ---
 
-## 3 · Update oder Migration unterbrochen
+## 2 · Storage is full, a write is interrupted, or an import is invalid
 
-**Lücke.** PLT-01 verlangt fünf eigenständig startbare Apps. PLT-02 beschreibt den zusätzlichen Web-Einstieg und das dokumentierte Offline-Profil im Browser. PLT-01 nennt „Datenmigration“ nur als nachzuweisende Eigenschaft, ohne Anforderung an den unterbrochenen Fall; F-07 verlangt lediglich „unterbrochenes Update und fehlende Berechtigung als Negativfälle; bestehende Nutzerdaten schützen“. Es fehlen drei Dinge: die **getrennte Behandlung** von installierten Apps und Browser-Cache (zwei verschiedene Speicher- und Updatepfade, bisher nur getrennt genannt), der Wiederanlauf nach abgebrochenem Update und ein verträglicher Rückweg (Rückroll), wenn die neue Version die Daten nicht lesen kann. INT-02 prüft den OBF/OBZ-Austausch mit einer unabhängigen Anwendung in M2; es begründet keine Garantie, dass alte App-Versionen neue interne Daten lesen können.
+**Gap.** LOC-01 requires explicit backup and restoration but mentions neither storage pressure nor an interrupted write. INT-01 requires that damaged or unknown packages be “rejected with a clear error message without modifying existing boards” — the only statement about fault tolerance, and it ends with imports. F-05 mentions “an interrupted save must not lose the last valid state” only as an acceptance scenario, without an ID. What is missing is a verifiable commitment against silent data loss and a defined path back to the last valid board.
 
-**REL-07 (MUSS).** Ein unterbrochenes Update oder eine unterbrochene Migration führt zu einem deterministischen Wiederanlauf: Die App startet in einen klar benannten, reparierbaren Zustand und verweigert den Regelbetrieb erst nach dem Angebot „Fortsetzen“ oder einen getesteten Wiederherstellungsweg für die letzte kompatible Datenfassung. Die letzte gültige Fassung bleibt unverändert wiederherstellbar. Eine Rückinstallation des Programms wird nur angeboten, wenn sie für das jeweilige Ziel tatsächlich unterstützt ist.
+**REL-05 (MUST).** If storage is insufficient or a write is interrupted, the last valid board remains unchanged and can always be started. The app reports the condition visibly and names the next step (free storage, choose another destination, restore). A partial or blank state is not saved as a valid board.
 
-**REL-08 (MUSS).** Installierte Apps und Browser-Cache werden getrennt behandelt und getrennt aktualisiert: Ein App-Update verändert niemals Browserdaten, ein Wechsel des Browser-Offline-Stands niemals eine installierte App. Beide Ziele bieten einen eigenen, benannten Backup- und Restore-Weg; Browser-Cache enthält nur wiederbeschaffbare Anwendungsressourcen. Nutzerdaten werden getrennt gespeichert. Für Browserwechsel, Bereinigung des lokalen Profils oder Gerätewechsel dient eine bewusst exportierte Sicherung als Wiederherstellungsweg; ein Schutz vor externer Löschung des gesamten Profils wird nicht zugesagt.
+**REL-06 (MUST).** An invalid import is rejected in full: no existing board is modified, no partial state is created, and the feedback states the reason (unknown package version, unresolvable mandatory symbol, damaged package, impermissible remote asset). The import can subsequently be **explicitly** retried — never automatically and never silently.
 
-**Priorität/Meilenstein.** REL-07: P0 für das Verhindern von Datenverlust auf jedem Pilotprofil mit Migration (M1). REL-08: P0 für jedes angebotene App- oder Browserprofil bei Auslieferung (M3), sofern dieses Profil nicht schon im Pilot genutzt wird. **Rückinstallation einer älteren Programmversion:** SOLL, nur wo der Auslieferungsweg sie unterstützt.
+**Priority/milestone.** REL-05: P0, M1. REL-06: P0, M1 (builds on INT-01; retryability affects INT-02 in M2 but remains independently testable).
 
-**Abnahme (geplant, NOT RUN — Update über zwei Versionen je Zielprofil; mangels freigegebener Plattform und Gerät heute nicht ausführbar).**
-- *Positiv (REL-07):* **Given** installierte App mit Nutzerdaten, **When** ein Update während der Migration abgebrochen wird, **then** startet die App in einem benannten Zustand, bietet „Fortsetzen“ an und erhält die Nutzerdaten vollständig.
-- *Negativ (REL-07):* **Given** Datenstand, den die neue Version nicht lesen kann, **When** der Start erfolgt, **then** verweigert die App den Regelbetrieb, bietet einen geprüften Daten-Wiederherstellungsweg oder verständliche Export-/Support-Hinweise an und verändert keine vorhandene Tafel.
-- *Positiv (REL-08):* **Given** installierte App und Browserprofil mit eigener Tafel, **When** die App aktualisiert wird, **then** ist die Browser-Tafel unverändert; umgekehrt bleibt die Installation beim Zurücksetzen des Browser-Stands unverändert.
-- *Negativ (REL-08):* **Given** Gerät mit knappem Speicher, **When** der Browser-Offline-Stand vorbereitet wird, **then** meldet die Web-Version die Speichergrenze sichtbar und bietet den lokalen Backup-Weg an, soweit der Speicherfehler erkennbar ist. Separater Nachweis: Browserprofil nach externem Export bereinigen und Tafel aus der Sicherung in ein neues Profil importieren.
+**Acceptance (planned, NOT RUN — offline device test with synthetic boards and test packages).**
+- *Positive (REL-05):* **Given** a saved board and a device with insufficient storage, **When** a change is saved, **then** the previous version remains startable, and the message states that storage is under pressure and names the next step.
+- *Negative (REL-05):* **Given** an interrupted write, **When** the app is restarted, **then** the last valid board opens; no empty or damaged state is offered.
+- *Positive (REL-06):* **Given** an existing board, **When** a package with an unknown package version is imported, **then** the board remains unchanged and no additional board entry is created.
+- *Negative (REL-06):* **Given** the same package, **When** the import is triggered again, **then** the second attempt occurs only after visible feedback; there is no automatic retry attempt.
 
-**Offene Entscheidung.** Wie lang gilt eine Version als „letzter kompatibler Stand“ (Generationen, Zeitfenster)? Wird der Rückrollpfad je Ziel (App-Store, Paketmanager, Browser) technisch angeboten — und falls nein, wie wird das für Nutzende und Schul-IT sichtbar? Nutzen Snapshot-Dateien (REL-05) und Update-Rückweg dieselbe Speicherbasis? Ist geräteübergreifender Restore über die sechs Ziele Teil des MVP (INT-02, M2) oder eigener Scope?
+**Open decision.** How much free space is required before writing (the threshold at which writing is blocked)? Is storage pressure reported by the operating system or internally by the app? Leading restore-path candidate: a local, rotating snapshot set — the number of generations and storage location (device or exported file) remain to be decided. May restore use only the app’s own backup, or may it use arbitrary files?
 
 ---
 
-## Abgrenzung und nächste Schritte
+## 3 · Update or migration is interrupted
 
-- **Nicht geändert:** Produktbaseline, Register, Abdeckungskarte, Feature-Dateien. Die sechs Vorschläge sind Empfehlungen im Sinne des Issues.
-- **Abhängigkeiten:** REL-03/04 setzen die Pilotgeräte- und Audiopfad-Entscheidung voraus, REL-08 die Zielpriorisierung aus #16.
-- **Reihenfolge:** Pilotgerät- und Audiopfad-Entscheidung zuerst, dann REL-03/05/06 (P0, M1), REL-07 für Profile mit Migration ebenfalls vor Freigabe prüfen, REL-08 parallel zur Plattformqualifizierung erledigen. REL-04 bleibt P1.
-- **Für die Baseline:** IDs vergeben, Registereinträge ergänzen, Feature-Zuordnung F-02 (Stimme), F-05 (Daten), F-07 (Auslieferung); danach Index und Matrix über `scripts/generate_requirement_views.py` neu erzeugen.
+**Gap.** PLT-01 requires five independently startable apps. PLT-02 describes the additional web entry point and the documented offline profile in the browser. PLT-01 mentions “data migration” only as a property to be demonstrated, without a requirement for the interrupted case; F-07 merely requires “an interrupted update and missing permission as negative cases; protect existing user data”. Three things are missing: **separate handling** of installed apps and the browser cache (two separate storage and update paths, previously mentioned only separately), recovery after an interrupted update, and a compatible path back (rollback) when the new version cannot read the data. INT-02 tests OBF/OBZ exchange with an independent application in M2; it does not provide a guarantee that old app versions can read new internal data.
 
-*Entwurf im Rahmen von Issue #2. Priorisierung, ID-Vergabe und Baseline-Freigabe liegen bei der Projektleitung (#6).*
+**REL-07 (MUST).** An interrupted update or migration results in a deterministic restart: The app starts in a clearly named, repairable state and refuses normal operation only after offering “Fortsetzen” or a tested recovery path to the last compatible version of the data. The last valid version remains unrestored and unchanged. Reinstallation of the program is offered only if it is actually supported for the relevant target.
 
-**Unabhängiger Dokumentationsreview:** Gegen COM-04, INT-01/02, PLT-01/02 und F-07 abgeglichen. Diagnose, Wiederherstellung und Rückinstallation getrennt. Dies prüft die Anforderungstexte, nicht die tatsächliche Funktion. Geräte-, Update- und Nutzertests bleiben NOT RUN.
+**REL-08 (MUST).** Installed apps and the browser cache are handled and updated separately: An app update never modifies browser data, and changing the browser’s offline state never affects an installed app. Both targets provide their own, named backup and restore path; the browser cache contains only reproducible application resources. User data is stored separately. For browser changes, clearing the local profile, or changing devices, an intentionally exported backup serves as the recovery path; protection against external deletion of the entire profile is not promised.
+
+**Priority/milestone.** REL-07: P0 for preventing data loss on every pilot profile with migration (M1). REL-08: P0 for every app or browser profile offered at delivery (M3), provided that the profile has not already been used in the pilot. **Reinstallation of an older program version:** SHOULD, only where the delivery method supports it.
+
+**Acceptance (planned, NOT RUN — update across two versions per target profile; not currently executable because no platform and device have been approved).**
+- *Positive (REL-07):* **Given** an installed app with user data, **When** an update is interrupted during migration, **then** the app starts in a named state, offers “Fortsetzen”, and fully preserves the user data.
+- *Negative (REL-07):* **Given** a data state that the new version cannot read, **When** startup occurs, **then** the app refuses normal operation, offers a verified data-recovery path or understandable export/support instructions, and does not modify any existing board.
+- *Positive (REL-08):* **Given** an installed app and a browser profile with separate boards, **When** the app is updated, **then** the browser board remains unchanged; conversely, the installation remains unchanged when the browser state is reset.
+- *Negative (REL-08):* **Given** a device with little storage, **When** the browser’s offline state is prepared, **then** the web version visibly reports the storage limit and offers the local backup path, insofar as the storage error is detectable. Separate evidence: after clearing the browser profile following an external export, import the board from the backup into a new profile.
+
+**Open decision.** How long does a version remain the “last compatible state” (generations, time window)? Is a rollback path technically available for each target (App Store, package manager, browser) — and if not, how is that made visible to users and school IT? Do snapshot files (REL-05) and the update rollback path use the same storage foundation? Is cross-device restore across the six targets part of the MVP (INT-02, M2) or a separate scope?
+
+---
+
+## Scope boundaries and next steps
+
+- **Not changed:** Product baseline, register, coverage map, feature files. The six proposals are recommendations within the meaning of the issue.
+- **Dependencies:** REL-03/04 presuppose the pilot-device and audio-path decision; REL-08 depends on target prioritization from #16.
+- **Order:** First decide the pilot device and audio path, then REL-03/05/06 (P0, M1); also verify REL-07 for profiles with migration before approval; complete REL-08 in parallel with platform qualification. REL-04 remains P1.
+- **For the baseline:** Assign IDs, add register entries, map to features F-02 (voice), F-05 (data), and F-07 (delivery); then regenerate the index and matrix using `scripts/generate_requirement_views.py`.
+
+*Draft within the scope of Issue #2. Prioritization, ID assignment, and baseline approval are the responsibility of project management (#6).*
+
+**Independent documentation review:** Checked against COM-04, INT-01/02, PLT-01/02, and F-07. Diagnosis, recovery, and reinstallation are treated separately. This reviews the requirement text, not the actual functionality. Device, update, and user tests remain NOT RUN.
