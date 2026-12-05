@@ -3,6 +3,7 @@
 | To work on… | Start here |
 | --- | --- |
 | Project orientation | [Documentation map](docs/README.md) and [project status](docs/07-project/STATUS.md) |
+| The M1 application code | [app/](app/) (browser-first pilot profile, ADR M1-STACK) |
 | A requirement or acceptance criterion | [Product requirements](docs/01-product/PRODUCT-REQUIREMENTS.md), [requirements method](docs/00-governance/REQUIREMENTS-METHOD.md), [feature template](docs/03-features/FEATURE-TEMPLATE.md) |
 | Interface, visual identity, or user flows | [UI/UX design](docs/01-product/UI-UX-DESIGN.md) |
 | Printable routines, templates, or language packs | [Visual routines and languages](docs/03-features/F-03-visual-routines-and-locales.md) |

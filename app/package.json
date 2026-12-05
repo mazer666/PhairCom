@@ -1,0 +1,22 @@
+{
+  "name": "phaircom-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "PhairCom M1 application, browser-first pilot profile (owner decision D-013, ADR M1-STACK).",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:types": "tsc -p tsconfig.json",
+    "test:unit": "npm run build:types && node --test \"dist/tests/**/*.test.js\"",
+    "build": "vite build",
+    "dev": "vite",
+    "test:browser": "node e2e/run-smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "playwright": "^1.65.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de-AT" data-theme="leinen-petrol">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PhairCom</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace-communicate">Zum Inhalt springen</a>
+
+    <header class="app-header">
+      <h1 class="app-title">PhairCom</h1>
+      <div class="app-controls">
+        <label class="control">
+          <span>Sprache</span>
+          <select id="ui-locale"></select>
+        </label>
+        <label class="control">
+          <span>Inhaltssprache</span>
+          <select id="content-locale"></select>
+        </label>
+        <label class="control">
+          <span>Design</span>
+          <select id="ui-theme"></select>
+        </label>
+        <button type="button" id="toggle-protection" aria-pressed="false">Editor schützen</button>
+      </div>
+    </header>
+
+    <nav class="app-navigation" aria-label="Arbeitsbereiche">
+      <button type="button" id="open-communicate" aria-current="page">Kommunizieren</button>
+      <button type="button" id="open-prepare">Vorbereiten</button>
+    </nav>
+
+    <p id="app-notice" class="notice" role="status" aria-live="polite" hidden></p>
+
+    <main id="workspace-communicate" class="workspace" aria-label="Kommunikationstafel">
+      <h2 class="visually-hidden">Aktive Tafel</h2>
+      <div id="board-grid" class="board-grid" role="group" aria-label="Tafel"></div>
+      <div class="sentence-bar" id="sentence-bar">
+        <p id="sentence-text" class="sentence-text" aria-live="polite"></p>
+        <div class="sentence-actions">
+          <button type="button" id="sentence-speak">Sprechen</button>
+          <button type="button" id="sentence-undo">Rückgängig</button>
+          <button type="button" id="sentence-clear">Leeren</button>
+        </div>
+      </div>
+      <button type="button" id="return-home" class="return-home">Zurück zur Haupttafel</button>
+    </main>
+
+    <main id="workspace-prepare" class="workspace" aria-label="Vorbereiten" hidden>
+      <h2>Routinen und Vorlagen</h2>
+
+      <section class="editor-section">
+        <label class="control">
+          <span>Vorlage</span>
+          <select id="template-select"></select>
+        </label>
+        <div class="editor-actions">
+          <button type="button" id="copy-template">Kopie anlegen</button>
+          <button type="button" id="delete-routine">Kopie löschen</button>
+          <button type="button" id="return-to-board">Tafel verwenden</button>
+        </div>
+      </section>
+
+      <label class="control">
+        <span>Titel</span>
+        <input id="routine-title" type="text" autocomplete="off" />
+      </label>
+
+      <ol id="step-list" class="step-list"></ol>
+
+      <div class="editor-actions">
+        <button type="button" id="add-step">Schritt hinzufügen</button>
+        <button type="button" id="save-routine">Speichern</button>
+        <button type="button" id="print-routine">Drucken</button>
+        <button type="button" id="export-backup">Sicherung exportieren</button>
+        <label class="control">
+          <span>Sicherung importieren</span>
+          <input id="import-backup" type="file" accept=".phy,application/json" />
+        </label>
+      </div>
+
+      <section id="print-area" class="print-area" aria-label="Druckvorschau">
+        <h3 id="print-title"></h3>
+        <ol id="print-steps" class="print-steps"></ol>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

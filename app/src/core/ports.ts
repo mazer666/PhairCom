@@ -1,0 +1,69 @@
+/**
+ * Adapter ports. The domain talks to these interfaces only; the concrete
+ * adapters live in the browser (or later in a native shell) and can be
+ * replaced without touching the domain (ADR M1-STACK, PLT-03).
+ */
+
+import type { AppState } from "./types.js";
+
+/** Minimal key-value store, implemented by localStorage and by test doubles. */
+export interface KeyValueStore {
+  get(key: string): string | null;
+  set(key: string, value: string): void;
+  remove(key: string): void;
+  keys(): string[];
+}
+
+export interface StorageResult {
+  ok: boolean;
+  /** Human readable reason when `ok` is false, shown in the visible notice (LOC-03). */
+  reason?: string;
+  /** True when the write failed because storage is full (LOC-03). */
+  storagePressure?: boolean;
+}
+
+/** Local persistence port. The domain never touches localStorage directly (LOC-01, PRV-02). */
+export interface StoragePort {
+  read(): AppState | null;
+  write(state: AppState): StorageResult;
+  clear(): void;
+  /** Data inventory of the local storage: key, data class, purpose (PRV-01). */
+  inventory(): StorageEntry[];
+  /** Bytes currently used by the app data. */
+  estimateUsage(): number;
+}
+
+export interface StorageEntry {
+  key: string;
+  dataClass: "user-data" | "backup" | "cache" | "settings" | "session";
+  purpose: string;
+  retention: string;
+}
+
+export interface SpeechVoiceInfo {
+  uri: string;
+  name: string;
+  lang: string;
+  /** True when the voice is provided by the device and works offline (COM-04, AUD-01). */
+  local: boolean;
+}
+
+/** Local speech port. No cloud fallback exists, by design (COM-04, REL-03). */
+export interface SpeechPort {
+  isAvailable(): boolean;
+  /** Voices found on the device; an untested voice is never offered (AUD-01). */
+  voices(): SpeechVoiceInfo[];
+  speak(text: string): void;
+  cancel(): void;
+}
+
+/** File access port; every file operation is an explicit user action (INT-01, PRV-02). */
+export interface FilePort {
+  saveFile(name: string, mime: string, data: string): Promise<string>;
+  openFile(accept: string): Promise<{ name: string; data: string } | null>;
+}
+
+/** Printing port; the print profile is chosen by the operating system (EDU-03, EDU-05). */
+export interface PrintPort {
+  print(): Promise<void>;
+}

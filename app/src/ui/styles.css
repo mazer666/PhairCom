@@ -1,0 +1,256 @@
+/* PhairCom M1 styles. The five approved designs come from the D-01 decision. */
+
+:root {
+  --surface: #f6f4ef;
+  --surface-strong: #ffffff;
+  --ink: #1d2b2b;
+  --ink-soft: #40504f;
+  --accent: #1f6f6b;
+  --accent-ink: #ffffff;
+  --line: #cfd6d2;
+  --focus: #b45309;
+  --radius: 10px;
+  --gap: 0.75rem;
+  --tile-size: 3.5rem;
+}
+
+[data-theme="dunkel"] {
+  --surface: #14201f;
+  --surface-strong: #1d2c2b;
+  --ink: #f2f5f3;
+  --ink-soft: #cfd9d6;
+  --accent: #7fd1cb;
+  --accent-ink: #0d1616;
+  --line: #334644;
+  --focus: #ffb454;
+}
+
+[data-theme="graphit-kobalt"] {
+  --surface: #eef0f2;
+  --surface-strong: #ffffff;
+  --ink: #1b2027;
+  --ink-soft: #3c4552;
+  --accent: #1f4fd8;
+  --accent-ink: #ffffff;
+  --line: #c6ccd6;
+  --focus: #b45309;
+}
+
+[data-theme="kontrast-plus"] {
+  --surface: #ffffff;
+  --surface-strong: #ffffff;
+  --ink: #000000;
+  --ink-soft: #1a1a1a;
+  --accent: #000000;
+  --accent-ink: #ffffff;
+  --line: #000000;
+  --focus: #0047ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: system-ui, "Segoe UI", sans-serif;
+  line-height: 1.4;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  padding: 0.5rem;
+  background: var(--surface-strong);
+  z-index: 10;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.app-header,
+.app-navigation,
+.workspace {
+  padding: var(--gap);
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-title {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.app-controls,
+.editor-actions,
+.sentence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+  min-height: var(--tile-size);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app-navigation button[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.notice {
+  margin: 0 var(--gap);
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(var(--tile-size), 1fr));
+  gap: var(--gap);
+  max-width: 40rem;
+}
+
+.board-grid .tile {
+  min-height: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  background: var(--surface-strong);
+}
+
+.board-grid .tile[aria-pressed="true"],
+.board-grid .tile[data-active="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.tile-symbol {
+  font-size: 1.6rem;
+}
+
+.sentence-bar {
+  margin-top: var(--gap);
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  max-width: 40rem;
+}
+
+.sentence-text {
+  margin: 0 0 0.5rem;
+  min-height: 1.5rem;
+}
+
+.return-home {
+  margin-top: var(--gap);
+}
+
+.step-list {
+  padding-left: 1.25rem;
+}
+
+.step-list li {
+  margin-bottom: 0.4rem;
+}
+
+.print-area {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+
+.print-steps {
+  padding-left: 1.5rem;
+}
+
+/* Print: only the prepared routine reaches paper, in black and white, on A4. */
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .app-header,
+  .app-navigation,
+  .notice,
+  .editor-actions,
+  .control,
+  .sentence-bar,
+  .return-home,
+  .skip-link {
+    display: none !important;
+  }
+
+  .workspace {
+    padding: 0;
+  }
+
+  .print-area {
+    border: 0;
+    page-break-inside: avoid;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+}
