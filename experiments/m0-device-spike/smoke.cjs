@@ -82,16 +82,12 @@ async function checkVisualOutput(page) {
   await help.press("Enter");
   const status = page.locator("#utterance");
   assert.equal(await status.textContent(), "Hilfe");
-  const stableTextContainer = page.locator("#utterance-text");
-  const firstText = await stableTextContainer.evaluateHandle(node => node.firstChild);
-  const originalContainer = await stableTextContainer.elementHandle();
+  const firstText = await status.evaluateHandle(node => node.firstChild);
   await help.press("Space");
   assert.equal(await status.textContent(), "Hilfe");
   assert(await firstText.evaluate(node => !node.isConnected));
   await firstText.dispose();
-  assert(await originalContainer.evaluate(node => node === document.querySelector("#utterance-text")));
-  await originalContainer.dispose();
-  await stableTextContainer.evaluate(node => {
+  await status.evaluate(node => {
     window.testActivationCount = 0;
     new MutationObserver(records => { window.testActivationCount += records.length; })
       .observe(node, { childList: true });
@@ -185,7 +181,7 @@ async function checkTouch(page) {
     }, true);
     new MutationObserver(records => {
       window.__phaircomTouch.utterances += records.length;
-    }).observe(document.querySelector("#utterance-text"), { childList: true });
+    }).observe(document.querySelector("#utterance"), { childList: true });
   });
 
   const status = page.locator("#utterance");
