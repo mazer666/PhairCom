@@ -30,6 +30,12 @@ From the repository root, run `node experiments/m0-device-spike/visual-timing.cj
 
 A wrong or duplicate click, unexpected output change, or unavailable frame ends the run with a nonzero exit and no percentile summary. A valid run prints the raw samples, browser version, viewport, operating-system family, p50, p95 and worst result. Keep separate results by engine and build. Treat measurements as local diagnostics, not pass thresholds or release evidence. No sub-board, sentence composition, human task time, assistive technology or physical output is measured. The practical B1–B6 comparison with Cboard and paper remains **NOT RUN**.
 
+## B3 prepared restart technical diagnostic (PhairCom only)
+
+From the repository root, run `PHAIRCOM_RESTART_TIMING=1 node experiments/m0-device-spike/smoke.cjs` with the same Playwright configuration as the board smoke test. Use one engine at a time. The local synthetic board is first prepared in a disposable profile. The loopback origin is closed before all 20 measured browser-process restarts, using the same profile. Chromium additionally uses simulated browser offline mode; this is not an OS network check.
+
+A monotonic host clock starts immediately before requesting browser launch and ends after the first synthetic click on **Nein** produces the correct visible output. The host/browser-driver overhead is included; OS caches are not reset, and the initial profile preparation and final process shutdown are excluded. The diagnostic requires an activated service-worker controller and empty visual output on each restart. The terminal report includes individual attempts, failed stages, unrun count and nearest-rank summary of successful durations; three failures stop the run, and any incomplete series exits nonzero. This is a local technical diagnostic, not speech, user task time, a release threshold or evidence against Cboard and paper.
+
 ## Execution and Evaluation
 
 1. **Register in advance:** Candidates/builds, hardware, OS, browser, display and zoom, language and voice, offline/cache state, print profile, synthetic boards, metrics, and exclusion reasons. Comparability takes precedence over the number of products. For human tests, offer the same goals and short, equivalent introductions; vary the order so that learning does not always favor the second product. Compare in familiar access and separately during first use; do not withdraw necessary support.

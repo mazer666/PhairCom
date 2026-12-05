@@ -209,6 +209,50 @@ async function checkPrint(page) {
   await page.emulateMedia({media:"screen"});
 }
 
+async function measurePreparedRestarts({browser, engine, userAgent, profile, options, url, server}) {
+  const planned = 20;
+  const attempts = [];
+  for (let i = 1; i <= planned; i++) {
+    assert(!server.listening, "The benchmark origin must stay stopped");
+    let context, stage = "process launch";
+    const start = performance.now();
+    try {
+      context = await browser.launchPersistentContext(profile, {...options, timeout:8000});
+      if (engine === "chromium") await context.setOffline(true);
+      const page = context.pages()[0];
+      page.setDefaultTimeout(5000);
+      stage = "navigation";
+      await page.goto(url, {timeout:8000});
+      stage = "service-worker controller";
+      await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated");
+      stage = "core action";
+      const output = page.locator("#utterance");
+      assert.equal(await output.textContent(), "");
+      const tile = page.getByRole("button", {name:"Nein", exact:true});
+      await tile.click();
+      assert.equal(await output.textContent(), "Nein");
+      assert(await output.isVisible());
+      attempts.push({index:i, status:"PASS", ms:Math.round(performance.now()-start)});
+    } catch (error) {
+      attempts.push({index:i, status:"FAIL", stage, ms:Math.round(performance.now()-start),
+        reason:error.message.split("\n")[0]});
+    } finally {
+      if (context) await context.close();
+    }
+    // A consistently unavailable profile is a useful diagnostic, not a reason to burn time.
+    if (attempts.filter(attempt => attempt.status === "FAIL").length >= 3) break;
+  }
+  const times = attempts.filter(attempt => attempt.status === "PASS").map(attempt => attempt.ms).sort((a,b) => a-b);
+  const rank = q => times[Math.ceil(times.length*q)-1];
+  const failed = attempts.length - times.length;
+  console.log("B3_DIAGNOSTIC " + JSON.stringify({
+    engine, userAgent, os:os.platform(), arch:os.arch(), viewport:options.viewport,
+    planned, attempts, failed, unrun:planned-attempts.length,
+    successfulOnlyMs:times.length ? {p50:rank(.5),p95:rank(.95),worst:times.at(-1)} : null,
+  }));
+  assert.equal(times.length, planned, "All planned stopped-origin trials must complete");
+}
+
 async function run() {
   const engine = process.env.PHAIRCOM_BROWSER_ENGINE || "chromium";
   const browser = new Map([["chromium", chromium], ["firefox", firefox], ["webkit", webkit]]).get(engine);
@@ -230,7 +274,8 @@ async function run() {
     const url = `http://127.0.0.1:${server.address().port}/`;
     context = await browser.launchPersistentContext(profile, options);
     let page = context.pages()[0];
-    console.log(engine, await page.evaluate(() => navigator.userAgent));
+    const userAgent = await page.evaluate(() => navigator.userAgent);
+    console.log(engine, userAgent);
     const initialDocument = await page.goto(url);
     assert.equal(await initialDocument.headerValue("cache-control"), "no-store");
     await page.locator("#offline-state").filter({hasText:"Für den Offline-Start"}).waitFor();
@@ -245,6 +290,10 @@ async function run() {
     await context.close();
     context = undefined;
     await new Promise(resolve => server.close(resolve));
+    if (process.env.PHAIRCOM_RESTART_TIMING === "1") {
+      await measurePreparedRestarts({browser, engine, userAgent, profile, options, url, server});
+      return;
+    }
     context = await browser.launchPersistentContext(profile, options);
     // The local origin is stopped for every run. Only Chromium additionally
     // simulates browser offline mode; this can block WPE service-worker navigation.
