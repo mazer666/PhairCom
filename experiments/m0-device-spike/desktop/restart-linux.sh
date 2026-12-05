@@ -9,8 +9,10 @@ for tool in timeout dbus-run-session xvfb-run; do
   command -v "$tool" >/dev/null || { echo "Missing Linux test tool: $tool" >&2; exit 2; }
 done
 
-test_dir="$(mktemp -d)"
-trap 'rm -rf -- "$test_dir"' EXIT
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "$here/cleanup-linux-test.sh"
+test_dir="$(mktemp -d -- /tmp/phaircom-linux-test.XXXXXXXXXX)"
+trap 'cleanup_test_profile "$?" "$test_dir" || exit $?' EXIT
 for phase in write read fresh; do
   profile="$test_dir/reused"
   if [[ "$phase" == fresh ]]; then profile="$test_dir/fresh"; fi

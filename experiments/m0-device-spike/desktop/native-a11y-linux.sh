@@ -12,8 +12,9 @@ binary="$here/src-tauri/target/debug/phaircom-m0-desktop"
 for tool in xvfb-run dbus-run-session xdotool timeout; do
   command -v "$tool" >/dev/null || { echo "NOT RUN: required tool missing: $tool" >&2; exit 2; }
 done
-profile="$(mktemp -d)"
-trap 'rm -rf -- "$profile"' EXIT
+source "$here/cleanup-linux-test.sh"
+profile="$(mktemp -d -- /tmp/phaircom-linux-test.XXXXXXXXXX)"
+trap 'cleanup_test_profile "$?" "$profile" || exit $?' EXIT
 mkdir -p "$profile"/{data,config,cache}
 timeout --kill-after=5s 110s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' \
   env -u NO_AT_BRIDGE -u PHAIRCOM_M0_RESTART_PROBE \
