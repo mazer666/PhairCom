@@ -24,6 +24,12 @@ Search considers the label and agreed search variants. Spoken text, visible labe
 
 For each delivered symbol, the ID, author, source, license, version, and review status are documented. Unclear license information is to be treated as an open review point. The legal assessment of individual licenses is carried out separately; this draft does not grant rights approval. Symbol export and import are governed by F06. Search remains local. Prepared spoken texts included in the package belong to the exported board; the current utterance does not belong to the symbol inventory.
 
+## Proposed feedback loop
+
+[Issue #21](https://github.com/mazer666/PhairCom/issues/21) tracks a dedicated optional Feedback area, entered from settings or navigation; no report controls on the communication board or symbol details, and no loss of board state when returning. Ask what the image meant to the observer before asking for the intended meaning. Review each report against the exact public asset ID and version, classify the confusion, and re-test the revision. Reports complement controlled recognition tests; they are not recognition-rate measurements.
+
+Only public catalog metadata may prefill a GitHub form after explicit confirmation. No personal boards, custom/imported images, utterances, local paths, private free text, automatic requests or telemetry. The app must remain usable offline; an explicit copy of the public reference is a fallback. GitHub sign-in is required to submit a public issue, not to use PhairCom. This follow-up design does not change the acceptance IDs below.
+
 ## Acceptance
 
 All test cases are NOT RUN. Approval requires a complete, traceable delivery scope and a successful retest of critical symbols that were confused.

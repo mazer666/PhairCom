@@ -1,0 +1,74 @@
+name: "Confusing symbol"
+description: "Report a confusing symbol from the public PhairCom catalog."
+title: "[Symbol feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help improve the catalog by reporting a symbol that was confusing.
+
+        Please describe the symbol in your own language. Reports are accepted in any language.
+
+        **This is a public issue. Never include screenshots, images, boards, names, or private information.**
+  - type: textarea
+    id: interpreted-meaning
+    attributes:
+      label: "What did you think the symbol meant?"
+      description: "Describe your first interpretation before looking up an intended meaning."
+      placeholder: "I interpreted the symbol as..."
+    validations:
+      required: true
+  - type: textarea
+    id: intended-meaning
+    attributes:
+      label: "What was the intended meaning, if you know it?"
+      description: "Optional. Share the explanation shown in the catalog, if available."
+      placeholder: "The catalog says..."
+    validations:
+      required: false
+  - type: input
+    id: symbol_id
+    attributes:
+      label: "Public catalog ID"
+      description: "Use the built-in symbol ID if available. If not, give its public catalog label below."
+      placeholder: "symbol_id"
+    validations:
+      required: false
+  - type: input
+    id: catalog_ref
+    attributes:
+      label: "Public version or link"
+      description: "Optional. Use a public version name or a public catalog link. Do not include private links."
+      placeholder: "Version name or https://..."
+    validations:
+      required: false
+  - type: input
+    id: catalog-label
+    attributes:
+      label: "Public catalog label"
+      description: "Optional. Use the label shown in the public catalog if the ID is unavailable."
+      placeholder: "Label shown in the catalog"
+    validations:
+      required: false
+  - type: checkboxes
+    id: viewing-situation
+    attributes:
+      label: "Where or how was the symbol confusing?"
+      description: "Optional. Select any that apply."
+      options:
+        - label: "Color"
+        - label: "Grayscale"
+        - label: "Small screen tile"
+        - label: "Paper printout"
+        - label: "Wrong object"
+        - label: "Reversed role"
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "Additional context or suggestion"
+      description: "Optional. Explain briefly what would make the symbol clearer. Do not include personal case histories."
+      placeholder: "A brief, public explanation or suggestion..."
+    validations:
+      required: false
