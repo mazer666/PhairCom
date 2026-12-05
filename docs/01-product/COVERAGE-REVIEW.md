@@ -2,10 +2,12 @@
 
 This audit records the state on 3 December 2026. See [current project status](../07-project/STATUS.md) for subsequent experimental evidence. Its proposals are not approved requirements.
 
+**Follow-up (5 December 2026):** the duplication check against the canonical IDs, the gates and the feature drafts, and the prioritized baseline additions for #6, are in [BASELINE-ADDITIONS-PROPOSAL.md](BASELINE-ADDITIONS-PROPOSAL.md). It supersedes the recommended order in section 5 of this audit; the findings themselves are unchanged.
+
 **Sources (all public):** Issue #2 “M0A · Elaborate usage flows and release requirements” (open, backlog, no comments), `AGENTS.md`, `docs/01-product/REQUIREMENTS-COVERAGE.md`, `docs/01-product/PRODUCT-REQUIREMENTS.md`; additionally consulted for grounding: `docs/05-quality/QUALITY-GATES.md`, `docs/05-quality/BEST-IN-CLASS-SPECIFICATION.md`, `docs/01-product/REQUIREMENTS-INDEX.md`, `docs/01-product/requirements-metadata.json`, and Issues #15 and #16.
 **Scope:** 21 coverage-map areas checked against the 18 canonical IDs (COM-01…05, EDU-01…03, SYM-01/02, ACC-01, LOC-01, INT-01/02, GEN-01/02, PLT-01/02).
 **Method:** focused review, documentation work only, no implementation. Published on 2026-12-03 directly to main (owner instruction: always use main, no other branches). No issue comment and no application code.
-**Test status:** all 18 IDs are listed in `requirements-metadata.json` with `"status": "Entwurf"` and `"evidence": null`—there is not a single acceptance record, and all product checks are **NOT RUN**. The *repository* checks were run: `python3 scripts/generate_requirement_views.py --check` → `Requirement views: OK` (exit 0); `python3 -m unittest discover -s tests -v` → 4 tests, 0 failures (exit 0), state of `main` = `5d227fb`.
+**Test status:** all 18 IDs are listed in `requirements-metadata.json` with `"status": "Draft"` and `"evidence": null`—there is not a single acceptance record, and all product checks are **NOT RUN**. The *repository* checks were run: `python3 scripts/generate_requirement_views.py --check` → `Requirement views: OK` (exit 0); `python3 -m unittest discover -s tests -v` → 4 tests, 0 failures (exit 0), state of `main` = `5d227fb`.
 
 ---
 
@@ -78,7 +80,7 @@ Test column = **planned, NOT RUN**. Existing IDs carry the verification type fro
 | 20 · Documentation, project operation, and support | — (only “project standards”) | — | Role-specific onboarding aids, keyboard/restore help, offline-usable instructions, reporting channel, EOL/support policy, contribution guidance | **new DOC-01** Onboarding aids per role, available offline, including keyboard and restore help; **new DOC-02** Support/reporting channel and EOL policy | P1 | New: open help offline without a network; test reporting channel per platform | M1 (DOC-01), M3 (DOC-02) |
 | 21 · Deliberately later areas | — (correctly no ID) | — | Live sync, personal photos, switch scanning/gaze control, extensive i18n, optional AI—without evidence of need and without an M1 commitment | **no requirement**; demand and release criterion as a process rule (NON-MVP-01), not a product requirement | later | Review criterion per milestone | after M3 |
 
-**Count:** 18 canonical IDs used; 6 areas without a requirement ID (gate anchor only); **QG-01 and QG-02 without an area reference** (orphaned); 30 new proposals (P0: 22, P1: 7, later: 1), no duplication, no assigned ID.
+**Count:** 18 canonical IDs used; 6 areas without a requirement ID (gate anchor only); **QG-01 and QG-02 without an area reference** (orphaned); 34 requirement IDs are named in this matrix; the first version of this line counted 30. The duplication check in [BASELINE-ADDITIONS-PROPOSAL.md](BASELINE-ADDITIONS-PROPOSAL.md) found material overlap in four clusters. No ID is assigned.
 
 ---
 
