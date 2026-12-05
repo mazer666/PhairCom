@@ -50,7 +50,7 @@ One value belongs to the running session only: the file format of a symbol pictu
 | Keyboard shortcuts | space speaks, escape clears the sentence bar | browser check |
 | Language, content language, design, voice, protected editor | the interface | the checks of the language wave |
 
-Two places do not follow the setting yet: the result list of the symbol search and the picture in the Word file still use the default filled style. Both are named here, not covered.
+The style of the symbols reaches every place that draws a motif: the tiles of the board, the result list of the symbol search, the print preview and the picture in the Word file. The size of the symbols reaches the tiles of the board.
 
 ## Performance
 

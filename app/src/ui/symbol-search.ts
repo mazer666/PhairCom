@@ -13,6 +13,7 @@
 import { searchConcepts } from "../symbols/catalog.js";
 import type { Concept, SymbolPack } from "../core/types.js";
 import { symbolElement } from "./symbol-image.js";
+import type { ArtworkStyle } from "../symbols/geometry/svg.js";
 
 function describe(concept: Concept): string {
   const parts = [concept.speechText ?? concept.label];
@@ -42,6 +43,7 @@ export function renderSymbolResults(
   pack: SymbolPack,
   query: string,
   onChoose?: (choice: SymbolChoice) => void,
+  style: ArtworkStyle = "fill",
 ): void {
   list.replaceChildren();
   const trimmed = query.trim();
@@ -54,7 +56,7 @@ export function renderSymbolResults(
     button.type = "button";
     button.className = "symbol-result";
     button.dataset.conceptId = concept.id;
-    const drawing = symbolElement(concept.id, "fill", 36);
+    const drawing = symbolElement(concept.id, style, 36);
     if (drawing !== undefined) {
       button.append(drawing);
     }

@@ -9,6 +9,7 @@
 import { createBackup, parseBackup, restoreBackup } from "../data/backup.js";
 import { buildDocx, docxFileName } from "../export/docx.js";
 import { routinePictures } from "./symbol-pictures.js";
+import { symbolStyleOf } from "./symbol-settings.js";
 import { downloadFile, exportBoardFile, importPackageText } from "./package-transfer.js";
 import type { AppState, Board, Routine } from "../core/types.js";
 import type { EditorAction } from "./access-policy.js";
@@ -88,7 +89,11 @@ export function createFileActions(deps: FileActionDeps): FileActions {
       return;
     }
     const concepts = deps.state().packs[0]?.concepts ?? [];
-    const pictures = await routinePictures(routine, concepts);
+    const pictures = await routinePictures(
+      routine,
+      concepts,
+      symbolStyleOf(deps.state().preferences),
+    );
     downloadFile(
       docxFileName(routine),
       buildDocx(routine, pictures),

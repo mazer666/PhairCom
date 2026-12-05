@@ -11,6 +11,7 @@
 
 import { conceptOfVariant } from "../symbols/artwork.js";
 import { symbolPngBytes } from "./symbol-image.js";
+import type { ArtworkStyle } from "../symbols/geometry/svg.js";
 import type { DocxPicture } from "../export/docx-media.js";
 import type { Concept, Routine } from "../core/types.js";
 
@@ -18,6 +19,7 @@ import type { Concept, Routine } from "../core/types.js";
 export async function routinePictures(
   routine: Routine,
   concepts: readonly Concept[] = [],
+  style: ArtworkStyle = "fill",
 ): Promise<DocxPicture[]> {
   const pictures: DocxPicture[] = [];
   for (const step of routine.steps) {
@@ -29,7 +31,7 @@ export async function routinePictures(
       continue;
     }
     const label = concepts.find((concept) => concept.id === conceptId)?.label ?? step.text;
-    const bytes = await symbolPngBytes(conceptId, label);
+    const bytes = await symbolPngBytes(conceptId, label, style);
     if (bytes === undefined) {
       continue;
     }

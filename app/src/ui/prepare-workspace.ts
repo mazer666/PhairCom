@@ -158,9 +158,15 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
     symbolSearch.addEventListener("input", () => {
       const pack = deps.state().packs[0];
       if (pack !== undefined) {
-        renderSymbolResults(symbolResults, pack, symbolSearch.value, (choice) => {
-          cells.applySymbol(choice.concept.id);
-        });
+        renderSymbolResults(
+          symbolResults,
+          pack,
+          symbolSearch.value,
+          (choice) => {
+            cells.applySymbol(choice.concept.id);
+          },
+          symbolStyleOf(deps.state().preferences),
+        );
       }
     });
     templateLibrary.addEventListener("change", drawTemplates);

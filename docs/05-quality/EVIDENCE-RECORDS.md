@@ -1,6 +1,6 @@
 # PhairCom · Evidence Records
 
-**Status:** technical verification records of the M1 browser profile, 5 December 2026. Every record names the commit it was run from; the records of wave 6 name a working tree that is not committed yet, because the owner commits the wave after this documentation.
+**Status:** technical verification records of the M1 browser profile, 5 December 2026. Every record names the commit it was run from; the records of wave 6 (EV-09 to EV-11) name the wave 6 working tree, because they were run before the commit was made; the code of wave 6 and wave 7 is committed as `28e705c`, and EV-12 and EV-13 name that commit.
 **Rule:** technical verification and moderated usage tasks are recorded separately. No person-related evidence enters this repository, so the moderated section is empty and says so.
 
 **Replacement note:** an earlier draft of this file described runs of a working tree that was never committed and named a commit that does not exist. Those records are replaced by the ones below. Each of them names the commit it was run from.
@@ -143,11 +143,35 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | `dist-app/index.html`, 130.29 kB, 40.40 kB gzip |
 | Evidence | `npm run build` in `app/`, the wave 6 commit |
 
+### EV-12 · The settings page of wave 7
+
+| Field | Value |
+| --- | --- |
+| Commit | `28e705c` |
+| System and device | Chrome for Testing 159.0.8154.6 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | The unit tests of the settings (`app/tests/ui/settings.test.ts`) and the five browser checks of `app/e2e/checks-settings.mjs` together with the other unit tests and browser checks of the application |
+| Conditions | The wave 7 working tree, later committed as `28e705c`, `npm ci`, `npm run build`, local static server on 127.0.0.1, every request to another origin aborted |
+| Expected result | The typecheck reports no error, every unit test passes, the five checks of the settings page are green, and the build writes one file |
+| Observed result | Typecheck 0 errors; 331 unit tests, 331 passed, 0 failed (327 before the wave; new: 3 tests in `app/tests/ui/settings.test.ts`); 37 browser checks, 37 passed (32 before the wave; new: "COM-03 · the escape key clears the sentence bar", "GEN-04 · the settings page has its own address", "ACC-01 · the sections of the settings move with the arrow keys", "SYM-01 · the style of the symbols follows the setting", "LOC-01 · a setting stays after a reload and the session does not"); build `dist-app/index.html`, 150.31 kB, 45.17 kB gzip |
+| Evidence | `npm run typecheck`, `npm run test:unit` and `npm run test:browser` in `app/`, commit `28e705c` |
+
+### EV-13 · The defects found and fixed in the commit of wave 6 and wave 7
+
+| Field | Value |
+| --- | --- |
+| Commit | `28e705c` |
+| System and device | Linux, no device |
+| Test case | Reading the code against the rules of the waves after the browser checks of the waves failed |
+| Conditions | The working tree of the waves before the fix |
+| Expected result | The settings page is hidden when the route is another page, and a change of the text of a cell keeps the symbol of the cell |
+| Observed result | Two defects: the rule of the class of the settings page overrode the attribute `hidden`, so the page stayed visible although the route had changed; and a change of the text removed the symbol of the cell, so the tile lost its drawing. The editor keeps the symbol of the cell now (`app/src/ui/board-editor.ts`). |
+| Evidence | The two fixes in `app/src/ui/settings.css` and `app/src/ui/board-editor.ts`, commit `28e705c` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.
 
 ## What is still NOT RUN
 
-Device tests, offline speech onset, physical printing, screen-reader speech, interrupted updates, the independent OBF and OBZ round trip, and the symbol comprehension study. The symbol artwork itself is a draft: the recognition of the motifs (F04-AC-01, F04-AC-02, SYM-02) and the grayscale and paper comparison of the artwork (device path of D-009) are NOT RUN, and the review sheet in [SYMBOL-REVIEW-SHEET.md](SYMBOL-REVIEW-SHEET.md) is not filled. The pilot device profiles are missing (DECISION-LOG D-009). The help has not been followed by a person yet (DOC-01). The text catalogue has not been checked by a fluent person, and the help topics and the content of the boards are still German only.
+Device tests, offline speech onset, physical printing, screen-reader speech, interrupted updates, the independent OBF and OBZ round trip, and the symbol comprehension study. The symbol artwork itself is a draft: the recognition of the motifs (F04-AC-01, F04-AC-02, SYM-02) and the grayscale and paper comparison of the artwork (device path of D-009) are NOT RUN, and the review sheet in [SYMBOL-REVIEW-SHEET.md](SYMBOL-REVIEW-SHEET.md) is not filled. The pilot device profiles are missing (DECISION-LOG D-009). The help has not been followed by a person yet (DOC-01). The text catalogue has not been checked by a fluent person, and the help topics and the content of the boards are still German only. The settings page of wave 7 has not been checked on a reference device: the route, the sections, the writing of a setting and the session value are proven by an automated browser check, but no screen reader user has walked through the five sections, and the device path of D-009 stays NOT RUN for COM-04, AUD-01, REL-03, EDU-03, ACC-01, PLT-02, LOC-01 and PERF-01.
 

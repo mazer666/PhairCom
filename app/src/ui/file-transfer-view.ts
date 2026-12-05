@@ -22,6 +22,7 @@ import { planReset } from "./reset.js";
 import { restorePreview } from "./restore-preview.js";
 import type { RestoreDecision } from "./restore-preview.js";
 import { routinePictures } from "./symbol-pictures.js";
+import { symbolStyleOf } from "./symbol-settings.js";
 import { downloadFile, exportBoardFile, importPackageText } from "./package-transfer.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
@@ -182,7 +183,11 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
       return;
     }
     const concepts = deps.state().packs[0]?.concepts ?? [];
-    const pictures = await routinePictures(routine, concepts);
+    const pictures = await routinePictures(
+      routine,
+      concepts,
+      symbolStyleOf(deps.state().preferences),
+    );
     downloadFile(
       docxFileName(routine),
       buildDocx(routine, pictures),
