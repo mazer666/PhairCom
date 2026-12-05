@@ -1,58 +1,58 @@
-# F-02 · Offline-Sprache
+# F-02 · Offline Voice
 
-**Status:** Entwurf v0.2, nicht freigegeben. **Rolle:** Plattform und QA. **Meilenstein:** M1. **Anforderung:** COM-04. **Ergebnisse:** NOT RUN.
+**Status:** Draft v0.2, not approved. **Role:** Platform and QA. **Milestone:** M1. **Requirement:** COM-04. **Results:** NOT RUN.
 
-## Zweck und Grenzen
-Die F-02-Ausgabe verwendet ausschließlich eine auf dem Gerät vorhandene deutsche Offline-Stimme. Eine Online-Stimme, Netzwerksynthese oder Übertragung von Texten an externe Dienste ist ausgeschlossen. Die Kommunikationstafel bleibt bei fehlender, deaktivierter oder fehlerhafter Stimme vollständig bedienbar. Fehlende lokale Audiofunktion verhindert die Audio-Pilotfreigabe, nicht die Kommunikation.
+## Purpose and Boundaries
+F-02 uses exclusively an offline German voice already present on the device. An online voice, network synthesis, or transmission of text to external services is excluded. The communication board remains fully operable when the voice is missing, disabled, or faulty. Missing local audio functionality prevents audio pilot approval, but does not prevent communication.
 
-## Entwurf
+## Design
 
-### Zustände
-- **Bereit:** Lokale deutsche Stimme verfügbar; Sprachstart ist zulässig.
-- **Deaktiviert:** Stimme ist vorhanden, aber ausgeschaltet. Die Tafel bleibt bedienbar; ein klarer Hinweis ist sichtbar.
-- **Nicht verfügbar:** Keine funktionierende lokale deutsche Stimme gefunden. Die Tafel bleibt bedienbar; die Audio-Pilotfreigabe ist nicht möglich.
-- **Fehler:** Sprachausgabe schlägt fehl. Der Fehler wird sichtbar gemeldet; die Zeichenansicht bleibt nutzbar.
-- **Offline:** Bluetooth und Netz sind getrennt beziehungsweise der Flugmodus ist aktiv. Es darf kein Netzzugriff erfolgen.
+### States
+- **Ready:** A local German voice is available; speech playback is permitted.
+- **Disabled:** The voice is present but switched off. The board remains operable; a clear notice is visible.
+- **Unavailable:** No functional local German voice was found. The board remains operable; audio pilot approval is not possible.
+- **Error:** Speech playback failed. The error is reported visibly; the symbol display remains usable.
+- **Offline:** Bluetooth and the network are disconnected or airplane mode is active. No network access may occur.
 
-Vor der Ausgabe prüft die Funktion die lokale Verfügbarkeit. Ist keine Stimme verfügbar oder wurde die Ausgabe deaktiviert, wird kein Sprachstart vorgetäuscht. Der sichtbare Fallback zeigt die ausgewählte beziehungsweise aktuelle Äußerung und erklärt den Audiostatus.
+Before playback, the feature checks local availability. If no voice is available or playback has been disabled, no speech playback is simulated. The visible fallback displays the selected or current utterance and explains the audio status.
 
-## Synthetische Fixtures
-Der Prüfbestand umfasst genau 20 synthetische deutsche Pilotäußerungen: „Nein“, „Stopp“, „Hilfe“, „Pause“, „Ja“, „Ich möchte“, „Ich brauche Hilfe“, „Bitte warte“, „Weiter“, „Zurück“, „Ja bitte“, „Nein danke“, „Ich verstehe nicht“, „Kannst du wiederholen?“, „Bitte sprich langsamer“, „Ich möchte eine Pause“, „Ich möchte Hilfe“, „Ich möchte etwas anderes“, „Bitte mach das noch einmal“ und „Danke“. Es werden keine personenbezogenen Daten oder fremden Marken verwendet.
+## Synthetic Fixtures
+The test inventory consists of exactly 20 synthetic German pilot utterances: “Nein”, “Stopp”, “Hilfe”, “Pause”, “Ja”, “Ich möchte”, “Ich brauche Hilfe”, “Bitte warte”, “Weiter”, “Zurück”, “Ja bitte”, “Nein danke”, “Ich verstehe nicht”, “Kannst du wiederholen?”, “Bitte sprich langsamer”, “Ich möchte eine Pause”, “Ich möchte Hilfe”, “Ich möchte etwas anderes”, “Bitte mach das noch einmal” and “Danke”. No personal data or third-party brands are used.
 
-## Fehlertexte und Recovery
-- **Stimme nicht verfügbar:** „Offline-Sprache ist auf diesem Gerät nicht verfügbar. Die Kommunikationstafel bleibt nutzbar.“
-- **Sprache deaktiviert:** „Offline-Sprache ist deaktiviert. Die Kommunikationstafel bleibt nutzbar.“
-- **Ausgabe fehlgeschlagen:** „Die Äußerung konnte nicht gesprochen werden. Der Text bleibt sichtbar. Bitte erneut versuchen.“
+## Error Messages and Recovery
+- **Voice not available:** “Offline-Sprache ist auf diesem Gerät nicht verfügbar. Die Kommunikationstafel bleibt nutzbar.”
+- **Voice disabled:** “Offline-Sprache ist deaktiviert. Die Kommunikationstafel bleibt nutzbar.”
+- **Playback failed:** “Die Äußerung konnte nicht gesprochen werden. Der Text bleibt sichtbar. Bitte erneut versuchen.”
 
-**Positive Recovery:** Nach einem Ausgabefehler wird die gleiche aktuelle Äußerung erneut ausgelöst. Eine später verfügbare Stimme kann ohne Änderung der Tafel verwendet werden. **Negative Recovery:** Bei deaktivierter oder fehlender Stimme bleibt der Fallback sichtbar; es erfolgen kein automatischer Netzversuch und keine Umgehung der Deaktivierung. Wird die Stimme während der Ausgabe entfernt oder deaktiviert, endet die Ausgabe kontrolliert mit Fehlerhinweis.
+**Positive recovery:** After a playback error, the same current utterance is triggered again. A voice that becomes available later can be used without changing the board. **Negative recovery:** When the voice is disabled or missing, the fallback remains visible; no automatic network attempt occurs and the disabled state is not bypassed. If the voice is removed or disabled during playback, playback ends in a controlled manner with an error notice.
 
-## Accessibility, Datenschutz und Interoperabilität
-Der Audiostatus wird nicht nur durch Audio oder Farbe vermittelt, sondern sichtbar textlich dargestellt und über Screenreader angekündigt. Bedienelemente besitzen eindeutige Namen, ausreichende Größe und sichtbaren Fokus. Die Zeichenansicht stellt denselben Inhalt wie die Sprachausgabe dar. Ziel ist WCAG 2.2 AA; ein Prüfsiegel wird nicht behauptet. Sprachdaten, Texte und Ausgabezustände verbleiben lokal; es werden keine Sprechprotokolle, Nutzungsdaten oder personenbezogenen Informationen gespeichert. Die Ausgabe verwendet eine dokumentierte lokale Schnittstelle, die mehrere Geräteprofile und erneute Geräteauswahl berücksichtigt, ohne eine externe Abhängigkeit aufzubauen.
+## Accessibility, Privacy and Interoperability
+The audio status is not communicated solely through audio or color; it is also presented as visible text and announced by screen readers. Controls have unique names, sufficient size and visible focus. The symbol display shows the same content as the speech output. The target is WCAG 2.2 AA; no certification seal is claimed. Speech data, text and output states remain local; no speech logs, usage data or personal information are stored. Output uses a documented local interface that supports multiple device profiles and device reselection without creating an external dependency.
 
-## Performance-Messpunkt
-Auf jedem bestätigten Pilotgerät werden nach Offline-Kaltstart alle 20 synthetischen Pilotäußerungen ausgegeben. Gemessen wird die Zeit vom bestätigten Sprachauslöseereignis bis zum erkannten Beginn verständlicher lokaler Audioausgabe. Berichtet werden 20 Einzelwerte, Median und p95 (Nearest Rank: 19. sortierter Wert bei 20 gültigen Messungen), getrennt je Gerät und Profil. Messpunkt ist der hörbare Start, nicht der Aufruf des Sprachadapters; ein fehlender oder fehlerhafter Versuch verhindert die Abnahme, auch bei guter Latenz der übrigen Versuche. **Prüfkriterium:** p95 höchstens 800 ms. Das ist kein pauschaler Best-in-class- oder Herstellervergleich. Jedes Zielverfehlen wird im Bericht sichtbar ausgewiesen; Ergebnisse dürfen weder gemittelt noch als erfüllt dargestellt werden, wenn einzelne Auslösungen fehlen oder fehlschlagen. Alle bisherigen Ergebnisse sind **NOT RUN**.
+## Performance Measurement Point
+On every confirmed pilot device, all 20 synthetic pilot utterances are played after an offline cold start. Measurement covers the time from the confirmed speech trigger event to the detected start of intelligible local audio output. Twenty individual values, the median and p95 (nearest rank: 19th sorted value from 20 valid measurements) are reported separately for each device and profile. The measurement point is the audible start, not the invocation of the speech adapter; a missing or failed attempt prevents acceptance, even if the remaining attempts have good latency. **Acceptance criterion:** p95 no greater than 800 ms. This is not an across-the-board best-in-class or manufacturer comparison. Every missed target is clearly identified in the report; results must neither be averaged across devices nor presented as successful if individual triggers are missing or fail. All previous results are **NOT RUN**.
 
-## Abnahmekriterien und Nachweis
-Belege werden in der Qualitätsplanung unter eindeutigen Beleg-IDs geführt.
+## Acceptance Criteria and Evidence
+Evidence is tracked in quality planning under unique evidence IDs.
 
-### F02-AC-01 — COM-04, Offline-Fähigkeit
-**Vorbedingung:** Bestätigtes Pilotgerät mit lokaler deutscher Stimme; Bluetooth und Netz aus; Gerät neu gestartet. **Handlung:** Die 20 synthetischen Pilotäußerungen auslösen. **Erwartetes Ergebnis:** Alle Äußerungen werden lokal und verständlich ausgegeben; keine Netzverbindung ist erforderlich. **Methode:** Manuelle Auslösung mit Offline-Kaltstart; zusätzlich bei erreichbarem Netz relevante Verbindungsversuche des Sprachpfads prüfen. **Beleg:** Geräteprotokoll, Netzprotokoll und Prüfprotokoll mit 20 Datensätzen.
+### F02-AC-01 — COM-04, Offline Capability
+**Precondition:** A confirmed pilot device with a local German voice; Bluetooth and the network are off; the device has been restarted. **Action:** Trigger the 20 synthetic pilot utterances. **Expected result:** All utterances are played locally and intelligibly; no network connection is required. **Method:** Manual triggering with an offline cold start; additionally, when the network is reachable, inspect relevant connection attempts by the speech path. **Evidence:** Device log, network log and test log containing 20 records.
 
-### F02-AC-02 — COM-04, Sprachstart
-**Vorbedingung:** Gleicher Offline-Zustand wie F02-AC-01. **Handlung:** Für jede der 20 Äußerungen den lokalen Sprachbeginn messen. **Erwartetes Ergebnis:** p95 höchstens 800 ms; fehlende oder fehlgeschlagene Ausgaben werden einzeln ausgewiesen und nicht ausgeblendet. **Methode:** Wiederholte lokale Zeitmessung auf dem Pilotgerät. **Beleg:** Rohdaten, Auswertungstabelle und Prüfbericht. **Status:** NOT RUN.
+### F02-AC-02 — COM-04, Speech Start
+**Precondition:** The same offline state as F02-AC-01. **Action:** Measure the local speech start for each of the 20 utterances. **Expected result:** p95 no greater than 800 ms; missing or failed outputs are identified individually and are not hidden. **Method:** Repeated local timing measurement on the pilot device. **Evidence:** Raw data, analysis table and test report. **Status:** NOT RUN.
 
-### F02-AC-03 — COM-04, fehlende Stimme
-**Vorbedingung:** Pilotgerät ohne funktionierende lokale Audio-Lösung. **Handlung:** Eine Basisäußerung auswählen und auslösen. **Erwartetes Ergebnis:** Ein klarer sichtbarer Hinweis erscheint; die Kommunikationstafel bleibt bedienbar; die Audio-Pilotfreigabe ist nicht möglich; kein Online-Ersatz wird verwendet. **Methode:** Sichtprüfung und Netzüberwachung. **Beleg:** Bildschirmaufnahme, Zustandsprotokoll und Netzprotokoll.
+### F02-AC-03 — COM-04, Missing Voice
+**Precondition:** A pilot device without a functional local audio solution. **Action:** Select and trigger a basic utterance. **Expected result:** A clear visible notice appears; the communication board remains operable; audio pilot approval is not possible; no online substitute is used. **Method:** Visual inspection and network monitoring. **Evidence:** Screenshot, state log and network log.
 
-### F02-AC-04 — COM-04, deaktivierte Stimme
-**Vorbedingung:** Lokale Stimme vorhanden, jedoch deaktiviert; Netz aus. **Handlung:** Auslösung versuchen und den Zustand beobachten. **Erwartetes Ergebnis:** Der Hinweis „Offline-Sprache ist deaktiviert“ ist sichtbar; die Tafel bleibt bedienbar; es erfolgt weder Sprachausgabe noch Netzzugriff. **Methode:** Manuelle Prüfung mit Netzüberwachung. **Beleg:** Bildschirmaufnahme und Netzprotokoll.
+### F02-AC-04 — COM-04, Disabled Voice
+**Precondition:** The local voice is present but disabled; the network is off. **Action:** Attempt to trigger playback and observe the state. **Expected result:** The notice “Offline-Sprache ist deaktiviert” is visible; the board remains operable; neither speech output nor network access occurs. **Method:** Manual testing with network monitoring. **Evidence:** Screenshot and network log.
 
 ### F02-AC-05 — COM-04, Recovery
-**Vorbedingung:** Sprachausgabe löst während einer Äußerung einen Fehler aus. **Handlung:** Auslösung wiederholen, anschließend die Stimme deaktivieren und erneut auslösen. **Erwartetes Ergebnis:** Der sichtbare Text bleibt erhalten; erneute Ausgabe versucht nur die lokale Stimme; nach Deaktivierung erscheint der spezifische Hinweis, ohne Netzzugriff oder Tafelblockade. **Methode:** Fehlerinjektion und Sichtprüfung. **Beleg:** Fehlerprotokoll, Bildschirmaufnahmen und Netzprotokoll.
+**Precondition:** Speech playback raises an error during an utterance. **Action:** Repeat the trigger, then disable the voice and trigger it again. **Expected result:** The visible text is retained; repeated output uses only the local voice; after it is disabled, the specific notice appears without network access or board lockout. **Method:** Fault injection and visual inspection. **Evidence:** Error log, screenshots and network log.
 
-## Offene Entwurfsentscheidungen
-- Zulässige lokale Stimmen, Geräteprofile und Erkennungslogik.
-- Verfahren zur Sprachstartmessung auf den bestätigten Geräten.
-- Sichtbare Gestaltung und Bedienung des Fallbacks.
-- Umgang mit Geräten ohne verwertbare Offline-Sprache im Pilot.
-- Grenzen der lokalen Stimmeninstallation sowie die Prüfung von Herkunft, Nutzungsrechten und möglichem Netzverhalten.
+## Open Design Decisions
+- Permissible local voices, device profiles and detection logic.
+- Procedure for measuring speech start on the confirmed devices.
+- Visible design and operation of the fallback.
+- Handling of devices without usable offline speech during the pilot.
+- Limits of local voice installation and verification of provenance, usage rights and possible network behavior.

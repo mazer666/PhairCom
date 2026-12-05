@@ -1,61 +1,61 @@
-# F-05 · Lokale Daten und Backup
+# F-05 · Local Data and Backup
 
-**Status:** Entwurf v0.2, nicht freigegeben. **Tests:** NOT RUN. **Rolle:** Plattform und QA. **Meilenstein:** M1. **ID:** LOC-01.
+**Status:** Draft v0.2, not approved. **Tests:** NOT RUN. **Role:** Platform and QA. **Milestone:** M1. **ID:** LOC-01.
 
-## Zweck und Nicht-Umfang
+## Purpose and Exclusions
 
-F05 beschreibt lokale Datenhaltung, Wiederherstellung, explizites Backup und die Abgrenzung von Profil-, Schreib- und Netzverhalten. Nicht-Umfang sind Cloud-Synchronisation, Telemetrie, Werbung, Konten sowie eine allgemeine Aussage über die Sicherheit des Geräts. Das Sicherheitsmodell ist vor Produktfreigabe separat zu bewerten.
+F05 describes local data storage, restoration, explicit backup and the delineation of profile, writing and network behavior. Excluded are cloud synchronization, telemetry, advertising, accounts and any general statement about the security of the device. The security model must be assessed separately before product approval.
 
-## Verhalten und technische Grenzen
+## Behavior and Technical Boundaries
 
-Es sind kein Konto, keine Werbung, keine Telemetrie und keine Cloud-Synchronisation zulässig. Tafeln und Einstellungen bleiben lokal. Backup und Wiederherstellung funktionieren auch im Offline-Betrieb und müssen ausdrücklich vom Benutzer angestoßen werden. Laufende Äußerungen und der Verlauf ausgelöster Aussagen werden nicht in Backups gespeichert; in der Tafel hinterlegte Sprechtexte bleiben als Konfiguration erhalten.
+No account, advertising, telemetry or cloud synchronization is permitted. Boards and settings remain local. Backup and restoration work in offline operation and must be explicitly initiated by the user. Current utterances and the history of triggered statements are not stored in backups; speech texts entered on the board are retained as configuration.
 
-Der Verlust von Browser-Profildaten wird getrennt vom Abbruch eines App-Schreibvorgangs geprüft. Netzwerkversuche werden zusätzlich mit erreichbarem Netz instrumentiert, damit fehlendes Netz und vorhandene Netzverbindung unterschieden werden können.
+The loss of browser profile data is tested separately from the interruption of an app write operation. Network attempts are additionally instrumented with a reachable network so that the absence of a network can be distinguished from an available network connection.
 
 ## Performance
 
-Ein belastbarer Zielwert ist erst nach Festlegung von Datenmenge, Gerät und Messpunkt möglich. Offen sind Messpunkte für lokale Tafeloperationen, Abschluss des Backups und Wiederherstellung. Die Abnahme dokumentiert Messwerte ohne frei erfundene Schwellen.
+A robust target value cannot be established until the data volume, device and measurement point have been defined. Measurement points for local board operations, backup completion and restoration remain open. Acceptance documents measured values without inventing arbitrary thresholds.
 
-## Bedienung, Fehler und Wiederherstellung
+## Operation, Errors and Restoration
 
-Ein abgebrochener App-Schreibvorgang muss entweder den vorherigen gültigen Stand erhalten oder einen eindeutig erkennbaren Wiederherstellungsstand anbieten. Fehlschläge dürfen keine bestehende Tafel still überschreiben. Ein Profilverlust und ein Schreibabbruch werden getrennt protokolliert.
+An interrupted app write operation must either preserve the previous valid state or offer an unambiguously identifiable restoration state. Failures must not silently overwrite an existing board. Profile loss and write interruption are logged separately.
 
-Ein Backup enthält Tafeln und Einstellungen, aber keine laufende Äußerung und keine Historie. Cache, bestätigte Daten und vom Nutzer exportierte Backups sind getrennt. Die Wiederherstellung auf einer zweiten Installation muss den Nutzer über den vollständigen Umfang des Backups informieren. Bei einem fehlgeschlagenen Import bleibt der vorhandene Zustand unverändert.
+A backup contains boards and settings, but no current utterance and no history. Cache, confirmed data and user-exported backups are kept separate. Restoration on a second installation must inform the user of the backup’s full scope. If an import fails, the existing state remains unchanged.
 
-## Datenschutz, Rechte und Austausch
+## Privacy, Rights and Exchange
 
-Der Datenfluss ist lokal. Ausgehender Netzwerkverkehr wird an Voice- und Exportpfaden geprüft und darf weder für Kommunikation noch für Telemetrie auftreten. Ein gewählter System-Dateidialog oder Druckpfad ist eine eigene Vertrauensgrenze und kein stiller App-Upload. Es werden keine Inhalte an Dritte übertragen. Rechte an exportierten Dateien und lokale Schutzmechanismen folgen den separaten Datenschutz- und Sicherheitsentscheidungen.
+The data flow is local. Outbound network traffic is inspected on the voice and export paths and must not occur for either communication or telemetry. A selected system file dialog or print path constitutes a separate trust boundary and is not a silent app upload. No content is transferred to third parties. Rights in exported files and local protection mechanisms follow the separate privacy and security decisions.
 
-## Abnahme
+## Acceptance
 
-Alle Testfälle sind NOT RUN. Die Abnahme trennt Profilverlust, App-Schreibabbruch, Offline- und Online-Netzbeobachtung sowie den Ausschluss gesprochener Aussagen aus Backups.
+All test cases are NOT RUN. Acceptance separates profile loss, app write interruption, offline and online network observation, and exclusion of spoken statements from backups.
 
 ### F05-AC-01 · LOC-01
 
-- Vorbedingung: Eine Tafel mit nachvollziehbarem Stand ist lokal gespeichert; eine zweite Installation und ein offlinefähiger Exportpfad stehen bereit.
-- Handlung: Die App wird im Flugmodus neu gestartet, die Tafel geöffnet und bearbeitet. Anschließend wird ein explizites Backup erstellt und auf der zweiten Installation importiert.
-- Erwartung: Kein Konto, keine Werbung und keine Cloud-Synchronisation sind erforderlich; die bearbeitete Tafel bleibt lokal verfügbar und das Backup stellt ihren Stand auf der zweiten Installation wieder her.
-- Methode/Zielprofil: Funktionaler Abnahmetest im Flugmodus mit App- und Geräteneustart und separater Zweitinstallation.
-- Evidenz: Installations- und Netzprotokoll, vor und nach dem Neustart erstellte Tafelstände, Backupdatei und Wiederherstellungsprotokoll.
+- Precondition: A board with a traceable state is stored locally; a second installation and an offline-capable export path are available.
+- Action: The app is restarted in airplane mode, the board is opened and edited. An explicit backup is then created and imported on the second installation.
+- Expectation: No account, advertising or cloud synchronization is required; the edited board remains locally available, and the backup restores its state on the second installation.
+- Method/Target Profile: Functional acceptance test in airplane mode with an app and device restart and a separate second installation.
+- Evidence: Installation and network logs, board snapshots before and after the restart, backup file and restoration log.
 
 ### F05-AC-02 · LOC-01
 
-- Vorbedingung: Getrennte Testszenarien für gelöschte Browser-Profildaten und einen kontrolliert abgebrochenen App-Schreibvorgang stehen bereit.
-- Handlung: Im ersten Szenario werden Profildaten entfernt und aus einem vorher ausdrücklich außerhalb des Browserprofils gespeicherten Testbackup wiederhergestellt. Im zweiten Szenario wird der Schreibvorgang an einer kontrollierten Stelle abgebrochen und der zuletzt gültige Zustand geöffnet.
-- Erwartung: Ohne externes Backup wird keine Wiederherstellung eines gelöschten Browserprofils versprochen. Mit vorhandenem Backup ist der Stand wiederherstellbar. Beim Schreibabbruch ist die letzte bestätigte Tafel unverändert abrufbar.
-- Methode/Zielprofil: Reproduzierbarer Fehler- und Wiederherstellungstest ohne erfundene Fehlerfrequenz.
-- Evidenz: Getrennte Testprotokolle, Zustandsprotokolle vor und nach Abbruch sowie Fehler- und Wiederherstellungsanzeigen.
+- Precondition: Separate test scenarios for deleted browser profile data and a controlled interruption of an app write operation are available.
+- Action: In the first scenario, profile data is removed and restoration is performed from a test backup that was previously saved explicitly outside the browser profile. In the second scenario, the write operation is interrupted at a controlled point and the last valid state is opened.
+- Expectation: Without an external backup, restoration of a deleted browser profile is not promised. With an existing backup, the state can be restored. In the event of a write interruption, the last confirmed board can be retrieved unchanged.
+- Method/Target Profile: Reproducible error and restoration test without an invented failure frequency.
+- Evidence: Separate test logs, state logs before and after the interruption, and error and restoration notices.
 
 ### F05-AC-03 · LOC-01
 
-- Vorbedingung: Voice- und Exportpfade sind für Netzwerkbeobachtung vorbereitet; ein Gerät mit erreichbarem Netz steht zusätzlich zum Offline-Test bereit.
-- Handlung: Zuerst wird mit erreichbarem Netzwerk versucht, die Abläufe auszuführen und alle Netzversuche zu erfassen. Danach wird derselbe Ablauf ohne Netz ausgeführt.
-- Erwartung: Im Offline-Test findet kein ausgehender Netzwerkversuch statt; bei erreichbarem Netz gibt es aus diesen App-Pfaden keine ausgehenden Verbindungen; nicht zuordenbare Beobachtungen werden vor Freigabe geklärt. Eine synthetische, nur in der Satzleiste zusammengesetzte Äußerung erscheint nicht im Backup.
-- Methode/Zielprofil: Netzwerkverkehrsanalyse mit erreichbarem Netz und Wiederholung ohne Netz; die Erfassungsmethode ist vorab festzulegen.
-- Evidenz: Netzprotokolle beider Läufe, Pfadzuordnung, Backupinventar und Prüfbericht zum Ausschluss gesprochener Aussagen.
+- Precondition: The voice and export paths are prepared for network observation; a device with a reachable network is additionally available for the offline test.
+- Action: First, an attempt is made to execute the workflows with a reachable network and capture all network attempts. The same workflow is then executed without a network.
+- Expectation: No outbound network attempt occurs in the offline test; with a reachable network, there are no outbound connections from these app paths; observations that cannot be assigned are clarified before approval. A synthetic utterance assembled only in the sentence bar does not appear in the backup.
+- Method/Target Profile: Network traffic analysis with a reachable network and repetition without a network; the capture method must be defined in advance.
+- Evidence: Network logs from both runs, path mapping, backup inventory and test report on the exclusion of spoken statements.
 
-## Offene Entscheidungen
+## Open Decisions
 
-- Geräteprofile, Datenmengen und Messverfahren vor einer Timing-Schwelle festlegen.
-- Backup-Umfang, Konfliktverhalten und Adapter für verlässliche Schreibvorgänge nach dem Plattform-Spike festlegen.
-- Fehlertexte in #15 prüfen, beispielsweise „Speichern nicht möglich. Die letzte gespeicherte Tafel bleibt verfügbar.“
+- Define device profiles, data volumes and measurement procedures before establishing a timing threshold.
+- Define the backup scope, conflict behavior and adapters for reliable writes following the platform spike.
+- Check the error messages in #15, for example the literal “Speichern nicht möglich. Die letzte gespeicherte Tafel bleibt verfügbar.”
