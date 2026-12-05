@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>PhairCom · Artwork choice experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1e8;color:#182b2a;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100%,36rem);margin:auto;padding:clamp(.65rem,3vw,1rem);overflow-wrap:anywhere}fieldset,section{margin:1rem 0;padding:clamp(.5rem,3vw,1rem);min-inline-size:0;background:#fff;border:1px solid #456963;border-radius:.9rem}
+legend{font-weight:700;max-inline-size:100%}p{overflow-wrap:anywhere}label{min-height:44px;display:flex;align-items:center;gap:.45rem}label span{min-inline-size:0}
+button{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:44px;margin:.25rem .4rem .25rem 0;padding:.3rem .6rem;color:#fff;background:#145a53;border:1px solid #145a53;border-radius:.45rem}
+button:disabled{background:#eee;color:#555;border-color:#aaa}:focus-visible{outline:3px solid #123f97;outline-offset:3px}.art{margin:0;font:3rem/1.1 system-ui,sans-serif}
+</style>
+<main>
+<h1>Artwork choice experiment</h1>
+<p>Synthetic shapes only. This is not a communication board.</p>
+<fieldset>
+<legend>Picture for this tile</legend>
+<p>Choose a picture. The meaning and position stay the same.</p>
+<div id="choices"></div>
+<button id="default" type="button">Use recommended picture</button>
+<button id="undo" type="button" disabled>Undo picture change</button>
+<p id="status" role="status" aria-atomic="true"></p>
+</fieldset>
+<section aria-label="Tile preview">
+<h2>Example tile</h2>
+<p class="art" id="picture" aria-hidden="true"></p>
+<p id="picture-text"></p>
+<p>Label: <span id="label">Example concept</span><br>Spoken text: <span id="voice">Example concept</span><br>Position: <span id="slot">1</span></p>
+</section>
+</main>
+<script>
+"use strict";
+const key="phaircom.m0.synthetic-artwork-choice.v1";
+const catalogMode=new URLSearchParams(location.search).get("catalog");
+const entries=[
+  {id:"outline",version:1, label:"Outline circle",art:"○",approved:true},
+  {id:"solid",version:1,label:"Solid circle",art:"●",approved:true},
+  {id:"draft",version:1,label:"Draft triangle",art:"△",approved:false},
+];
+const catalog=entries.filter(a=>a.approved && !(catalogMode==="remove-solid"&&a.id==="solid"));
+const recommended=catalog.find(a=>a.id===(catalogMode==="recommend-solid"?"solid":"outline"));
+const choices=document.querySelector("#choices");
+const status=document.querySelector("#status");
+const picture=document.querySelector("#picture");
+const pictureText=document.querySelector("#picture-text");
+const undo=document.querySelector("#undo");
+let saved=null;
+let previous;
+let storageReady=true;
+const equal=(a,b)=>a?.id===b?.id&&a?.version===b?.version;
+const ref=a=>({id:a.id,version:a.version});
+try {
+  const raw=localStorage.getItem(key);
+  if(raw!==null){
+    const value=JSON.parse(raw);
+    if(!value||typeof value.id!=="string"||!Number.isInteger(value.version))throw new Error();
+    saved=ref(value);
+  }else{
+    saved=ref(recommended);
+    localStorage.setItem(key,JSON.stringify(saved));
+  }
+}catch{storageReady=false;status.textContent="Picture storage is unavailable. Nothing was overwritten.";}
+const controls=new Map();
+for(const asset of [...catalog].sort((a,b)=>Number(equal(b,recommended))-Number(equal(a,recommended)))){
+  const label=document.createElement("label");
+  const input=document.createElement("input");
+  input.type="radio";
+  input.name="artwork";
+  const words=document.createElement("span");
+  words.textContent=asset.label+(equal(asset,recommended)?" (recommended)":"");
+  label.append(input,words);
+  choices.append(label);
+  controls.set(asset.id,input);
+  input.addEventListener("change",()=>apply(ref(asset),true,"Picture changed."));
+}
+function render(){
+  const current=catalog.find(a=>equal(a,saved));
+  picture.textContent=current?.art??"";
+  pictureText.textContent=current?.label??"Saved picture unavailable. The tile label is still available.";
+  for(const [id,control] of controls)control.checked=current?.id===id;
+  undo.disabled=previous===undefined;
+}
+function apply(next,remember,message){
+  if(equal(next,saved))return;
+  if(storageReady){
+    try{localStorage.setItem(key,JSON.stringify(next));}
+    catch{storageReady=false;}
+  }
+  if(remember)previous=saved;
+  else previous=undefined;
+  saved=next;
+  render();
+  status.textContent=storageReady?message:message+" This change lasts only for this session.";
+}
+document.querySelector("#default").addEventListener("click",()=>apply(ref(recommended),true,"Recommended picture selected."));
+undo.addEventListener("click",()=>{
+  if(previous===undefined)return;
+  apply(previous,false,"Picture change undone.");
+  (choices.querySelector(":checked")??document.querySelector("#default")).focus();
+});
+render();
+</script>
