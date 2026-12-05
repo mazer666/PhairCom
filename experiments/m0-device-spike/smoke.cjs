@@ -6,7 +6,7 @@ const fs = require("node:fs/promises");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
-const { chromium, webkit } = require("playwright");
+const { chromium, firefox, webkit } = require("playwright");
 
 const files = {
   "/": ["index.html", "text/html"],
@@ -195,12 +195,16 @@ async function checkPrint(page) {
 
 async function run() {
   const engine = process.env.PHAIRCOM_BROWSER_ENGINE || "chromium";
-  const browser = new Map([["chromium", chromium], ["webkit", webkit]]).get(engine);
-  if (!browser) throw new Error('PHAIRCOM_BROWSER_ENGINE must be "chromium" or "webkit"');
+  const browser = new Map([["chromium", chromium], ["firefox", firefox], ["webkit", webkit]]).get(engine);
+  if (!browser) throw new Error('PHAIRCOM_BROWSER_ENGINE must be "chromium", "firefox", or "webkit"');
   if (engine !== "chromium" && process.env.PHAIRCOM_PRINT_PDF) {
     throw new Error("PHAIRCOM_PRINT_PDF requires Chromium");
   }
-  const executablePath = engine === "webkit" ? process.env.WEBKIT_EXECUTABLE : process.env.CHROMIUM_EXECUTABLE;
+  const executablePath = {
+    chromium: process.env.CHROMIUM_EXECUTABLE,
+    firefox: process.env.FIREFOX_EXECUTABLE,
+    webkit: process.env.WEBKIT_EXECUTABLE,
+  }[engine];
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), "phaircom-smoke-"));
   const server = applicationServer();
   const options = {executablePath:executablePath || undefined, viewport:{width:390,height:844}, headless:true};
@@ -211,7 +215,8 @@ async function run() {
     context = await browser.launchPersistentContext(profile, options);
     let page = context.pages()[0];
     console.log(engine, await page.evaluate(() => navigator.userAgent));
-    await page.goto(url);
+    const initialDocument = await page.goto(url);
+    assert.equal(await initialDocument.headerValue("cache-control"), "no-store");
     await page.locator("#offline-state").filter({hasText:"Für den Offline-Start"}).waitFor();
     await checkThemes(page);
     console.log("PASS: 5 themes, fixed 4×4 slots, 44 px, focus and selected static contrast pairs");
@@ -225,15 +230,18 @@ async function run() {
     context = undefined;
     await new Promise(resolve => server.close(resolve));
     context = await browser.launchPersistentContext(profile, options);
-    // The local origin is stopped for both engine runs. WPE WebKit's simulated
-    // offline mode also blocks this service-worker navigation, so only Chromium
-    // additionally applies that simulation.
+    // The local origin is stopped for every run. Only Chromium additionally
+    // simulates browser offline mode; this can block WPE service-worker navigation.
+    assert(!server.listening, "Offline restart requires a stopped origin");
     if (engine === "chromium") await context.setOffline(true);
     page = context.pages()[0];
     await page.goto(url);
+    await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated", null, {timeout: 10000});
     assert.equal(await page.getByLabel("Design").inputValue(), "contrast");
     assert.equal(await page.locator("#utterance").textContent(), "");
-    await page.getByRole("button", {name:"Nein", exact:true}).click();
+    const no = page.getByRole("button", {name:"Nein", exact:true});
+    if (engine === "firefox") await no.press("Enter");
+    else await no.click();
     assert.equal(await page.locator("#utterance").textContent(), "Nein");
     console.log("PASS: prepared offline cold start after browser restart with server stopped");
     await page.evaluate(k => localStorage.setItem(k, "invalid"), key);
@@ -241,23 +249,33 @@ async function run() {
     assert.equal(await page.getByLabel("Design").inputValue(), "linen");
     await context.close();
     context = undefined;
-    context = await browser.launchPersistentContext(profile, { ...options, viewport:{width:320,height:740}, hasTouch:true });
+    context = await browser.launchPersistentContext(profile, { ...options, viewport:{width:320,height:740}, hasTouch:engine !== "firefox" });
     await context.addInitScript(() => Object.defineProperty(window, "localStorage", {
       get() { throw new DOMException("Test", "SecurityError"); },
     }));
     if (engine === "chromium") await context.setOffline(true);
     page = context.pages()[0];
     await page.goto(url);
+    assert.equal(await page.evaluate(() => {
+      try { void window.localStorage; return false; }
+      catch (error) { return error.name === "SecurityError"; }
+    }), true, "Storage-denial fixture must be active");
     await page.getByLabel("Design").selectOption("light");
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
     assert(await page.locator("#theme-state").isVisible());
-    await page.getByRole("button", {name:"Stopp", exact:true}).click();
+    const stop = page.getByRole("button", {name:"Stopp", exact:true});
+    if (engine === "firefox") await stop.press("Enter");
+    else await stop.click();
     assert.equal(await page.locator("#utterance").textContent(), "Stopp");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     console.log("PASS: safe theme fallback; blocked storage leaves design & communication usable at 320 px");
     assert(!server.listening, "Touch path must run with the local origin stopped");
-    await checkTouch(page);
-    console.log("PASS: each of the four core tiles and a deliberate repeat emit one update per touch");
+    if (engine === "firefox") {
+      console.log("NOT RUN: touch emulation is outside the Firefox keyboard profile");
+    } else {
+      await checkTouch(page);
+      console.log("PASS: each of the four core tiles and a deliberate repeat emit one update per touch");
+    }
   } finally {
     if (context) await context.close();
     if (server.listening) server.close();

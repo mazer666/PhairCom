@@ -2,6 +2,11 @@ name: PhairCom M0B Firefox routine check
 
 on:
   workflow_dispatch:
+    inputs:
+      check_board:
+        description: Also run the isolated Firefox board check
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,3 +35,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/playwright-1.62.1/node_modules
         run: node experiments/m0-device-spike/routine-browser/browser-engine-smoke.cjs firefox deploy/cloudflare-preview/dist/index.html
+
+      - name: Run isolated Firefox board check
+        if: inputs.check_board
+        env:
+          NODE_PATH: ${{ runner.temp }}/playwright-1.62.1/node_modules
+          PHAIRCOM_BROWSER_ENGINE: firefox
+        run: node experiments/m0-device-spike/smoke.cjs
