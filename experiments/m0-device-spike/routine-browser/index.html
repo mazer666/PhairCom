@@ -979,6 +979,7 @@ const ENGLISH_UI = Object.freeze({
   "oneStepMinimum": "At least one step must remain.",
   "undoDone": "The last step change was undone.",
   "untitledRoutine": "Untitled routine",
+  "untitledStep": "Unlabeled step",
   "jumpToCopy": "Go to the edited copy",
   "keptEdit": "Your edits to this template were kept when the template changed.",
   "keptUnsaved": "The unsaved edits to this template were kept.",
@@ -1074,6 +1075,7 @@ const FRENCH_UI = Object.freeze({
   "oneStepMinimum": "Au moins une étape doit rester.",
   "undoDone": "La dernière modification d’étape a été annulée.",
   "untitledRoutine": "Routine sans titre",
+  "untitledStep": "Étape sans texte",
   "jumpToCopy": "Aller à la copie modifiée",
   "keptEdit": "Vos modifications de ce modèle ont été conservées lorsque le modèle a changé.",
   "keptUnsaved": "Les modifications non enregistrées de ce modèle ont été conservées.",
@@ -1169,6 +1171,7 @@ const ITALIAN_UI = Object.freeze({
   "oneStepMinimum": "Deve rimanere almeno un passo.",
   "undoDone": "È stata annullata l'ultima modifica del passo.",
   "untitledRoutine": "Routine senza titolo",
+  "untitledStep": "Passaggio senza testo",
   "jumpToCopy": "Vai alla copia modificata",
   "keptEdit": "Le tue modifiche a questo modello sono state mantenute quando il modello è cambiato.",
   "keptUnsaved": "Le modifiche non salvate a questo modello sono state mantenute.",
@@ -1264,6 +1267,7 @@ const SPANISH_UI = Object.freeze({
   "oneStepMinimum": "Debe quedar al menos un paso.",
   "undoDone": "Se deshizo el último cambio de paso.",
   "untitledRoutine": "Rutina sin título",
+  "untitledStep": "Paso sin texto",
   "jumpToCopy": "Ir a la copia editada",
   "keptEdit": "Sus cambios en esta plantilla se conservaron al cambiar la plantilla.",
   "keptUnsaved": "Se conservaron los cambios sin guardar en esta plantilla.",
@@ -1405,8 +1409,8 @@ function renderOriginal() {
 
 function exportSnapshot() {
   return {
-    title: state.copy.title.trim() || "Ohne Titel",
-    steps: state.copy.steps.map((step) => step.text.trim() || "Ohne Beschriftung")
+    title: state.copy.title.trim() || ui("untitledRoutine", "Ohne Titel"),
+    steps: state.copy.steps.map((step) => step.text.trim() || ui("untitledStep", "Ohne Beschriftung"))
   };
 }
 

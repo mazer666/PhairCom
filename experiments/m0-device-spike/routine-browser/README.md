@@ -26,6 +26,8 @@ Run `node locale-smoke.cjs` to check six translated originals, unchanged saved c
 
 Run `node interface-locale-smoke.cjs /absolute/path/to/staged-public-demo.html` from the experiment directory. It checks localized controls, action messages and demo notices, structural undo, focus, and unchanged draft and stored text.
 
+Blank title and step placeholders in preview, PDF and DOCX follow the interface language. Empty fields stay empty in the editor and saved copy; no user text is translated. Run `node blank-export-smoke.cjs` to verify all five languages and local save/reopen, with the same Chromium, Python and Poppler tools. It also accepts a staged HTML path.
+
 Run `node extra-locale-smoke.cjs /absolute/path/to/staged-public-demo.html fr` to verify French controls, all six originals, and A4 PDF/DOCX content. Use `it` for Italian and `es` for Spanish. Independent participant verification remains open.
 
 This experiment has six immutable examples, one explicitly saved copy per template, no symbols, and monochrome print. No screen-reader, physical mobile browser, physical printer, backup, or long multi-template acceptance is claimed.
