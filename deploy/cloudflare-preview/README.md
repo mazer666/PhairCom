@@ -4,6 +4,18 @@ The existing public demo is a synthetic-data prototype, not a product release or
 
 From the repository root, `python3 deploy/cloudflare-preview/stage.py --public-demo` prepares the public wording locally and never deploys. Omit `--public-demo` to stage the private test wording instead. The checked-in Worker configuration disables both the default Worker URL and preview URLs. This is safe for new configurations but would disable the public demo if used unmodified on its existing Worker. Do not change unrelated Workers, account-level settings, Access policies, or paid options.
 
+## Verify a local public candidate without deploying
+
+From the repository root, stage the synthetic public HTML, then verify the exact two-file bundle and write the checksum manifest **outside** `dist`:
+
+```sh
+python3 deploy/cloudflare-preview/stage.py --public-demo
+python3 deploy/cloudflare-preview/candidate_policy.py deploy/cloudflare-preview/dist > /tmp/phaircom-demo-sha256.json
+node experiments/m0-device-spike/routine-browser/browser-engine-smoke.cjs chromium deploy/cloudflare-preview/dist/index.html --candidate
+```
+
+The check is read-only and refuses missing, extra or mismatched files; it never restages. Public staging pins the only inline script and stylesheet by SHA-256 in the [Static Assets response headers](https://developers.cloudflare.com/workers/static-assets/headers/) and disallows external connections and form submission. The optional browser check uses these exact headers on loopback, verifies visible notices in five interface languages, and tests local edit/save/reopen, the print handoff, and editable DOCX. Use `webkit` for separate engine evidence. This does not inspect Cloudflare or publish the candidate. A later authorized deployment still needs its own live anonymous verification.
+
 ## Prepare a reviewed update to the existing public route
 
 Only promote a version explicitly approved for that route. Verify in Cloudflare that the exact production URL is public and the additional preview URLs are disabled. Prepare and inspect the local-only override from the approved commit:

@@ -2,6 +2,8 @@
 import argparse
 from pathlib import Path
 
+from candidate_policy import HEADER_BASE, public_headers
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--public-demo", action="store_true",
                     help="Add the public prototype and data-entry notices. Does not publish.")
@@ -55,10 +57,7 @@ if public_demo:
 else:
     html = html.replace(entry, preview)
     html = label_for_variant("intro", "privateIntro")
-(dist / "index.html").write_text(html, encoding="utf-8")
-(dist / "_headers").write_text(
-    "/*\n  Cache-Control: private, no-store\n  X-Robots-Tag: noindex, nofollow\n"
-    "  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n",
-    encoding="utf-8",
-)
+headers = public_headers(html) if public_demo else HEADER_BASE
+(dist / "index.html").write_bytes(html.encode("utf-8"))
+(dist / "_headers").write_bytes(headers.encode("utf-8"))
 print("Staged the synthetic routine preview; no deployment performed.")
