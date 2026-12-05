@@ -1,6 +1,6 @@
 "use strict";
 
-const version = "phaircom-m0-20261203-v1";
+const version = "phaircom-m0-20261205-v2";
 const scope = self.registration.scope;
 const known = new Set(["./", "./index.html", "./style.css", "./app.js"].map(path => new URL(path, scope).href));
 

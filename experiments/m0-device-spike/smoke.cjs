@@ -87,6 +87,32 @@ async function checkVisualOutput(page) {
   assert.equal(await status.textContent(), "Hilfe");
   assert(await firstText.evaluate(node => !node.isConnected));
   await firstText.dispose();
+  await status.evaluate(node => {
+    window.testActivationCount = 0;
+    new MutationObserver(records => { window.testActivationCount += records.length; })
+      .observe(node, { childList: true });
+  });
+  const activationCount = () => page.evaluate(() => window.testActivationCount);
+  let count = await activationCount();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  assert.equal(await activationCount() - count, 1, "A held Enter must activate the tile only once");
+  assert(await help.evaluate(node => node === document.activeElement));
+  assert.equal(await status.textContent(), "Hilfe");
+
+  count = await activationCount();
+  await help.press("Enter");
+  await help.press("Enter");
+  await help.press("Space");
+  await help.click();
+  await help.evaluate(button => button.click());
+  assert.equal(await activationCount() - count, 5, "Discrete repeats, Space, and click activation must still work");
+  await page.keyboard.press("Tab");
+  assert(await page.getByRole("button", {name:"Pause", exact:true}).evaluate(node => node === document.activeElement));
+  assert.equal(await activationCount() - count, 5, "Moving focus must not activate a tile");
+
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [key]);
 }
 

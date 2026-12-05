@@ -22,3 +22,5 @@ Linux x86_64, Headless Chromium 158.0.8127.0; 320 × 740 and 390 × 844 CSS pixe
 | Not run (NOT RUN) | F07-AC-01/03/04; the complete F07-AC-02/05; real app builds; physical Android/macOS/iOS/Windows/Linux devices; TalkBack/VoiceOver; local voice and speech latency; external backups; update recovery; physical printing. Browser subset evidence is not a platform PASS. |
 
 Next step: record the actual devices and versions, the installed local German voice, and the print route; separately test launchable Android/macOS app shells and the browser run against the complete criteria. Do not make an architectural decision based solely on this browser experiment.
+
+**Keyboard repeat:** Holding Enter on a focused tile activates it once. Separate Enter presses, Space and click still activate it repeatedly when intended. The isolated browser test counts visible updates and verifies focus; it does not verify audible announcements or physical assistive devices.

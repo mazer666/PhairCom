@@ -41,6 +41,14 @@ document.querySelectorAll(".board button").forEach(button => {
   });
 });
 
+document.querySelector(".board").addEventListener("keydown", event => {
+  // Native button activation fires on every Enter keydown unless repeats are cancelled.
+  // Leave click, Space, and separately pressed Enter intact for deliberate repetition.
+  if (event.target instanceof HTMLButtonElement && event.key === "Enter" && event.repeat) {
+    event.preventDefault();
+  }
+});
+
 async function prepareOffline() {
   if (!("serviceWorker" in navigator)) {
     offlineState.textContent = "Offline-Start hier nicht vorbereitet.";
