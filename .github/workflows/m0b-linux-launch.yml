@@ -1,6 +1,11 @@
 name: PhairCom M0B Linux native start check
 on:
   workflow_dispatch:
+    inputs:
+      native_accessibility:
+        description: Run isolated X11 keyboard and AT-SPI checks after startup
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -20,3 +25,8 @@ jobs:
       - run: |
           export RUSTUP_TOOLCHAIN=1.100.1
           bash experiments/m0-device-spike/desktop/launch-linux.sh
+      - if: inputs.native_accessibility
+        run: |
+          sudo apt-get install -y --no-install-recommends at-spi2-core gir1.2-atspi-2.0 python3-gi
+          here=experiments/m0-device-spike/desktop
+          bash "$here/native-a11y-linux.sh"

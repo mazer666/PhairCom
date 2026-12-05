@@ -64,3 +64,20 @@ physical Windows hardware, Narrator, offline isolation, persistence,
 voice, print and updates are outside this check.
 
 **PASS on the virtual Windows x64 runner, 4 December 2026:** [manual run #1](https://github.com/mazer666/PhairCom/actions/runs/47398757358) at `0a227b5`, Windows Server 2022 (build 20348). The locked build passed, the native window was visible, and the embedded WebView2 navigation completed. No artifacts were published. The result is not a physical-device, Narrator, installer, offline, printing or persistence check.
+
+### Optional Linux keyboard and AT-SPI probe
+
+For issue #7, manually run **PhairCom M0B Linux native start check** with
+`native_accessibility` selected on the GitHub-hosted Ubuntu runner. The probe
+uses a fresh virtual X11 display, session bus and synthetic profile. It
+targets only the native debug executable's focused window. It looks for the
+16 named board buttons, verifies the four core buttons are focusable, and
+checks the native key sequence from Nein through Stopp to Hilfe, using the
+accessible status with the known utterance ID rather than reading the DOM or
+selecting the status by its expected text.
+
+A missing bridge or unmatched accessibility tree is not a pass. Inspect the
+run for native markers and record the runner, commit and result on #7.
+This probe does not test audible Orca output, physical keyboard or touch,
+local speech, offline behavior, or printing. Do not run it in a personal
+display or profile.
