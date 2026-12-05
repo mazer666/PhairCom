@@ -1,5 +1,5 @@
-# Nutzungsabläufe
-- **Selbstständig unterwegs:** Eine erwachsene Person öffnet ohne Schulbezug ihre vertraute Tafel, bittet um langsameres Sprechen, stellt eine Frage und behält dieselbe Feldposition im Ausdruck. GEN-01/02, COM-02.
-- **Zu Hause:** Eine Person passt eigene Worte an; bei einem Gerätewechsel stellt sie die Tafel lokal wieder her. GEN-02, LOC-01, INT-01.
-- **Im Unterricht:** Eine Lehrkraft bereitet «Jetzt–Danach» vor; das Kind kann währenddessen jederzeit Stopp, Nein, Hilfe oder Pause ausdrücken. EDU-01/02, COM-01.
-- **Offline oder Ausfall:** Die Kommunikationsansicht und A4-Reserve bleiben nutzbar; fehlendes lokales Audio wird nicht durch einen Cloud-Dienst kaschiert. COM-04, EDU-03.
+# User Journeys
+- **Independently on the go:** An adult opens their familiar board without a school context, asks for slower speech, asks a question, and keeps the same field position in their expression. GEN-01/02, COM-02.
+- **At home:** A person customizes their own words; when changing devices, they restore the board locally. GEN-02, LOC-01, INT-01.
+- **In the classroom:** A teacher prepares «Jetzt–Danach»; meanwhile, the child can express «Stopp», «Nein», «Hilfe» or «Pause» at any time. EDU-01/02, COM-01.
+- **Offline or during an outage:** The communication view and A4 backup remain usable; missing local audio is not masked by a cloud service. COM-04, EDU-03.

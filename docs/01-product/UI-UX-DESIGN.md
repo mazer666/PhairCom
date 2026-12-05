@@ -1,31 +1,31 @@
-# UI, UX und visuelle Identität
-Status: Gestaltungsbriefing für M0A; keine geprüfte Umsetzung. [Arbeitspaket zum Entwurf](https://github.com/mazer666/PhairCom/issues/15).
+# UI, UX and Visual Identity
+Status: Design brief for M0A; not a validated implementation. [Work package for the draft](https://github.com/mazer666/PhairCom/issues/15).
 
-## Gestaltungsziel
-PhairCom soll auch in einer lauten, hektischen oder ungewohnten Situation leicht lesbar und vorhersehbar sein. Die Oberfläche richtet sich an Menschen jeden Alters. Ihre visuelle Qualität entsteht durch klare Typografie, eine erkennbare eigene Symbolsprache und sorgfältig gestaltete Zustände. Effekte sind entbehrlich, Orientierung nicht.
+## Design Objective
+PhairCom should remain easy to read and predictable even in a loud, hectic or unfamiliar situation. The interface is intended for people of all ages. Its visual quality comes from clear typography, a recognizable icon language and carefully designed states. Effects are unnecessary; orientation is not.
 
-## Zwei Arbeitsflächen
-| Fläche | Start und Priorität | Was zurücktritt |
+## Two Workspaces
+| Workspace | Entry point and priority | What takes a back seat |
 | --- | --- | --- |
-| **Kommunizieren** | Direkt auf die zuletzt benutzte bzw. gewählte Tafel. Große Kacheln mit vertrauter Position; «Nein», «Stopp», «Hilfe» und «Pause» bleiben schnell erreichbar. Eine sichtbare Rückkehr zur Haupttafel. Satzleiste nur bei Bedarf. | Kein Konto, keine verpflichtende Einführung, keine Formatierungsleiste und keine spontanen Layoutvorschläge. Kein Audiozwang. |
-| **Vorbereiten** | Separate Oberfläche mit Vorlage, Bearbeitung und Vorschau. Klarer Wechsel zu «Tafel verwenden». Änderungen rückgängig machen, bevor die Tafel freigegeben wird. | Details zu Pack, Ausgabeformat und Metadaten erst auf Nachfrage. Drag-and-drop ist Komfort, nie Voraussetzung. |
+| **«Kommunizieren»** | Directly opens the most recently used or selected board. Large tiles in familiar positions; «Nein», «Stopp», «Hilfe» and «Pause» remain quickly accessible. A visible way back to the main board. The sentence bar is shown only when needed. | No account, no mandatory onboarding, no formatting toolbar and no spontaneous layout suggestions. No audio requirement. |
+| **«Vorbereiten»** | A separate interface for templates, editing and preview. A clear switch to «Tafel verwenden». The ability to undo changes before the board is shared. | Details concerning packs, output format and metadata only on request. Drag and drop is a convenience, never a prerequisite. |
 
-Ein unerfahrener Mensch kann sich orientieren; erfahrene Nutzer:innen dürfen selbst konfigurieren. Ein geschützter Editor darf die Kommunikation nie blockieren. Auf schmalen Geräten hat die gewohnte räumliche Anordnung Vorrang: aus Sprechfeldern keine automatisch umsortierte responsive Liste machen. Wenn eine andere Rastergröße sinnvoll ist, als bewusste alternative Tafel mit Vorschau konfigurieren; bei großer Schrift nicht still kürzen oder Schaltflächen verdecken.
+An inexperienced person can orient themselves; experienced users may configure things for themselves. A protected editor must never block communication. On narrow devices, the familiar spatial arrangement takes priority: do not turn speech fields into an automatically reordered responsive list. If a different grid size makes sense, configure it as a deliberate alternative board with a preview; do not silently truncate text or obscure buttons when large font settings are used.
 
-## Visuelle Richtung, die der Prototyp prüfen soll
-Als Startpunkt: warme neutrale Flächen, dunkle kontrastreiche Schrift, eine zurückhaltende Akzentfarbe (z. B. Petrol), großzügige Abstände und einheitliche Piktogramme. Im Vergleich eine stärker kontrastorientierte grafische Richtung testen. Farben sind Orientierungshilfe, keine Voraussetzung für Verständnis. Keine infantilen Dekofiguren, kein blinkender Fokus, keine Zeitlimits für Eingaben. Kritische Aussagen brauchen stabile Position und klare Beschriftung unabhängig von Farbe.
+## Visual Direction the Prototype Should Test
+As a starting point: warm neutral surfaces, dark high-contrast text, a restrained accent color (e.g. teal), generous spacing and consistent pictograms. Compare this with a more strongly contrast-oriented graphic direction. Colors are an aid to orientation, not a prerequisite for understanding. No childish decorative figures, no blinking focus and no time limits for input. Critical statements require a stable position and a clear label independent of color.
 
-Festzulegen sind Tokens für Typografie, Abstände, Fokus und Farbrollen und Beispiele für Kachel, Navigation, Satzleiste, Auswahl, Editor und A4. Interaktionszustände normal, gewählt, fokussiert, deaktiviert und Fehler sichtbar unterscheiden, soweit einschlägig. Fehler in Alltagssprache: Was ist passiert, was geht weiterhin, wie kann ich weitermachen? Nutzbare Inhalte bleiben erhalten.
+Tokens for typography, spacing, focus and color roles must be defined, along with examples of tiles, navigation, the sentence bar, selection, the editor and A4. Where applicable, interaction states must be visibly distinguishable: normal, selected, focused, disabled and error. Errors must use everyday language: What happened, what still works, and how can I continue? Usable content must be preserved.
 
-## Prüffälle
-| Fall | Abnahme |
+## Test Cases
+| Case | Acceptance |
 | --- | --- |
-| Schnelle Äußerung | Von der Haupttafel erreichen Testpersonen «Nein», «Hilfe» und «Pause» ohne Suche, Moduswechsel oder Hilfsdialog. Aus Untertafeln ist die Hauptebene eindeutig erreichbar. |
-| Eigenständig und begleitet | Erwachsenenszenario und Familien-/Bildungsablauf nutzen denselben Kern; der Wechsel zum Editor ist bewusst, und zum Kommunizieren führt ein klarer Weg zurück. |
-| Anpassung und Druck | Vorlage ändern, Änderung rückgängig machen und A4-Vorschau finden. Beschriftung, Reihenfolge und Raster stimmen auch in Graustufen überein. |
-| Kein Ton / kein Netz | Sichtbarer Hinweis ohne Blockade; die Tafel bleibt bedienbar, und der Fehler führt nicht zu einer stillen Online-Ausweichlösung. |
-| Zugänglichkeit | Entwurf mit schmalem Handy, Tablet in Hoch- und Querformat, großer Schrift und ohne Farbe zeigen. Im Produkt Hauptwege mit Touch, Tastatur und Screenreader prüfen; Fokus, zugängliche Namen, Kontrast und Zielgrößen dokumentieren. |
+| Quick expression | From the main board, test participants can reach «Nein», «Hilfe» and «Pause» without searching, changing modes or opening a help dialog. From subboards, the main level is unambiguously accessible. |
+| Independent and supported use | The adult scenario and the family/education journey use the same core; switching to the editor is deliberate, and there is a clear path back to «Kommunizieren». |
+| Customization and printing | Find the ability to modify a template, undo a change and access the A4 preview. Labels, order and grid also match in greyscale. |
+| No sound / no network | A visible notification without a blockage; the board remains operable, and the error does not lead to a silent online fallback. |
+| Accessibility | Show the draft on a narrow phone, on a tablet in portrait and landscape orientation, with large text and without color. In the product, test the primary paths with touch, keyboard and screen reader; document focus, accessible names, contrast and target sizes. |
 
-Zielstandard: [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), mit bewusst großen Bedienflächen gemäß ACC-01. Ein Entwurf allein gilt nicht als Accessibility-Nachweis. Bei Bedienproben Aufgaben ohne Vorsagen stellen, Fehlwege und Stellen mit Hilfebedarf erfassen und kritische Befunde vor Freigabe beheben. Fehlende Tests als NOT RUN ausweisen. Keine personenbezogenen Angaben ins Projekt übernehmen.
+Target standard: [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), with deliberately large control targets in accordance with ACC-01. A draft alone does not constitute evidence of accessibility. For usability tests, present tasks without hints, record incorrect paths and points where help is needed, and resolve critical findings before approval. Report untested items as NOT RUN. Do not transfer any personally identifiable information to the project.
 
-**Freigabe:** Vor App-Implementierung die visuelle Richtung anhand eines klickbaren Entwurfs entscheiden. Vor M1-/Pilotabnahme die Hauptwege auf realen Geräten nachweisen; Qualitätsziel ist kein Ersatz für beobachtete Ergebnisse.
+**Approval:** Before app implementation, decide the visual direction based on a clickable draft. Before M1/pilot acceptance, demonstrate the primary paths on real devices; the quality objective is not a substitute for observed results.

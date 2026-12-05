@@ -1,17 +1,15 @@
-# PhairCom · Erster Schul-Pilot
+# PhairCom · Initial School Pilot
 
-## Vor dem ersten Test
+## Before the First Test
+The teacher selects an available tablet, a computer and two recurring classroom situations. Suggested options: transition to the next activity and snack time. Existing symbols and communication aids remain in use. First, the teacher tests the app with adults and sample data. Use with children takes place only after agreement within the school; no child is required to use the app instead of their established aids.
 
-Die Lehrkraft wählt ein verfügbares Tablet, einen Rechner und zwei wiederkehrende Unterrichtssituationen. Vorschlag: Übergang zur nächsten Tätigkeit und Jause. Vorhandene Symbole und Kommunikationshilfen bleiben in Gebrauch. Zuerst erprobt die Lehrkraft die App mit Erwachsenen und Beispieldaten. Ein Einsatz mit Kindern erfolgt erst nach schulinterner Abstimmung; keine Kinder werden aufgefordert, die App statt ihrer gewohnten Hilfen zu verwenden.
+## Testing with Everyday Examples
+1. **Prepare the board:** Open a template and change an option. Compare the same grid on a tablet and on a printed sheet. The teacher documents only the effort involved and any obstacles.
+2. **Transition:** Display «Jetzt–Danach» and model an expression on the communication board. The board should remain accessible throughout the entire process.
+3. **Snack time:** Offer a choice. Rejecting, asking for help or communicating «etwas anderes» must be just as easy to access as an offered choice.
+4. **Offline test:** Restart in airplane mode. Try the board and audio. Keep the printed sheet readily available. No test participant should become dependent on the app as their only means of communication.
 
-## Prüfung an alltagsnahen Beispielen
-
-1. **Tafel vorbereiten:** Eine Vorlage öffnen und eine Wahlmöglichkeit ändern. Dasselbe Raster auf Tablet und gedrucktem Blatt vergleichen. Lehrkraft dokumentiert nur Aufwand und Hindernisse.
-2. **Übergang:** «Jetzt–Danach» anzeigen und eine Äußerung auf der Kommunikationstafel modellieren. Die Tafel soll während des gesamten Ablaufs erreichbar sein.
-3. **Jause:** Wahl anbieten. Ablehnen, Hilfe holen oder «etwas anderes» mitteilen muss genauso einfach erreichbar sein wie eine angebotene Wahl.
-4. **Offline-Probe:** Im Flugmodus neu starten. Tafel und Audio ausprobieren. Gedrucktes Blatt griffbereit halten. Keine Testperson soll von der App als einzigem Kommunikationsweg abhängig sein.
-
-Beispiel für die 4×4-Tafel im Technik-Spike; Symbole und Anordnung sind vor dem Einsatz individuell zu prüfen:
+Austrian German fixture for a 4×4 board in the technology spike; symbols and arrangement must be checked individually before use:
 
 | | | | |
 |---|---|---|---|
@@ -20,16 +18,14 @@ Beispiel für die 4×4-Tafel im Technik-Spike; Symbole und Anordnung sind vor de
 | Mehr | Fertig | Anders | Noch einmal |
 | Schau | Gefällt mir | Tut weh | Toilette |
 
-## Was als Ergebnis zählt
+## What Counts as a Result
+- The teacher can prepare and print a board independently and open it without an internet connection.
+- Rejection, help and pause are immediately accessible; familiar positions remain unchanged.
+- Feedback only on the interface and process: «Was war leicht zu finden?», «Was war missverständlich?», «Was fehlt?». Do not evaluate individual communication performance or number of statements.
+- Do not include names, photos, diagnoses, audio recordings, screen recordings or personally identifiable case examples in project files or GitHub issues.
+- **Do not start the pilot** if audio fails offline on a device designated for that purpose, the grid shifts unintentionally, a necessary assistive technology is missing or no known alternative is available.
 
-- Die Lehrkraft kann eine Tafel selbst vorbereiten, drucken und ohne Internet öffnen.
-- Ablehnung, Hilfe und Pause sind sofort erreichbar; vertraute Positionen bleiben gleich.
-- Rückmeldung nur zu Oberfläche und Ablauf: «Was war leicht zu finden?», «Was war missverständlich?», «Was fehlt?». Keine Bewertung individueller Kommunikationsleistung oder Aussagezahl.
-- Keine Namen, Fotos, Diagnosen, Audioaufnahmen, Mitschnitte oder personenbezogenen Fallbeispiele in Projektdateien und GitHub-Issues.
-- **Kein Pilotstart**, wenn Audio auf einem dafür vorgesehenen Gerät offline ausfällt, sich das Raster unbeabsichtigt verschiebt, eine notwendige Bedienhilfe fehlt oder keine bekannte Alternative verfügbar ist.
-
-## Drei Fragen für die Lehrkraft
-
-1. Welche Geräte (inklusive Betriebssystem) und Druckmöglichkeiten sind tatsächlich verfügbar?
-2. Welche zwei Situationen verursachen heute den größten Vorbereitungsaufwand?
-3. Welche Hilfen, Symbole und Bedienwege sind schon vertraut und müssen unverändert verfügbar bleiben?
+## Three Questions for the Teacher
+1. Which devices, including operating systems, and printing options are actually available?
+2. Which two situations currently require the most preparation time?
+3. Which aids, symbols and interaction paths are already familiar and must remain available unchanged?
