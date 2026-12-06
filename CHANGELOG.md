@@ -4,4 +4,5 @@
 - The original specification and pilot plan are preserved in the archive.
 - The public browser demo shows the current state of the development: GitHub Actions builds, checks and publishes it on every commit on `main`.
 - The interface of the browser profile is rebuilt in the order of the owner: a quiet header, one line for the state of the application, details that open on a click, bigger drawings and motifs with a few more details.
+- The browser profile gets an update path and a repairable state: the local data carries its version, data of a newer version is named and never overwritten, and the settings offer the repair with the raw data and the reset.
 - No app release.

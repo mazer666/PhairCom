@@ -35,6 +35,18 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(activateShell());
 });
 
+/**
+ * Takes over the waiting shell when the page asks for it (REL-07).
+ *
+ * The message is the only way into the worker: the page sends it, the worker
+ * activates at once and the page reloads with the new shell.
+ */
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "skip-waiting") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") {

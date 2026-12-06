@@ -108,6 +108,18 @@
   height: 1.4rem;
 }
 
+/* The update block of the settings page (REL-07). It stays hidden
+   while there is nothing to do, so the page of the data stays quiet. */
+.update-block {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.update-block .notice {
+  margin-top: var(--space-2);
+}
+
 .settings-hint {
   margin: 0;
   color: var(--ink-soft);

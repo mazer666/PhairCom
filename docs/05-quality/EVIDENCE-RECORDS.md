@@ -348,6 +348,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The status line read the interface language from the state of the application, which does not exist yet at the start, so the page broke after a reload with an interrupted write (LOC-03). The line reads the language of the page now. The checks also found that the details of the editor close again after a reload, so the checks open them before every check |
 | Evidence | `npm run test:browser` and `npm run build` in `app/`, `python3 scripts/build-symbol-sheet.py --out /tmp/sheet.svg`, the commit `9505e93`, the publication run [47658568565](https://github.com/mazer666/PhairCom/actions/runs/47658568565) and the public URL, which serves 180 254 bytes with the marker `phaircom-commit: 9505e9335958a047624a670923bd6da76f166d53` |
 
+### EV-29 · The update path and the repairable state (wave 14)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 14 commit, not yet created (working tree of wave 14) |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device |
+| Test case | The rules of the update path, the payload of the local data with its version, and the browser check that drives data of a newer version into the profile |
+| Conditions | Working tree of wave 14, `npm ci`, `npm run build`, local static server on 127.0.0.1 |
+| Expected result | The payload carries the version of the data; a payload of a newer version is named with its next step, is not read and is not overwritten; the board stays usable; the settings offer the repair with the two actions |
+| Observed result | 370 unit tests with 0 failures (17 new: the comparison of the versions, the three outcomes of the payload, the rules of the update path and the reading of a payload of a newer version); 59 browser checks, 59 passed (58 before the wave; new: "REL-07 · data of a newer version is named and stays untouched"); the typecheck without a finding; the build with 185 030 bytes |
+| Defects found | The first version of the browser check left the page in the settings route after the reload, so the board was hidden and the check could not find the tiles; the check returns to the board before it reloads, and the earlier checks of the suite failed with it, which was the visible sign of the same route |
+| Evidence | `npm run test:unit`, `npm run test:browser` and `npm run build` in `app/`, the unit tests `app/tests/data/schema.test.ts`, `app/tests/data/state-payload.test.ts`, `app/tests/ui/update-rules.test.ts` and the browser check `app/e2e/checks-update.mjs` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

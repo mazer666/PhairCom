@@ -208,3 +208,29 @@ test("a leftover write buffer is named even when the state is valid", () => {
   assert.equal(read?.boards.length, 1, "the last valid board is read");
   assert.ok(notices.some((notice) => notice.code === "interrupted-write"));
 });
+
+test("data of a newer version is named, not read and not changed (REL-07)", () => {
+  const store = new MemoryKeyValueStore();
+  const raw = JSON.stringify({ version: 99, boards: [], routines: [], packs: [] });
+  store.set(keys.state, raw);
+  const { notices, onNotice } = collector();
+
+  const read = new LocalStateStorage(store, { onNotice }).read();
+
+  assert.equal(read, null, "the data of the newer version is not read");
+  const notice = notices.find((entry) => entry.code === "newer-state");
+  assert.ok(notice, "the condition is named");
+  assert.ok(notice && (notice.nextStep ?? "").length > 0, "the condition names the next step");
+  assert.equal(store.get(keys.state), raw, "the data stays untouched");
+});
+
+test("the version of the stored data is readable without reading the content (REL-07)", () => {
+  const store = new MemoryKeyValueStore();
+  const storage = new LocalStateStorage(store);
+  assert.equal(storage.storedVersion(), null);
+  storage.write(stateWith([board("b1", "Tafel 1")]));
+  assert.equal(storage.storedVersion(), 1);
+  store.set(keys.state, JSON.stringify({ version: 99, boards: [], routines: [], packs: [] }));
+  assert.equal(storage.storedVersion(), 99);
+  assert.equal(storage.rawState(), store.get(keys.state));
+});

@@ -39,6 +39,7 @@ import { currentRoute, navigate, onRouteChange } from "./ui/router.js";
 import type { Route } from "./ui/router.js";
 import { saveSymbolPicture } from "./ui/symbol-download.js";
 import { createStatusLine } from "./ui/status-line.js";
+import { createUpdateWiring } from "./ui/update-wiring.js";
 import { symbolStyleOf } from "./ui/symbol-settings.js";
 import type { SymbolFileFormat } from "./ui/session-settings.js";
 import type { WorkspaceDeps } from "./ui/workspace-deps.js";
@@ -58,12 +59,18 @@ const statusLine = createStatusLine({ locale: () => document.documentElement.lan
 
 const store = new BrowserStore(window.localStorage);
 const storage = new LocalStateStorage(store, {
-  onNotice: (condition) =>
+  onNotice: (condition) => {
+    // The update path names the data of a newer version (REL-07); the
+    // storage must not say the same thing a second time.
+    if (condition.code === "newer-state") {
+      return;
+    }
     statusLine.update({
       id: "storage-notice",
       text: noticeText(condition.message, condition.nextStep),
       level: "warn",
-    }),
+    });
+  },
 });
 const speech = new BrowserSpeech();
 const pack = starterPack();
@@ -303,6 +310,30 @@ const settings = createSettingsView({
   reset: () => files.actions.resetApp(),
 });
 
+/**
+ * The update path of the profile (REL-07).
+ *
+ * The block in the settings page shows the state, and the status line names
+ * it while the board stays usable.
+ */
+const updatePath = createUpdateWiring({
+  storage,
+  notify,
+  confirm: (question) => window.confirm(question),
+  reload: () => window.location.reload(),
+  onStatus: (status) => {
+    if (status.state === "current") {
+      statusLine.remove("update-notice");
+      return;
+    }
+    statusLine.update({
+      id: "update-notice",
+      text: noticeText(status.notice ?? "", status.nextStep ?? ""),
+      level: status.level ?? "info",
+    });
+  },
+});
+
 function render(): void {
   document.documentElement.lang = state.preferences.locale;
   document.documentElement.dataset["theme"] = state.preferences.theme;
@@ -324,6 +355,7 @@ function render(): void {
   prepare.draw();
   files.draw();
   settings.draw();
+  updatePath.view.draw();
 }
 
 /** Opens the help area of the application (DOC-01). */
@@ -437,6 +469,7 @@ startOfflinePreparation((status) => {
     level: status.state === "failed" ? "warn" : "info",
   });
 });
+void updatePath.refresh();
 const startup = voiceStatus(speech.voices());
 if (!startup.usable) {
   statusLine.update({ id: "app-notice", text: startup.message, level: "warn" });

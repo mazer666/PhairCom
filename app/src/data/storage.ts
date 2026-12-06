@@ -9,11 +9,17 @@
  * the previous valid state is copied into a snapshot key and only then the
  * main key is replaced. An interruption leaves the previous valid board
  * startable and never stores a partial state as valid.
+ *
+ * The payload carries the version of the data. A payload of a newer version
+ * is never read and never overwritten; the condition is named and the person
+ * decides (REL-07).
+ *
  * User visible messages are German (default locale de-AT). */
 import { LOCALES, THEMES } from "../core/types.js";
-import type { AppState, Board, Preferences, Routine, SymbolPack } from "../core/types.js";
+import type { AppState, Preferences } from "../core/types.js";
 import type { KeyValueStore, StorageEntry, StoragePort, StorageResult } from "../core/ports.js";
 import { describeKey, ownsKey, storageKeyNames, type StorageKeyNames } from "./inventory.js";
+import { buildStatePayload, hasStateShape, parseStatePayload, payloadVersion } from "./state-payload.js";
 
 /** Safe defaults of the settings key (LOC-01, PRV-02). */
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -25,7 +31,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
 
 export type StorageNoticeCode =
   | "interrupted-write" | "corrupt-state" | "recovered-from-snapshot"
-  | "no-valid-state" | "invalid-settings" | "storage-full" | "write-failed";
+  | "no-valid-state" | "invalid-settings" | "storage-full" | "write-failed"
+  | "newer-state";
 
 export interface StorageNotice {
   code: StorageNoticeCode;
@@ -58,12 +65,11 @@ const REASON_WRITE_FAILED =
   "Speichern nicht möglich: Der lokale Speicher meldet einen Fehler. Die letzte gespeicherte Tafel bleibt verfügbar.";
 const NEXT_STEP_STORAGE =
   "Speicher freigeben: eine Tafel löschen oder ein Gerät mit mehr Speicher verwenden, dann erneut speichern.";
+const REASON_NEWER_STATE =
+  "Die gespeicherten Daten stammen aus einer neueren Version. Sie wurden nicht gelesen und nicht verändert.";
+const NEXT_STEP_NEWER_STATE =
+  "Rohdaten in den Einstellungen sichern, dann die Installation zurücksetzen und die Seite neu laden.";
 
-interface UserData {
-  boards: Board[];
-  routines: Routine[];
-  packs: SymbolPack[];
-}
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -85,29 +91,6 @@ function isPreferences(value: unknown): value is Preferences {
     typeof value.protectedEditor === "boolean" &&
     keysOk
   );
-}
-
-function isItemList(value: unknown): value is Array<Record<string, unknown>> {
-  return Array.isArray(value) && value.every((item) => isRecord(item) && typeof item.id === "string");
-}
-
-/** Parses a stored payload. Returns null for anything that is not a valid state. */
-function parseUserData(raw: string): UserData | null {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!isRecord(parsed)) {
-    return null;
-  }
-  const { boards, routines, packs } = parsed;
-  if (!isItemList(boards) || !isItemList(routines) || !isItemList(packs)) {
-    return null;
-  }
-  const data = { boards, routines, packs };
-  return data as unknown as UserData;
 }
 
 /** True when the error reports an exhausted quota, in any of the known shapes. */
@@ -144,24 +127,32 @@ export class LocalStateStorage implements StoragePort {
     if (raw === null) {
       return null;
     }
-    const data = parseUserData(raw);
-    if (data !== null) {
-      return { ...data, preferences: this.readSettings() };
+    const outcome = parseStatePayload(raw);
+    if (outcome.kind === "ok") {
+      return {
+        boards: outcome.payload.boards,
+        routines: outcome.payload.routines,
+        packs: outcome.payload.packs,
+        preferences: this.readSettings(),
+      };
+    }
+    if (outcome.kind === "newer") {
+      this.notify("newer-state", REASON_NEWER_STATE, NEXT_STEP_NEWER_STATE);
+      return null;
     }
     return this.readRecoveredState();
   }
 
   /** Stores the state. Side effect: writes to the local store, see the write protocol above. */
   write(state: AppState): StorageResult {
-    const data: UserData = { boards: state.boards, routines: state.routines, packs: state.packs };
-    if (!isItemList(data.boards) || !isItemList(data.routines) || !isItemList(data.packs)) {
+    if (!hasStateShape(state)) {
       return { ok: false, reason: REASON_INVALID_STATE };
     }
     if (!isPreferences(state.preferences)) {
       return { ok: false, reason: REASON_INVALID_STATE };
     }
     try {
-      this.writePhases(JSON.stringify(data), state.preferences);
+      this.writePhases(buildStatePayload(state), state.preferences);
       return { ok: true };
     } catch (error) {
       this.discardPendingWrite();
@@ -240,6 +231,26 @@ export class LocalStateStorage implements StoragePort {
     return parsed;
   }
 
+  /**
+   * The version of the stored data, or null when nothing is stored.
+   *
+   * A payload of a newer version reports its own version, so the interface
+   * can name it (REL-07).
+   */
+  storedVersion(): number | null {
+    return payloadVersion(this.store.get(this.keys.state));
+  }
+
+  /**
+   * The stored payload as it is, without reading it.
+   *
+   * The raw data is the way out of a repair: a payload of a newer version
+   * can be written to a file, although this version cannot read it (REL-07).
+   */
+  rawState(): string | null {
+    return this.store.get(this.keys.state);
+  }
+
   /** Removes the write buffer of an interrupted write. Side effect: deletes one key. */
   discardPendingWrite(): void {
     this.remove(this.keys.pending);
@@ -253,7 +264,7 @@ export class LocalStateStorage implements StoragePort {
     this.store.set(this.keys.settings, JSON.stringify(preferences));
     // Phase 3: the previous valid state becomes the recovery snapshot.
     const current = this.store.get(this.keys.state);
-    if (current !== null && parseUserData(current) !== null) {
+    if (current !== null && parseStatePayload(current).kind === "ok") {
       this.store.set(this.keys.snapshot, current);
     }
     // Phase 4: the swap. Only now does the new state become the valid one.
@@ -265,10 +276,15 @@ export class LocalStateStorage implements StoragePort {
   private readRecoveredState(): AppState | null {
     this.notify("corrupt-state", "Die gespeicherten Daten sind beschädigt. Es wird die letzte gültige Version geladen.");
     const snapshot = this.store.get(this.keys.snapshot);
-    const recovered = snapshot === null ? null : parseUserData(snapshot);
-    if (recovered !== null) {
+    const outcome = snapshot === null ? { kind: "broken" as const } : parseStatePayload(snapshot);
+    if (outcome.kind === "ok") {
       this.notify("recovered-from-snapshot", "Die letzte gültige Version wurde wiederhergestellt.");
-      return { ...recovered, preferences: this.readSettings() };
+      return {
+        boards: outcome.payload.boards,
+        routines: outcome.payload.routines,
+        packs: outcome.payload.packs,
+        preferences: this.readSettings(),
+      };
     }
     this.notify("no-valid-state", "Es ist keine gültige Version vorhanden. Bitte eine Sicherung einspielen oder eine Tafel neu anlegen.");
     return null;
