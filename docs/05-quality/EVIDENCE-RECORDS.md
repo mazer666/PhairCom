@@ -200,8 +200,8 @@ Every record names the commit, the app or system and device, the test case, the 
 | Test case | Reading the code against the rules of the domain after the browser check of the three prepared boards failed |
 | Conditions | Commit `a2edd43` before the fix |
 | Expected result | A change of the text or of the symbol of a cell never removes the board that the cell opens |
-| Observed result | One defect: `replaceTile` in `app/src/core/board.ts` built the new cell without the destination, so every changed cell lost the way into another board. The destination of the cell is kept now (COM-02, COM-05). |
-| Evidence | The fix in `app/src/core/board.ts` and the unit test "a changed cell keeps the board it opens (COM-02, COM-05)" in `app/tests/core/board.test.ts`, the wave 8 commit |
+| Observed result | One defect: `replaceTile` in `app/src/core/board-tiles.ts` built the new cell without the destination, so every changed cell lost the way into another board. The destination of the cell is kept now (COM-02, COM-05). |
+| Evidence | The fix in `app/src/core/board-tiles.ts` and the unit test "a changed cell keeps the board it opens (COM-02, COM-05)" in `app/tests/core/board.test.ts`, the wave 8 commit |
 
 ### EV-17 · The unit tests of the guidance of wave 9
 

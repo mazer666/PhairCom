@@ -34,6 +34,8 @@ FIXTURES = ROOT / "tests" / "fixtures"
 BOARD_PACKAGE = FIXTURES / "board-native.json"
 CHOICE_PACKAGE = FIXTURES / "board-choice-native.json"
 APP_FORMAT = ROOT / "app" / "src" / "exchange" / "format.ts"
+# The format is split into small modules; the field tables live in one of them.
+APP_FORMAT_MODULES = sorted((ROOT / "app" / "src" / "exchange").glob("format*.ts"))
 APP_TYPES = ROOT / "app" / "src" / "core" / "types.ts"
 BUILD_FOLDER = ROOT / "app" / "build"
 
@@ -71,7 +73,7 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(envelope["version"], int(version.group(1)))
 
     def test_the_fixture_carries_the_fields_of_the_format(self):
-        source = APP_FORMAT.read_text(encoding="utf-8")
+        source = "\n".join(path.read_text(encoding="utf-8") for path in APP_FORMAT_MODULES)
         for field in ("id", "title", "locale", "columns", "rows", "tiles", "revision"):
             self.assertIn(field, source, f"the format describes the field {field}")
         board = board_of(BOARD_PACKAGE)

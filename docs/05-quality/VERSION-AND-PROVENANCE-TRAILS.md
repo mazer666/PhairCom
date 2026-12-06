@@ -16,7 +16,7 @@ defined, which carrier carries it, and what a reader can check with it.
 
 | # | Version | Defined in | Carried by | A reader can check it by |
 | --- | --- | --- | --- | --- |
-| 1 | The envelope of the native package: `phaircom.native`, version **1** | `app/src/core/types.ts:11`, `app/src/core/types.ts:12`; the field table in `app/src/exchange/format.ts:60` | the `format` and `version` fields of every `.phy` package | reading the two fields of the file; the application refuses a version it does not know with `UNSUPPORTED_VERSION` (`app/src/exchange/format.ts:163`), and the independent program refuses one with the same code (`scripts/independent/native.py:36`) |
+| 1 | The envelope of the native package: `phaircom.native`, version **1** | `app/src/core/types.ts:11`, `app/src/core/types.ts:12`; the field table in `app/src/exchange/format.ts:50` | the `format` and `version` fields of every `.phy` package | reading the two fields of the file; the application refuses a version it does not know with `UNSUPPORTED_VERSION` (`app/src/exchange/format.ts:131`), and the independent program refuses one with the same code (`scripts/independent/native.py:36`) |
 | 2 | The format version of the container: `"format": 1` | `scripts/independent/profile.py:11`, the list of the versions that are read in `scripts/independent/profile.py:14` | the `format` field of `metadata.json` inside the OBF or OBZ container | reading the field of the metadata document; a version outside the list is refused with the sentence `The format version … is not supported.` (`scripts/independent/metadata.py:138`) |
 | 3 | The artwork version of the symbols: `2.0.0` | `app/src/symbols/artwork.ts:27` | the `version` field of every `ArtworkRef` (`app/src/core/types.ts:37`); in a container also `ext_phaircom.artwork.version` and `symbols[].version` | reading the reference of the cell; the round trip compares the id and the version of the symbol (`scripts/independent/compare.py:36`) |
 | 4 | The format version of the local data in the browser: **1** | `app/src/data/schema.ts:13` | the `version` field of the payload in the local storage of the browser, under the key `state` | reading the payload; a payload of a newer version is never read and never overwritten (`app/src/data/schema.ts:34`, `isNewerVersion`, used in `app/src/ui/update-rules.ts:47`), and the browser check drives that case (`app/e2e/checks-update.mjs`, `REL-07 · data of a newer version is named and stays untouched`) |
@@ -39,7 +39,7 @@ Two further versions exist and are named here so that the list is complete:
 
 1. The application writes a native package. The envelope carries
    `"format": "phaircom.native"`, `"version": 1`, `"kind": "board"` and the
-   payload (`app/src/exchange/format.ts:113`). The optional `timestamp` field
+   payload (`app/src/exchange/format.ts:82`). The optional `timestamp` field
    exists in the format, but the export path of the application does not fill
    it: the browser check writes the package without a timestamp
    (`app/e2e/checks-exchange.mjs`). The trail therefore carries the format
@@ -68,7 +68,7 @@ nothing else about the origin of the board.
    `scripts/independent/native.py:12`). The version of the container does not
    travel back; the native version is fixed at 1.
 3. The application reads that package. A version it does not know is refused
-   with `UNSUPPORTED_VERSION` (`app/src/exchange/format.ts:163`), a package
+   with `UNSUPPORTED_VERSION` (`app/src/exchange/format.ts:131`), a package
    of an unknown kind with `UNKNOWN_KIND`, a damaged structure with
    `MALFORMED_STRUCTURE`.
 
@@ -162,7 +162,7 @@ be taken; no mechanism is described as if it existed.
    into the envelope of the native package and into `metadata.json`, over
    which bytes it is computed, and how a reader of a foreign container treats a
    digest it cannot verify. No such field exists today in either format
-   (`app/src/exchange/format.ts:60`, `scripts/independent/metadata.py`,
+   (`app/src/exchange/format.ts:50`, `scripts/independent/metadata.py`,
    `to_metadata`), and no document of this repository claims one.
 3. **No creation time in the packages.** The envelope has an optional
    `timestamp` field, and the export path of the application leaves it empty;
