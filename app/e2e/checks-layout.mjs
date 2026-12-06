@@ -43,6 +43,21 @@ export function layoutChecks() {
       const marks = await page.locator(".guide-button").count();
       assert.ok(marks >= 5, "every explained place has its question mark");
     }},
+    { id: "ACC-01", name: "the board stays usable with 200 percent root text", fn: async (page) => {
+      await page.click("#open-communicate");
+      await page.addStyleTag({ content: "html { font-size: 200%; }" });
+      await page.waitForTimeout(300);
+      const tiles = await page.locator("#board-grid .tile").count();
+      assert.equal(tiles, 16, "every field is still on the board");
+      const visible = await page.locator("#board-grid .tile").first().isVisible();
+      assert.ok(visible, "the first field is still visible");
+      await page.click("#board-grid .tile >> nth=0");
+      const sentence = await page.locator("#sentence-text").innerText();
+      assert.notEqual(sentence, "", "the board still collects the utterance");
+      const bar = await page.locator("#sentence-actions button").first().isVisible();
+      assert.ok(bar, "the sentence bar is still reachable");
+      await page.addStyleTag({ content: "html { font-size: 100%; }" });
+    }},
     { id: "REL-03", name: "the state of the application stands in one line", fn: async (page) => {
       const summary = await page.locator("#status-summary").textContent();
       assert.ok(summary !== null && summary.length > 0, "the line names a state");
