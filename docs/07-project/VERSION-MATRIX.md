@@ -39,7 +39,9 @@ Every artefact that leaves the repository carries a manifest with:
 - the licences of the code, the documentation and the artwork,
 - the note that it is a build artefact and not a release.
 
-A reviewer compares the checksum with the file they received. The manifest is written by `scripts/build_release_manifest.py` and checked by `tests/test_release_manifest.py`.
+A reviewer compares the checksum with the file they received. The manifest is written by `scripts/build_release_manifest.py` and checked by `tests/test_release_manifest.py`. The publication writes the manifest of every run into the run itself as an artefact (`release-manifest.json`), so the checksum of the published bundle can be compared without building the commit again.
+
+**What the workflow does and does not check:** the publication in `.github/workflows/public-demo.yml` runs the typecheck, the unit tests, the build and the read-only check of the bundle before anything is published, and it keeps the manifest with the run. The browser checks of the suite are **NOT RUN** in the workflow, because the runner image has no Chromium: the suite runs on the machine of the project with the system browser and the result belongs to the evidence records. The first run of the suite in the workflow is a task of M3.
 
 **What a release adds and the pilot does not have:** a signed artefact, a store route, a release note with the changes, a named support channel with a response time and the end of life of the profile. The channels and the end of life are published in [SUPPORT-AND-LIFECYCLE.md](../01-product/SUPPORT-AND-LIFECYCLE.md).
 
