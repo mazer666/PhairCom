@@ -323,6 +323,18 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | All 24 reads answered with the prototype of the first spike: 96 570 bytes, `Cache-Control: private, no-store`, the old policy without `worker-src` and thirteen markers of the prototype. The bundle of the current application is therefore not published. The publication was moved to a GitHub Actions workflow with the repository secret of the owner (EV-27), because the automatic build of the dashboard stays off |
 | Evidence | The reads of the public URL on 6 December 2026 and the section "If the demo is not updated after a push" in `deploy/cloudflare-preview/README.md` |
 
+### EV-27 · The publication of the public demo in GitHub Actions
+
+| Field | Value |
+| --- | --- |
+| Commit | `a9aa06f` (published), `3c1e3a9` (first run, failed) |
+| System and device | GitHub Actions on `ubuntu-24.04` with Node 22.23.5, no device; the live page was read with Chromium 159 from the network |
+| Test case | The workflow `.github/workflows/public-demo.yml` for a push to `main`, and the public URL afterwards |
+| Conditions | The repository secret `CLOUDFLARE_API_TOKEN` with the role *Individual Workers Editor* for the Worker `phaircom-preview`; the existing free Worker; no other Worker, no account setting and no paid option touched |
+| Expected result | The workflow builds the application of the commit, stages it, checks it and publishes it; the live page serves the application of that commit and names it |
+| Observed result | The first run (`3c1e3a9`, run 47651904665) failed in the step with the checks: the dependencies were not installed before the typecheck (`error TS2688: Cannot find type definition file for 'node'`). The defect was closed in `a9aa06f` by installing the dependencies first; the second run (run 47652030153) succeeded. The live page answered with 171 702 bytes and the marker `phaircom-commit: a9aa06fcc53d6dfff88ed98692a76404be3d6ff9` and not one marker of the prototype. Chromium found the title `PhairCom · Öffentliche Demo (Vorabversion)`, the notice of the demo, the line `Stand: a9aa06f vom 06.12.2026`, 16 fields of the board, one registered offline worker with the shell of the page in its cache and no error in the browser. The answer carries the designed headers: `Cache-Control: public, max-age=0, must-revalidate` and the policy with `worker-src 'self'` and `connect-src 'self'` |
+| Evidence | The runs [47651904665](https://github.com/mazer666/PhairCom/actions/runs/47651904665) and [47652030153](https://github.com/mazer666/PhairCom/actions/runs/47652030153), the public URL of the demo, the workflow `.github/workflows/public-demo.yml` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.
