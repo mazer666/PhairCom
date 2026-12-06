@@ -16,8 +16,9 @@ import type { Shape } from "./shapes.js";
 
 /** A cross, for "no". */
 export const crossMark: readonly Shape[] = [
-  { kind: "line", x1: 14, y1: 14, x2: 50, y2: 50, role: "solid", width: 8 },
-  { kind: "line", x1: 50, y1: 14, x2: 14, y2: 50, role: "solid", width: 8 },
+  { kind: "circle", cx: 32, cy: 32, r: 28, role: "line", width: 4.5 },
+  { kind: "line", x1: 18, y1: 18, x2: 46, y2: 46, role: "solid", width: 8 },
+  { kind: "line", x1: 46, y1: 18, x2: 18, y2: 46, role: "solid", width: 8 },
 ];
 
 /** A check mark, for "yes". */
@@ -70,6 +71,7 @@ export const thumbUp: readonly Shape[] = [
     d: "M14 28 L25 28 L34 8 C36 2 43 5 43 12 L41 26 L54 26 C59 26 61 31 58 35 L49 57 L17 57 L17 30 Z",
     role: "accent",
   },
+  { kind: "line", x1: 17, y1: 32, x2: 17, y2: 56, role: "solid", width: 3 },
 ];
 
 /** A thumb that points down, for "not good". */
@@ -79,6 +81,7 @@ export const thumbDown: readonly Shape[] = [
     d: "M14 36 L25 36 L34 56 C36 62 43 59 43 52 L41 38 L54 38 C59 38 61 33 58 29 L49 7 L17 7 L17 34 Z",
     role: "accent",
   },
+  { kind: "line", x1: 17, y1: 32, x2: 17, y2: 8, role: "solid", width: 3 },
 ];
 
 /** A circle with a bar, for "stop". */
@@ -115,6 +118,7 @@ export const pointingHand: readonly Shape[] = [
   { kind: "line", x1: 6, y1: 34, x2: 40, y2: 34, role: "accent", width: 9 },
   { kind: "path", d: "M38 26 L56 34 L38 42 Z", role: "accent" },
   { kind: "path", d: "M12 30 L12 52 L28 52 L28 34", role: "body" },
+  { kind: "line", x1: 12, y1: 32, x2: 12, y2: 50, role: "solid", width: 3 },
 ];
 
 /** Two open hands below a heart, for "I want". */

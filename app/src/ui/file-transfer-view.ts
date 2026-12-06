@@ -75,7 +75,6 @@ export interface FileTransferView {
  * after every change of the state.
  */
 export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
-  const notice = element<HTMLParagraphElement>("app-notice");
   const decisionBar = element<HTMLDivElement>("restore-decision");
   const decisionText = element<HTMLParagraphElement>("restore-text");
   const keepButton = element<HTMLButtonElement>("restore-keep");
@@ -100,8 +99,7 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
 
   /** Shows the visible notice. */
   function report(message: string): void {
-    notice.textContent = message;
-    notice.hidden = false;
+    deps.notify(message);
   }
 
   /** Writes a backup of the whole installation (LOC-01). */

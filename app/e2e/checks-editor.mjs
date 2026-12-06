@@ -43,7 +43,7 @@ export function editorChecks() {
   await page.click("#open-prepare");
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#export-package")]);
   assert.match(download.suggestedFilename(), /\.phy$/);
-  const notice = await page.locator("#app-notice").innerText();
+  const notice = await page.locator("#app-notice").textContent();
   assert.match(notice, /Benutzerdaten/, "the notice names the data class");
     }},
     { id: "LOC-02", name: "a backup shows what it would replace before anything is written", fn: async (page, context) => {

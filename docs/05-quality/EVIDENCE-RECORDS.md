@@ -335,6 +335,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | The first run (`3c1e3a9`, run 47651904665) failed in the step with the checks: the dependencies were not installed before the typecheck (`error TS2688: Cannot find type definition file for 'node'`). The defect was closed in `a9aa06f` by installing the dependencies first; the second run (run 47652030153) succeeded. The live page answered with 171 702 bytes and the marker `phaircom-commit: a9aa06fcc53d6dfff88ed98692a76404be3d6ff9` and not one marker of the prototype. Chromium found the title `PhairCom · Öffentliche Demo (Vorabversion)`, the notice of the demo, the line `Stand: a9aa06f vom 06.12.2026`, 16 fields of the board, one registered offline worker with the shell of the page in its cache and no error in the browser. The answer carries the designed headers: `Cache-Control: public, max-age=0, must-revalidate` and the policy with `worker-src 'self'` and `connect-src 'self'` |
 | Evidence | The runs [47651904665](https://github.com/mazer666/PhairCom/actions/runs/47651904665) and [47652030153](https://github.com/mazer666/PhairCom/actions/runs/47652030153), the public URL of the demo, the workflow `.github/workflows/public-demo.yml` |
 
+### EV-28 · The order of the interface and the motifs (wave 13)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 13 commit, not yet created (working tree of wave 13) |
+| System and device | Chromium 159 on Linux, viewports 900 x 900 and 320 x 680 CSS pixels, no assistive technology |
+| Test case | The browser checks of the new interface, the proof sheet of the motifs and the screenshots of the page |
+| Conditions | Working tree of wave 13, `npm ci`, `npm run build`, local static server on 127.0.0.1 |
+| Expected result | The header carries the title, the view and the help; the conditions of the application stand in one line; the details of the editor wait until they are asked for; the question mark stands in five places; the drawings follow the setting of the size |
+| Observed result | 58 checks, 58 passed (54 before the wave; new: "GEN-04 · the header shows the title, the help and the settings only", "GEN-04 · the details of the editor wait until they are asked for", "DOC-01 · the question mark stands in five places", "REL-03 · the state of the application stands in one line"); 353 unit tests with 0 failures; the proof sheet shows the 48 motifs in both styles with the new details; the screenshots show the board with the bigger drawings, the one line of the state and the editor with the closed details |
+| Defects found | The status line read the interface language from the state of the application, which does not exist yet at the start, so the page broke after a reload with an interrupted write (LOC-03). The line reads the language of the page now. The checks also found that the details of the editor close again after a reload, so the checks open them before every check |
+| Evidence | `npm run test:browser` and `npm run build` in `app/`, `python3 scripts/build-symbol-sheet.py --out /tmp/sheet.svg`, the wave 13 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

@@ -1,51 +1,126 @@
-/* PhairCom M1 styles. The five approved designs come from the D-01 decision. */
+/* PhairCom · the design system of the browser profile (D-01, D-030).
+ *
+ * The system gives the page a calm order: one scale for the space, one for
+ * the type, one radius per kind of surface and one soft shadow per level.
+ * The five designs of the decision keep their own colours, but they share
+ * the shape of the interface.
+ *
+ * The file holds the foundation and the communication view. The editor has
+ * its own file, the settings page a third one.
+ */
+
+/* ---------------------------------------------------------------- tokens */
 
 :root {
-  --surface: #f6f4ef;
+  /* Space: one step is four pixels. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Type: a quiet hierarchy of five steps. */
+  --font-meta: 0.8125rem;
+  --font-small: 0.875rem;
+  --font-body: 1rem;
+  --font-lead: 1.125rem;
+  --font-title: 1.5rem;
+
+  /* Shape: soft corners, flat shadows. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(24, 43, 42, 0.05), 0 6px 16px rgba(24, 43, 42, 0.06);
+  --shadow-lift: 0 2px 4px rgba(24, 43, 42, 0.08), 0 14px 30px rgba(24, 43, 42, 0.13);
+
+  /* The target of a tile is big enough for a finger. */
+  --tile-size: 4rem;
+  /* The edge of the drawing on the board; the setting of the person
+     chooses one of the three steps (SYM-01, ACC-01). */
+  --symbol-size: 3.75rem;
+  --gap: var(--space-4);
+  --measure: 44rem;
+
+  /* Hell: the quiet light design. */
+  --surface: #f6f6f4;
+  --surface-2: #ececeb;
   --surface-strong: #ffffff;
-  --ink: #1d2b2b;
-  --ink-soft: #40504f;
-  --accent: #1f6f6b;
+  --ink: #14181a;
+  --ink-soft: #4d565c;
+  --accent: #2a5c8a;
+  --accent-soft: #e6eef6;
   --accent-ink: #ffffff;
-  --line: #cfd6d2;
-  --focus: #b45309;
-  --radius: 10px;
-  --gap: 0.75rem;
-  --tile-size: 3.5rem;
+  --line: #d8dad9;
+  --focus: #a1550a;
+}
+
+[data-symbol-size="small"] {
+  --symbol-size: 2.75rem;
+}
+
+[data-symbol-size="large"] {
+  --symbol-size: 4.75rem;
+}
+
+[data-theme="leinen-petrol"] {
+  --surface: #f2efe8;
+  --surface-2: #e9e5db;
+  --surface-strong: #fffdf9;
+  --ink: #17282a;
+  --ink-soft: #4d5d5c;
+  --accent: #17635e;
+  --accent-soft: #e0ecea;
+  --accent-ink: #ffffff;
+  --line: #dcd8cd;
+  --focus: #a1550a;
 }
 
 [data-theme="dunkel"] {
-  --surface: #14201f;
-  --surface-strong: #1d2c2b;
+  --surface: #141d1d;
+  --surface-2: #101818;
+  --surface-strong: #1d2a29;
   --ink: #f2f5f3;
-  --ink-soft: #cfd9d6;
+  --ink-soft: #c6d3d0;
   --accent: #7fd1cb;
+  --accent-soft: #17322f;
   --accent-ink: #0d1616;
   --line: #334644;
   --focus: #ffb454;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme="graphit-kobalt"] {
-  --surface: #eef0f2;
+  --surface: #eef1f4;
+  --surface-2: #e4e8ee;
   --surface-strong: #ffffff;
-  --ink: #1b2027;
-  --ink-soft: #3c4552;
+  --ink: #161a21;
+  --ink-soft: #49525f;
   --accent: #1f4fd8;
+  --accent-soft: #e4eafd;
   --accent-ink: #ffffff;
-  --line: #c6ccd6;
-  --focus: #b45309;
+  --line: #ccd3dc;
+  --focus: #a1550a;
 }
 
 [data-theme="kontrast-plus"] {
   --surface: #ffffff;
+  --surface-2: #f0f0f0;
   --surface-strong: #ffffff;
   --ink: #000000;
   --ink-soft: #1a1a1a;
   --accent: #000000;
+  --accent-soft: #f0f0f0;
   --accent-ink: #ffffff;
   --line: #000000;
   --focus: #0047ff;
+  --shadow-card: none;
+  --shadow-lift: none;
 }
+
+/* ------------------------------------------------------------------ base */
 
 * {
   box-sizing: border-box;
@@ -56,7 +131,15 @@ body {
   background: var(--surface);
   color: var(--ink);
   font-family: system-ui, "Segoe UI", sans-serif;
-  line-height: 1.4;
+  font-size: var(--font-body);
+  line-height: 1.5;
+}
+
+h2 {
+  font-size: var(--font-title);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-2);
 }
 
 .skip-link {
@@ -65,9 +148,9 @@ body {
 }
 
 .skip-link:focus {
-  left: 0.5rem;
-  top: 0.5rem;
-  padding: 0.5rem;
+  left: var(--space-2);
+  top: var(--space-2);
+  padding: var(--space-2);
   background: var(--surface-strong);
   z-index: 10;
 }
@@ -81,24 +164,36 @@ body {
   white-space: nowrap;
 }
 
-.app-header,
-.app-navigation,
-.workspace {
-  padding: var(--gap);
-}
+/* --------------------------------------------------------------- surfaces */
 
 .app-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-  align-items: center;
-  justify-content: space-between;
+  padding: var(--space-3) var(--gap);
+  background: var(--surface-2);
   border-bottom: 1px solid var(--line);
 }
 
+/* One column for the whole page: the bar, the switch and the work place
+   stand in the same line, so the eye finds one edge. */
+.app-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
 .app-title {
-  font-size: 1.25rem;
   margin: 0;
+  font-size: var(--font-title);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.app-controls button {
+  min-height: 2.75rem;
 }
 
 .app-controls,
@@ -106,15 +201,16 @@ body {
 .sentence-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
 .control {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  font-size: 0.9rem;
+  gap: var(--space-1);
+  font-size: var(--font-small);
+  color: var(--ink-soft);
 }
 
 button,
@@ -124,13 +220,14 @@ input {
   color: inherit;
   background: var(--surface-strong);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
   min-height: var(--tile-size);
 }
 
 button {
   cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
 button:hover {
@@ -142,67 +239,158 @@ button:hover {
   outline-offset: 2px;
 }
 
+/* The two views are one switch, not two buttons. */
+.app-navigation {
+  padding: var(--space-3) var(--gap) 0;
+}
+
+.app-navigation .app-bar {
+  justify-content: flex-start;
+  gap: var(--space-1);
+}
+
+.app-navigation button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  background: none;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.app-navigation button:hover {
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
 .app-navigation button[aria-current="page"] {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
 }
 
-.notice {
-  margin: 0 var(--gap);
-  padding: 0.6rem 0.8rem;
+/* -------------------------------------------------------- the status line */
+
+.status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) var(--gap) 0;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.status-line[hidden] {
+  display: none;
+}
+
+.status-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.status-line[data-level="warn"] .status-dot {
+  background: var(--focus);
+}
+
+.status-summary {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--font-small);
+}
+
+.status-toggle {
+  min-height: 0;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: var(--font-small);
+  font-weight: 550;
+}
+
+.status-details[hidden] {
+  display: none;
+}
+
+.status-details {
+  flex-basis: 100%;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.status-details li {
+  font-size: var(--font-small);
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------- the board */
+
+.workspace {
+  padding: var(--gap);
+  max-width: var(--measure);
+  margin-inline: auto;
 }
 
 .board-position {
-  margin: 0 0 var(--gap);
+  margin: 0 0 var(--space-3);
   min-height: 1.2rem;
   color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.template-hint {
-  margin: 0.25rem 0;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.notice-offline {
-  border-left-color: var(--focus);
-}
-
-/* The condition of the storage has its own place, so a notice of an action
-   does not cover it (LOC-03). */
-.notice-storage {
-  border-left-color: var(--focus);
+  font-size: var(--font-small);
 }
 
 .board-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(var(--tile-size), 1fr));
-  gap: var(--gap);
-  max-width: 40rem;
+  gap: var(--space-3);
+  max-width: var(--measure);
 }
 
 .board-grid .tile {
-  min-height: 5.5rem;
+  min-height: 7.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
   text-align: center;
   background: var(--surface-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 140ms ease, transform 140ms ease;
 }
 
+.board-grid .tile:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+/* A chosen tile keeps the light ground, so the drawing stays readable; the
+   petrol border and the label chip carry the state. */
 .board-grid .tile[aria-pressed="true"],
 .board-grid .tile[data-active="true"] {
-  background: var(--accent);
-  color: var(--accent-ink);
   border-color: var(--accent);
+  border-width: 2px;
+  box-shadow: var(--shadow-lift);
+}
+
+.board-grid .tile[aria-pressed="true"] .tile-label,
+.board-grid .tile[data-active="true"] .tile-label {
+  color: var(--accent);
+  font-weight: 650;
 }
 
 .tile-symbol {
@@ -217,86 +405,196 @@ button:hover {
 }
 
 .board-grid .tile-with-symbol .symbol-image {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--symbol-size);
+  height: var(--symbol-size);
 }
 
 .tile-label {
   display: block;
+  font-size: var(--font-body);
+  line-height: 1.25;
 }
 
-/* A result of the symbol search is a button with the drawing in it. */
-.symbol-result {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.35rem 0;
-  background: none;
-  border: none;
-  text-align: left;
-}
-
-.symbol-result .symbol-image {
-  width: 2.25rem;
-  height: 2.25rem;
-  flex: none;
-}
-
+/* The sentence bar is the place where the message is written. */
 .sentence-bar {
-  margin-top: var(--gap);
-  padding: 0.6rem;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface-strong);
-  max-width: 40rem;
+  box-shadow: var(--shadow-card);
+  max-width: var(--measure);
 }
 
 .sentence-text {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   min-height: 1.5rem;
+  font-size: var(--font-lead);
 }
 
 .return-home {
-  margin-top: var(--gap);
+  margin-top: var(--space-3);
 }
 
-.step-list {
+.return-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ------------------------------------------------------------- the notes */
+
+.notice {
+  margin: 0 var(--gap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface-strong);
+  font-size: var(--font-small);
+}
+
+.notice-offline {
+  border-left-color: var(--focus);
+}
+
+/* The condition of the storage has its own place, so a notice of an action
+   does not cover it (LOC-03). */
+.notice-storage {
+  border-left-color: var(--focus);
+}
+
+.template-hint {
+  margin: var(--space-1) 0;
+  color: var(--ink-soft);
+  font-size: var(--font-small);
+}
+
+/* ------------------------------------------------------------ the guidance */
+
+.tooltip {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  max-width: 18rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-size: var(--font-small);
+  box-shadow: var(--shadow-lift);
+}
+
+.guide-button {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  border-color: var(--line);
+  color: var(--ink-soft);
+  font-size: var(--font-small);
+  line-height: 1;
+}
+
+.guide-button[aria-expanded="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.guidance-text {
+  flex-basis: 100%;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--font-small);
+}
+
+.guide-link {
+  min-height: 0;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: var(--font-small);
+  text-decoration: underline;
+}
+
+.guide-mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.guide-mark .guidance-text {
+  width: max-content;
+  max-width: min(40rem, 80vw);
+}
+
+/* ------------------------------------------------------------- the help */
+
+.help-panel {
+  margin: var(--space-3) var(--gap) 0;
+  padding: var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-card);
+  max-width: var(--measure);
+}
+
+.help-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--gap);
+}
+
+.help-steps {
   padding-left: 1.25rem;
 }
 
-.step-list li {
-  margin-bottom: 0.4rem;
+.help-shortcuts {
+  margin-top: var(--gap);
+  padding-top: var(--gap);
+  border-top: 1px solid var(--line);
 }
 
-.symbol-results {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  max-width: 40rem;
+.shortcut-sheet {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
 }
 
-.symbol-results li {
-  padding: 0.35rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.symbol-results .symbol-meta {
+.shortcut-sheet dt {
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: var(--font-small);
 }
 
-.print-area {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--line);
+.shortcut-sheet dd {
+  margin: 0;
 }
 
-.print-steps {
-  padding-left: 1.5rem;
+.restore-decision {
+  margin: var(--space-3) var(--gap) 0;
+  padding: var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-card);
 }
 
-/* Print: only the prepared routine reaches paper, in black and white, on A4. */
+/* ----------------------------------------------------------------- print */
+
 @media print {
   body {
     background: #ffffff;
@@ -306,6 +604,7 @@ button:hover {
   .app-header,
   .app-navigation,
   .notice,
+  .status-line,
   .editor-actions,
   .control,
   .sentence-bar,
@@ -329,153 +628,5 @@ button:hover {
   @page {
     size: A4 portrait;
     margin: 12mm;
-  }
-}
-
-/* The guidance of the interface: a tooltip and the question mark (D-024). */
-.tooltip {
-  position: fixed;
-  z-index: 20;
-  width: max-content;
-  max-width: 18rem;
-  padding: 0.35rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-strong);
-  color: var(--ink);
-  font-size: 0.85rem;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
-
-.guide-button {
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  min-height: 1.75rem;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-  line-height: 1;
-}
-
-.guide-button[aria-expanded="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-.guidance-text {
-  flex-basis: 100%;
-  margin: 0.5rem 0 0;
-  padding: 0.5rem 0.7rem;
-  border-left: 2px solid var(--accent);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--surface);
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.guide-link {
-  min-height: 0;
-  margin-left: 0.35rem;
-  padding: 0 0.2rem;
-  border: none;
-  background: none;
-  color: var(--accent);
-  font-size: 0.9rem;
-  text-decoration: underline;
-}
-
-/* The way back to the boards and the marks of the guidance. */
-.return-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--gap);
-}
-
-.guide-mark {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.guide-mark .guidance-text {
-  width: max-content;
-  max-width: min(40rem, 80vw);
-}
-
-.help-shortcuts {
-  margin-top: var(--gap);
-  padding-top: var(--gap);
-  border-top: 1px dashed var(--line);
-}
-
-.shortcut-sheet {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.3rem 0.8rem;
-  margin: 0.4rem 0 0;
-}
-
-.shortcut-sheet dt {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.shortcut-sheet dd {
-  margin: 0;
-}
-
-.help-panel {
-  margin: 0 var(--gap);
-  padding: var(--gap);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-strong);
-  max-width: 40rem;
-}
-
-.help-roles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: var(--gap);
-}
-
-.help-steps {
-  padding-left: 1.25rem;
-}
-
-.print-pages {
-  margin-top: var(--gap);
-}
-
-.print-page {
-  border: 1px dashed var(--line);
-  border-radius: var(--radius);
-  padding: 0.5rem 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.restore-decision {
-  margin: 0 var(--gap);
-  padding: var(--gap);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-strong);
-}
-
-/* The paginated preview is what reaches the paper; the flat list is for the screen. */
-@media print {
-  #print-steps {
-    display: none;
-  }
-
-  .print-page {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    border: 0;
   }
 }

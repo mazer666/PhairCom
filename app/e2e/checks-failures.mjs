@@ -8,6 +8,7 @@
  */
 
 import assert from "node:assert/strict";
+import { setChecked } from "./checks-support.mjs";
 
 /** Makes the local storage refuse every write, as a full device does. */
 async function fillStorage(page) {
@@ -74,7 +75,7 @@ export function failureChecks() {
       await fillStorage(page);
       await page.selectOption("#settings-theme", "dunkel");
       await waitForNotice(page, /Speichern nicht möglich/, "#storage-notice");
-      const notice = await page.locator("#storage-notice").innerText();
+      const notice = await page.locator("#storage-notice").textContent();
       assert.match(notice, /Speicher freigeben/, "the next step is named");
       await page.click("#open-communicate");
       await page.locator("#board-grid .tile").first().click();
@@ -92,7 +93,7 @@ export function failureChecks() {
         mimeType: "application/json",
         buffer: Buffer.from("{kein json", "utf-8"),
       });
-      const notice = await page.locator("#app-notice").innerText();
+      const notice = await page.locator("#app-notice").textContent();
       assert.match(notice, /JSON/, "the reason is named");
       assert.equal(
         await page.locator("#board-grid .tile").count(),
@@ -151,7 +152,7 @@ export function failureChecks() {
       );
     }},
     { id: "GEN-02", name: "the protected editor refuses with a reason", fn: async (page) => {
-      await page.click("#toggle-protection");
+      await setChecked(page, "settings-protected", true);
       await page.click("#open-prepare");
       await page.fill("#cell-label", "Neuer Text");
       await page.click("#apply-cell");
@@ -163,7 +164,7 @@ export function failureChecks() {
         "",
         "the board still works",
       );
-      await page.click("#toggle-protection");
+      await setChecked(page, "settings-protected", false);
     }},
   ];
 }

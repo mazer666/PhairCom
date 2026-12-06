@@ -1,0 +1,18 @@
+
+/* On a narrow screen the header and the switch stay in one line. */
+@media (max-width: 30rem) {
+  .app-title {
+    font-size: 1.125rem;
+  }
+
+  .app-navigation button,
+  .app-controls button {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.875rem;
+  }
+
+  .app-bar {
+    gap: var(--space-2);
+  }
+}

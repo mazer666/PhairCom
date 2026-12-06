@@ -8,13 +8,14 @@
  */
 
 import assert from "node:assert/strict";
+import { setSetting } from "./checks-support.mjs";
 
 export function languageChecks() {
   return [
     { id: "LAN-01", name: "the interface language changes the interface", fn: async (page) => {
   const before = await page.locator("#sentence-speak").innerText();
   assert.equal(before, "Sprechen", "the interface starts in German");
-  await page.selectOption("#ui-locale", "en");
+  await setSetting(page, "settings-locale", "en");
   assert.equal(await page.locator("#sentence-speak").innerText(), "Speak", "the button is English now");
   assert.equal(await page.locator("#open-help").innerText(), "Open help", "the help button is English now");
   assert.equal(
@@ -30,7 +31,7 @@ export function languageChecks() {
   );
   assert.ok(tiles.includes("Auswahl"), "the German cell is still there");
   const titles = await page.locator("#template-select option").allTextContents();
-  await page.selectOption("#content-locale", "en");
+  await setSetting(page, "settings-content-locale", "en");
   assert.deepEqual(
     await page.locator("#template-select option").allTextContents(),
     titles,
@@ -43,26 +44,26 @@ export function languageChecks() {
     tiles,
     "the board is untouched by the language settings",
   );
-  await page.selectOption("#content-locale", "de-AT");
+  await setSetting(page, "settings-content-locale", "de-AT");
     } },
 
     { id: "LAN-01", name: "a missing content translation is flagged before printing", fn: async (page) => {
-  await page.selectOption("#ui-locale", "de-AT");
+  await setSetting(page, "settings-locale", "de-AT");
   await page.click("#open-prepare");
-  await page.selectOption("#content-locale", "en");
+  await setSetting(page, "settings-content-locale", "en");
   const warning = await page.locator("#print-warning").innerText();
   assert.match(warning, /nur auf Deutsch/, "the preview names the missing translation");
-  await page.selectOption("#content-locale", "de-AT");
+  await setSetting(page, "settings-content-locale", "de-AT");
   const hidden = await page.locator("#print-warning").isHidden();
   assert.ok(hidden, "the warning disappears when the languages match");
     } },
 
     { id: "LAN-01", name: "a language without a catalogue is not offered", fn: async (page) => {
-  const options = await page.locator("#ui-locale option").evaluateAll((elements) =>
+  const options = await page.locator("#settings-locale option").evaluateAll((elements) =>
     elements.map((element) => element.value),
   );
   assert.deepEqual(options, ["de-AT", "en"], "only the languages with a catalogue are offered");
-  const content = await page.locator("#content-locale option").evaluateAll((elements) =>
+  const content = await page.locator("#settings-content-locale option").evaluateAll((elements) =>
     elements.map((element) => element.value),
   );
   assert.ok(content.length > options.length, "the content language still offers every language");

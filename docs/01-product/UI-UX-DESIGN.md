@@ -19,6 +19,19 @@ As a starting point: warm neutral surfaces, dark high-contrast text, a restraine
 
 Tokens for typography, spacing, focus and color roles must be defined, along with examples of tiles, navigation, the sentence bar, selection, the editor and A4. Where applicable, interaction states must be visibly distinguishable: normal, selected, focused, disabled and error. Errors must use everyday language: What happened, what still works, and how can I continue? Usable content must be preserved.
 
+## The Design System of the Browser Profile
+
+The brief above asks for tokens for typography, spacing, focus and colour roles, with examples of tiles, navigation, the sentence bar, selection, the editor and A4. The browser profile now has them (D-030):
+
+- **Space** has one scale of four pixels and eleven steps, from `--space-1` to `--space-6`.
+- **Type** has five steps: the meta text, the small text, the body text, the leading text and the title. The title of a page is 1.5 rem and heavy.
+- **Shape** has three radii (small, medium, large) and two shadows (card and lift). A tile lifts when the pointer is on it.
+- **Colour** keeps the five designs of D-01. "Leinen & Petrol", the design of the project, has its own palette for the first time; the other four keep theirs.
+- **The page has one column** (44 rem), so the bar, the switch, the board and the editor stand in the same line and the eye finds one edge.
+- **Cards** carry one task, **disclosures** carry the details of a task, and the **status line** carries the state of the application.
+
+The proof of the symbols is the [proof sheet](../05-quality/SYMBOL-REVIEW-SHEET.md) and the picture in the interface; the motifs are still a draft and nobody has checked them with a person.
+
 ## Test Cases
 | Case | Acceptance |
 | --- | --- |

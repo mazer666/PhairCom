@@ -25,7 +25,15 @@ export type ShapeRole =
 /** One shape of a motif. */
 export type Shape =
   | { kind: "path"; d: string; role: ShapeRole; width?: number; transform?: string }
-  | { kind: "circle"; cx: number; cy: number; r: number; role: ShapeRole; transform?: string }
+  | {
+      kind: "circle";
+      cx: number;
+      cy: number;
+      r: number;
+      role: ShapeRole;
+      width?: number;
+      transform?: string;
+    }
   | {
       kind: "ellipse";
       cx: number;
@@ -33,6 +41,7 @@ export type Shape =
       rx: number;
       ry: number;
       role: ShapeRole;
+      width?: number;
       transform?: string;
     }
   | {
@@ -43,6 +52,7 @@ export type Shape =
       h: number;
       rx?: number;
       role: ShapeRole;
+      width?: number;
       transform?: string;
     }
   | {

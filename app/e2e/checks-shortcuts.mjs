@@ -42,7 +42,7 @@ export function shortcutChecks() {
       await row.locator(".shortcut-change").click();
       await page.keyboard.press("F5");
       assert.match(
-        await page.locator("#app-notice").innerText(),
+        await page.locator("#app-notice").textContent(),
         /gehört dem Browser/,
         "the reason is named",
       );

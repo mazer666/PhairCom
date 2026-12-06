@@ -3,6 +3,7 @@
  */
 
 import assert from "node:assert/strict";
+import { setChecked, setSetting } from "./checks-support.mjs";
 import { readFile } from "node:fs/promises";
 import { ensureUnprotected } from "./checks-support.mjs";
 
@@ -41,7 +42,7 @@ export function boardChecks() {
       return [element.id, Math.round(rect.x), Math.round(rect.y), Math.round(rect.width)];
     }),
   );
-  await page.selectOption("#ui-theme", "kontrast-plus");
+  await setSetting(page, "settings-theme", "kontrast-plus");
   const after = await page.locator("#board-grid .tile").evaluateAll((elements) =>
     elements.map((element) => {
       const rect = element.getBoundingClientRect();
@@ -56,7 +57,7 @@ export function boardChecks() {
     external.push(route.request().url());
     return route.abort();
   });
-  await page.selectOption("#ui-theme", "dunkel");
+  await setSetting(page, "settings-theme", "dunkel");
   await page.waitForTimeout(150);
   await page.reload();
   assert.equal(await page.locator("#board-grid .tile").count(), 16, "the board is restored");
@@ -82,9 +83,9 @@ export function boardChecks() {
     }},
     { id: "GEN-02", name: "the protected editor refuses a change and leaves the board usable", fn: async (page, context) => {
   await page.click("#open-prepare");
-  await page.click("#toggle-protection");
+  await setChecked(page, "settings-protected", true);
   await page.click("#add-step");
-  const notice = await page.locator("#app-notice").innerText();
+  const notice = await page.locator("#app-notice").textContent();
   assert.match(notice, /geschützt/i);
   await page.click("#return-to-board");
   assert.equal(await page.locator("#board-grid .tile").count(), 16, "the board stays usable");
@@ -94,7 +95,7 @@ export function boardChecks() {
   const fresh = await context.newPage();
   try {
     await fresh.goto(page.url());
-    const options = await fresh.locator("#voice-select option").count();
+    const options = await fresh.locator("#settings-voice option").count();
     if (options <= 1) {
       const notice = await fresh.locator("#app-notice").innerText();
       assert.match(notice, /Sprache/);
@@ -128,7 +129,7 @@ export function boardChecks() {
     undefined,
     { timeout: 20000 },
   );
-  const text = await page.locator("#offline-notice").innerText();
+  const text = await page.locator("#offline-notice").textContent();
   assert.match(text, /Offline/i, "the state of the preparation is visible");
   const registrations = await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
   assert.ok(registrations > 0, "the service worker is registered");

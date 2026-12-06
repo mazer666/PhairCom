@@ -3,4 +3,5 @@
 - Documentation and project structure, traceable requirements, and an MCode work plan for the project start.
 - The original specification and pilot plan are preserved in the archive.
 - The public browser demo shows the current state of the development: GitHub Actions builds, checks and publishes it on every commit on `main`.
+- The interface of the browser profile is rebuilt in the order of the owner: a quiet header, one line for the state of the application, details that open on a click, bigger drawings and motifs with a few more details.
 - No app release.

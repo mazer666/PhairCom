@@ -28,6 +28,8 @@ import { guidanceChecks } from "./checks-guidance.mjs";
 import { shortcutChecks } from "./checks-shortcuts.mjs";
 import { failureChecks } from "./checks-failures.mjs";
 import { templateChecks } from "./checks-templates.mjs";
+import { layoutChecks } from "./checks-layout.mjs";
+import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
 
@@ -85,6 +87,8 @@ async function main() {
     page.setDefaultTimeout(10000);
     await page.goto("http://127.0.0.1:" + port + "/");
     await page.waitForSelector("#board-grid .tile");
+    // The details of the editor wait until a check asks for them.
+    await openDetails(page);
 
     for (const item of [
       ...boardChecks(),
@@ -97,8 +101,12 @@ async function main() {
       ...shortcutChecks(),
       ...failureChecks(),
       ...templateChecks(),
+      ...layoutChecks(),
     ]) {
       try {
+        // The details of the editor wait until they are asked for; a check
+        // that needs one opens it.
+        await openDetails(page);
         await item.fn(page, context);
         console.log("ok   " + item.id + " · " + item.name);
       } catch (error) {

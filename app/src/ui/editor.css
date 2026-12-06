@@ -1,0 +1,196 @@
+/* PhairCom · the editor of the browser profile (D-030).
+ *
+ * The editor is a work place: the steps of the routine come first, the
+ * secondary fields fold away. A card carries one task, a disclosure carries
+ * the details of a task.
+ */
+
+.workspace > h2 {
+  margin-bottom: var(--space-3);
+}
+
+/* A card: one task with its own border and its own ground. */
+.editor-section {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-card);
+  max-width: var(--measure);
+}
+
+.editor-section > h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-lead);
+  font-weight: 650;
+}
+
+/* A disclosure: the summary carries the name, the content waits. */
+.disclosure {
+  margin: 0 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-card);
+  max-width: var(--measure);
+}
+
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+  transition: transform 140ms ease;
+}
+
+.disclosure[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.disclosure > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.disclosure-content {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+/* The fields of a task stand in a row when there is room. */
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.field-row .control {
+  flex: 1 1 12rem;
+}
+
+.routine-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.routine-summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-small);
+}
+
+/* The steps of the routine. */
+.step-list {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.step-list li {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.step-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* The result of the symbol search. */
+.symbol-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: var(--measure);
+}
+
+.symbol-results li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.symbol-results .symbol-meta {
+  color: var(--ink-soft);
+  font-size: var(--font-meta);
+}
+
+/* A result of the symbol search is a button with the drawing in it. */
+.symbol-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.symbol-result:hover {
+  background: var(--accent-soft);
+}
+
+.symbol-result .symbol-image {
+  width: var(--symbol-size);
+  height: var(--symbol-size);
+  flex: none;
+}
+
+/* The print preview is what reaches the paper. */
+.print-area {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.print-steps {
+  padding-left: 1.5rem;
+}
+
+.print-pages {
+  margin-top: var(--gap);
+}
+
+.print-page {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+@media print {
+  #print-steps {
+    display: none;
+  }
+
+  .print-page {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 0;
+  }
+}

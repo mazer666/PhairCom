@@ -47,6 +47,7 @@ export const heart: readonly Shape[] = [
     d: "M32 58 C32 58 6 41 6 25 C6 16 13 10 21 10 C26 10 30 13 32 18 C34 13 38 10 43 10 C51 10 58 16 58 25 C58 41 32 58 32 58 Z",
     role: "accent",
   },
+  { kind: "path", d: "M15 24 C15 18 19 14 24 14", role: "ground", width: 3 },
 ];
 
 /** A clock face with two hands. */

@@ -30,7 +30,7 @@
 
 /* The page with the sections of the settings. */
 .settings-page {
-  max-width: 40rem;
+  max-width: var(--measure);
   display: flex;
   flex-direction: column;
   gap: var(--gap);
@@ -44,20 +44,30 @@
 .settings-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
 }
 
 .settings-tab {
   flex: 1 1 8rem;
   max-width: 13rem;
-  min-height: 2.75rem;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-strong);
-  color: var(--ink);
+  min-height: 2.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-soft);
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.settings-tab:hover {
+  background: var(--accent-soft);
+  border-color: transparent;
 }
 
 .settings-tab[aria-selected="true"] {
@@ -69,11 +79,16 @@
 .settings-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
-  padding: 0.75rem;
+  gap: var(--space-3);
+  padding: var(--space-4);
   background: var(--surface-strong);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.settings-panel .control {
+  max-width: 24rem;
 }
 
 .settings-panel[hidden] {

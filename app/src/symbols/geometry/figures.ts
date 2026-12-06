@@ -26,8 +26,15 @@ export const torso: readonly Shape[] = [
   },
 ];
 
-/** A person with the head and the body. */
-export const person: readonly Shape[] = [...head, ...torso];
+/** The face of a person: two eyes and a mouth. */
+export const face: readonly Shape[] = [
+  { kind: "circle", cx: 27, cy: 15, r: 2.2, role: "ground" },
+  { kind: "circle", cx: 37, cy: 15, r: 2.2, role: "ground" },
+  { kind: "path", d: "M27 21 C30 24.5 34 24.5 37 21", role: "ground", width: 2.4 },
+];
+
+/** A person with the head, the face and the body. */
+export const person: readonly Shape[] = [...head, ...face, ...torso];
 
 /** A raised hand with the palm towards the viewer. */
 export const raisedHand: readonly Shape[] = [
@@ -64,6 +71,8 @@ export const helpingHands: readonly Shape[] = [
 /** A person that walks, with the legs in motion. */
 export const walkingPerson: readonly Shape[] = [
   { kind: "circle", cx: 32, cy: 12, r: 9, role: "body" },
+  { kind: "circle", cx: 28.5, cy: 11, r: 1.8, role: "ground" },
+  { kind: "circle", cx: 35.5, cy: 11, r: 1.8, role: "ground" },
   {
     kind: "path",
     d: "M32 22 C39 22 44 27 44 34 L44 40 L36 40 L34 30 L28 40 L20 40 L26 26 C27 23 29 22 32 22 Z",
@@ -76,6 +85,8 @@ export const walkingPerson: readonly Shape[] = [
 /** A person that gets up, with one arm raised. */
 export const personGettingUp: readonly Shape[] = [
   { kind: "circle", cx: 26, cy: 16, r: 10, role: "body" },
+  { kind: "circle", cx: 22.5, cy: 15, r: 1.8, role: "ground" },
+  { kind: "circle", cx: 29.5, cy: 15, r: 1.8, role: "ground" },
   {
     kind: "path",
     d: "M26 28 C34 28 40 34 40 42 L40 60 L12 60 L12 42 C12 34 18 28 26 28 Z",
@@ -102,12 +113,16 @@ export const shrugPerson: readonly Shape[] = [
 /** Two people, one next to the other. */
 export const twoPeople: readonly Shape[] = [
   { kind: "circle", cx: 18, cy: 16, r: 8, role: "body" },
+  { kind: "circle", cx: 15, cy: 15, r: 1.6, role: "ground" },
+  { kind: "circle", cx: 21, cy: 15, r: 1.6, role: "ground" },
   {
     kind: "path",
     d: "M18 26 C24 26 28 31 28 37 L28 58 L8 58 L8 37 C8 31 12 26 18 26 Z",
     role: "body",
   },
   { kind: "circle", cx: 46, cy: 16, r: 8, role: "accent" },
+  { kind: "circle", cx: 43, cy: 15, r: 1.6, role: "ground" },
+  { kind: "circle", cx: 49, cy: 15, r: 1.6, role: "ground" },
   {
     kind: "path",
     d: "M46 26 C52 26 56 31 56 37 L56 58 L36 58 L36 37 C36 31 40 26 46 26 Z",

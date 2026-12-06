@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PhairCom</title>
     <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/src/ui/editor.css" />
+    <link rel="stylesheet" href="/src/ui/narrow.css" />
     <link rel="stylesheet" href="/src/ui/settings.css" />
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>
@@ -12,26 +14,10 @@
     <a class="skip-link" href="#workspace-communicate" data-i18n="skipLink">Zum Inhalt springen</a>
 
     <header class="app-header">
+      <div class="app-bar">
       <h1 class="app-title" data-i18n="app.title">PhairCom</h1>
       <div class="app-controls">
-        <label class="control">
-          <span data-i18n="control.locale">Sprache</span>
-          <select id="ui-locale"></select>
-        </label>
-        <label class="control">
-          <span data-i18n="control.contentLocale">Inhaltssprache</span>
-          <select id="content-locale"></select>
-        </label>
-        <label class="control">
-          <span data-i18n="control.theme">Design</span>
-          <select id="ui-theme"></select>
-        </label>
-        <label class="control">
-          <span data-i18n="control.voice">Stimme</span>
-          <select id="voice-select"></select>
-        </label>
-        <button type="button" id="toggle-protection" aria-pressed="false" data-i18n="button.protect" data-tooltip-key="tooltip.protect">Editor schützen</button>
-        <button type="button" id="open-help" data-i18n="button.help" data-tooltip-key="tooltip.help">Hilfe öffnen</button>
+        <button type="button" id="open-help" class="quiet-button" data-i18n="button.help" data-tooltip-key="tooltip.help">Hilfe öffnen</button>
         <button type="button" id="open-settings" class="icon-button" data-i18n-aria="button.settings" data-tooltip-key="tooltip.settings">
           <svg viewBox="0 0 24 24" class="gear-icon" aria-hidden="true" focusable="false">
             <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"></path>
@@ -42,17 +28,23 @@
           <span class="visually-hidden" data-i18n="button.settings">Einstellungen</span>
         </button>
       </div>
+      </div>
     </header>
 
     <nav class="app-navigation" aria-label="Arbeitsbereiche" data-i18n-aria="nav.label">
-      <button type="button" id="open-communicate" aria-current="page" data-i18n="nav.communicate">Kommunizieren</button>
-      <button type="button" id="open-prepare" data-i18n="nav.prepare">Vorbereiten</button>
+      <div class="app-bar">
+        <button type="button" id="open-communicate" aria-current="page" data-i18n="nav.communicate">Kommunizieren</button>
+        <button type="button" id="open-prepare" data-i18n="nav.prepare">Vorbereiten</button>
+      </div>
     </nav>
 
-    <p id="app-notice" class="notice" role="status" aria-live="polite" hidden></p>
-    <p id="storage-notice" class="notice notice-storage" role="status" aria-live="polite" hidden></p>
+    <div id="status-line" class="status-line" role="status" aria-live="polite" hidden>
+      <span class="status-dot" aria-hidden="true"></span>
+      <p id="status-summary" class="status-summary"></p>
+      <button type="button" id="status-toggle" class="status-toggle" aria-expanded="false" aria-controls="status-details" data-i18n="status.more">Mehr zeigen</button>
+      <ul id="status-details" class="status-details" hidden></ul>
+    </div>
     <section id="help-panel" class="help-panel" aria-label="Hilfe" data-i18n-aria="help.title" hidden></section>
-    <p id="offline-notice" class="notice notice-offline" role="status" aria-live="polite" hidden></p>
     <div id="restore-decision" class="restore-decision" hidden>
       <p id="restore-text" class="notice"></p>
       <div class="editor-actions">
@@ -75,7 +67,7 @@
           <button type="button" id="cancel-speech" data-i18n="button.cancelSpeech">Ausgabe abbrechen</button>
         </div>
       </div>
-      <div class="return-row" data-guidance="back home">
+      <div class="return-row">
         <button type="button" id="back-one" class="return-home" data-i18n="button.backOne">Eine Tafel zurück</button>
         <button type="button" id="return-home" class="return-home" data-i18n="button.home">Zurück zur Haupttafel</button>
       </div>
@@ -84,89 +76,119 @@
     <main id="workspace-prepare" class="workspace" aria-label="Vorbereiten" hidden>
       <h2 data-i18n="prepare.title">Routinen und Vorlagen</h2>
 
-      <section class="editor-section" aria-label="Vorlagenbibliothek" data-i18n-aria="section.templateLibrary">
-        <label class="control">
-          <span data-i18n="label.templateLibrary">Vorlage aus der Bibliothek</span>
-          <select id="template-library"></select>
-        </label>
-        <span class="guide-mark" data-guidance="templates"></span>
-        <p id="template-hint" class="template-hint"></p>
-        <button type="button" id="load-template" data-i18n="button.loadTemplate">Vorlage hinzufügen</button>
+      <section class="editor-section" aria-label="Routine" data-i18n-aria="section.routine">
+        <p id="routine-state" class="routine-summary"></p>
+        <details class="disclosure" id="routine-disclosure">
+          <summary data-i18n="editor.routineDetails">Vorlage, Name und Status</summary>
+          <div class="disclosure-content">
+            <div class="field-row">
+              <label class="control">
+                <span data-i18n="label.templateLibrary">Vorlage aus der Bibliothek</span>
+                <select id="template-library"></select>
+              </label>
+              <span class="guide-mark" data-guidance="templates"></span>
+              <button type="button" id="load-template" data-i18n="button.loadTemplate">Vorlage hinzufügen</button>
+            </div>
+            <p id="template-hint" class="template-hint"></p>
+            <div class="field-row">
+              <label class="control">
+                <span data-i18n="label.template">Vorlage</span>
+                <select id="template-select"></select>
+              </label>
+              <label class="control">
+                <span data-i18n="label.routineTitle">Titel</span>
+                <input id="routine-title" type="text" autocomplete="off" />
+              </label>
+            </div>
+            <div class="editor-actions" id="routine-actions">
+              <button type="button" id="copy-template" data-i18n="button.copy">Kopie anlegen</button>
+              <button type="button" id="delete-routine" data-i18n="button.delete">Kopie löschen</button>
+              <button type="button" id="activate-routine" data-i18n="button.activate">In Gebrauch nehmen</button>
+              <button type="button" id="return-to-board" data-i18n="button.useBoard">Tafel verwenden</button>
+            </div>
+          </div>
+        </details>
       </section>
 
-      <section class="editor-section">
-        <label class="control">
-          <span data-i18n="label.template">Vorlage</span>
-          <select id="template-select"></select>
-        </label>
-        <div class="editor-actions" id="routine-actions" data-guidance="routine">
-          <button type="button" id="copy-template" data-i18n="button.copy">Kopie anlegen</button>
-          <button type="button" id="delete-routine" data-i18n="button.delete">Kopie löschen</button>
-          <button type="button" id="activate-routine" data-i18n="button.activate">In Gebrauch nehmen</button>
-          <button type="button" id="return-to-board" data-i18n="button.useBoard">Tafel verwenden</button>
-        </div>
-        <p id="routine-state" class="template-hint"></p>
-      </section>
-
-      <label class="control">
-        <span data-i18n="label.routineTitle">Titel</span>
-        <input id="routine-title" type="text" autocomplete="off" />
-      </label>
-
-      <ol id="step-list" class="step-list"></ol>
-
-      <div class="editor-actions" id="output-actions" data-guidance="print">
-        <button type="button" id="add-step" data-i18n="button.addStep">Schritt hinzufügen</button>
-        <button type="button" id="save-routine" data-i18n="button.save">Speichern</button>
-        <button type="button" id="print-routine" data-i18n="button.print">Drucken</button>
-        <button type="button" id="export-docx" data-i18n="button.exportDocx">Word-Datei exportieren</button>
-        <button type="button" id="export-backup" data-i18n="button.exportBackup">Sicherung exportieren</button>
-        <button type="button" id="export-package" data-i18n="button.exportPackage">Tafel als Datei exportieren</button>
-        <button type="button" id="reset-app" data-i18n="button.reset">Gerät zurücksetzen</button>
-        <label class="control">
-          <span data-i18n="label.importBackup">Sicherung importieren</span>
-          <input id="import-backup" type="file" accept=".phy,application/json" />
-        </label>
-        <label class="control">
-          <span data-i18n="label.importPackage">Tafel oder Routine importieren</span>
-          <input id="import-package" type="file" accept=".phy,application/json" />
-        </label>
-      </div>
-
-      <section class="editor-section" aria-label="Tafel bearbeiten" data-i18n-aria="section.boardEditor">
-        <label class="control">
-          <span data-i18n="label.cell">Feld der Tafel</span>
-          <select id="cell-select"></select>
-        </label>
-        <label class="control">
-          <span data-i18n="label.cellLabel">Beschriftung</span>
-          <input id="cell-label" type="text" autocomplete="off" />
-        </label>
-        <label class="control">
-          <span data-i18n="label.cellSpeech">Sprachtext</span>
-          <input id="cell-speech" type="text" autocomplete="off" />
-        </label>
-        <label class="control">
-          <span data-i18n="label.moveTarget">Zielzelle</span>
-          <select id="cell-target"></select>
-        </label>
-        <div class="editor-actions" id="cell-actions" data-guidance="cells">
-          <button type="button" id="apply-cell" data-i18n="button.applyCell">Änderung übernehmen</button>
-          <button type="button" id="toggle-cell">Feld ausblenden</button>
-          <button type="button" id="move-cell" data-i18n="button.moveCell">Feld verschieben</button>
-          <button type="button" id="remove-cell" data-i18n="button.removeCell">Feld entfernen</button>
-          <button type="button" id="add-cell" data-i18n="button.addCell">Feld hinzufügen</button>
-          <button type="button" id="undo-edit" data-i18n="button.undo">Änderung zurücknehmen</button>
+      <section class="editor-section" aria-label="Schritte der Routine" data-i18n-aria="section.steps">
+        <h3 data-i18n="editor.steps">Schritte</h3>
+        <ol id="step-list" class="step-list"></ol>
+        <div class="editor-actions">
+          <button type="button" id="add-step" data-i18n="button.addStep">Schritt hinzufügen</button>
+          <button type="button" id="save-routine" data-i18n="button.save">Speichern</button>
         </div>
       </section>
 
-      <section class="editor-section" aria-label="Symbole suchen" data-i18n-aria="section.symbols" data-guidance="symbols">
-        <label class="control">
-          <span data-i18n="label.symbolSearch">Symbol suchen</span>
-          <input id="symbol-search" type="search" autocomplete="off" placeholder="z. B. Jause" data-i18n-placeholder="symbol.placeholder" />
-        </label>
-        <ul id="symbol-results" class="symbol-results"></ul>
-      </section>
+      <details class="disclosure" id="cell-disclosure">
+        <summary data-i18n="editor.cellDetails">Feld der Tafel bearbeiten</summary>
+        <div class="disclosure-content">
+          <div class="field-row">
+            <label class="control">
+              <span data-i18n="label.cell">Feld der Tafel</span>
+              <select id="cell-select"></select>
+            </label>
+            <label class="control">
+              <span data-i18n="label.cellLabel">Beschriftung</span>
+              <input id="cell-label" type="text" autocomplete="off" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="control">
+              <span data-i18n="label.cellSpeech">Sprachtext</span>
+              <input id="cell-speech" type="text" autocomplete="off" />
+            </label>
+            <label class="control">
+              <span data-i18n="label.moveTarget">Zielzelle</span>
+              <select id="cell-target"></select>
+            </label>
+          </div>
+          <div class="editor-actions" id="cell-actions" data-guidance="cells">
+            <button type="button" id="apply-cell" data-i18n="button.applyCell">Änderung übernehmen</button>
+            <button type="button" id="toggle-cell">Feld ausblenden</button>
+            <button type="button" id="move-cell" data-i18n="button.moveCell">Feld verschieben</button>
+            <button type="button" id="remove-cell" data-i18n="button.removeCell">Feld entfernen</button>
+            <button type="button" id="add-cell" data-i18n="button.addCell">Feld hinzufügen</button>
+            <button type="button" id="undo-edit" data-i18n="button.undo">Änderung zurücknehmen</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="disclosure" id="symbols-disclosure">
+        <summary data-i18n="editor.symbolDetails">Symbole suchen</summary>
+        <div class="disclosure-content">
+          <div class="field-row">
+            <label class="control">
+              <span data-i18n="label.symbolSearch">Symbol suchen</span>
+              <input id="symbol-search" type="search" autocomplete="off" placeholder="z. B. Jause" data-i18n-placeholder="symbol.placeholder" />
+            </label>
+            <span class="guide-mark" data-guidance="symbols"></span>
+          </div>
+          <ul id="symbol-results" class="symbol-results"></ul>
+        </div>
+      </details>
+
+      <details class="disclosure" id="output-disclosure">
+        <summary data-i18n="editor.outputDetails">Ausgabe, Druck und Daten</summary>
+        <div class="disclosure-content">
+          <div class="editor-actions" id="output-actions" data-guidance="print">
+            <button type="button" id="print-routine" data-i18n="button.print">Drucken</button>
+            <button type="button" id="export-docx" data-i18n="button.exportDocx">Word-Datei exportieren</button>
+            <button type="button" id="export-backup" data-i18n="button.exportBackup">Sicherung exportieren</button>
+            <button type="button" id="export-package" data-i18n="button.exportPackage">Tafel als Datei exportieren</button>
+            <button type="button" id="reset-app" data-i18n="button.reset">Gerät zurücksetzen</button>
+          </div>
+          <div class="field-row">
+            <label class="control">
+              <span data-i18n="label.importBackup">Sicherung importieren</span>
+              <input id="import-backup" type="file" accept=".phy,application/json" />
+            </label>
+            <label class="control">
+              <span data-i18n="label.importPackage">Tafel oder Routine importieren</span>
+              <input id="import-package" type="file" accept=".phy,application/json" />
+            </label>
+          </div>
+        </div>
+      </details>
 
       <section id="print-area" class="print-area" aria-label="Druckvorschau" data-i18n-aria="section.print">
         <p id="print-warning" class="notice" role="status" hidden></p>
@@ -186,7 +208,7 @@
         <button type="button" role="tab" id="settings-tab-operation" class="settings-tab" aria-controls="settings-panel-operation" aria-selected="false" tabindex="-1" data-settings-tab="operation" data-i18n="settings.section.operation">Bedienung</button>
       </div>
 
-      <section id="settings-panel-presentation" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-presentation" data-settings-panel="presentation" data-guidance="settingPresentation">
+      <section id="settings-panel-presentation" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-presentation" data-settings-panel="presentation">
         <label class="control">
           <span data-i18n="control.locale">Sprache</span>
           <select id="settings-locale"></select>
@@ -208,9 +230,10 @@
           <span data-i18n="settings.protectEditor">Editor schützen</span>
         </label>
         <p class="settings-hint" data-i18n="settings.languageHint">Die Sprache der Oberfläche ändert die Inhalte der Tafeln nicht.</p>
+        <p id="settings-protection-state" class="settings-hint"></p>
       </section>
 
-      <section id="settings-panel-symbols" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-symbols" data-settings-panel="symbols" data-guidance="settingSymbols" hidden>
+      <section id="settings-panel-symbols" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-symbols" data-settings-panel="symbols" hidden>
         <label class="control">
           <span data-i18n="settings.symbolStyle">Stil der Symbole</span>
           <select id="settings-symbol-style">
@@ -239,7 +262,7 @@
         </div>
         <p class="settings-hint" data-i18n="settings.symbolDraftHint">Die Symbole sind ein Entwurf. Sie sind noch nicht von Personen geprüft.</p>
       </section>
-      <section id="settings-panel-print" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-print" data-settings-panel="print" data-guidance="settingPrint" hidden>
+      <section id="settings-panel-print" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-print" data-settings-panel="print" hidden>
         <label class="control">
           <span data-i18n="settings.printFontSize">Schriftgröße im Druck</span>
           <select id="settings-print-font">
@@ -251,7 +274,7 @@
         <p class="settings-hint" data-i18n="settings.printHint">Der Druck zeigt die Schritte in der Reihenfolge der Routine, mit dem Symbol jedes Schrittes.</p>
       </section>
 
-      <section id="settings-panel-data" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-data" data-settings-panel="data" data-guidance="settingData" hidden>
+      <section id="settings-panel-data" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-data" data-settings-panel="data" hidden>
         <p class="settings-hint" data-i18n="settings.dataHint">Alle Daten bleiben auf diesem Gerät. Es gibt keine Konten, keine Telemetrie und keine Übertragung an andere Geräte.</p>
         <div class="editor-actions">
           <button type="button" id="settings-export-backup" data-i18n="button.exportBackup">Sicherung exportieren</button>
@@ -260,7 +283,7 @@
         <p class="settings-hint" data-i18n="settings.dataStored">Gespeichert sind die Tafeln, die Routinen, das Symbolpaket und diese Einstellungen.</p>
       </section>
 
-      <section id="settings-panel-operation" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-operation" data-settings-panel="operation" data-guidance="settingOperation" hidden>
+      <section id="settings-panel-operation" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-operation" data-settings-panel="operation" hidden>
         <label class="switch">
           <input type="checkbox" id="settings-keyboard" />
           <span data-i18n="settings.keyboardShortcuts">Tastaturkürzel</span>

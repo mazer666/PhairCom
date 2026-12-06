@@ -16,8 +16,7 @@ import { createHistory } from "./core/history.js";
 import { actionOf, shortcutsOf } from "./core/shortcuts.js";
 import type { KeyPress, ShortcutAction, ShortcutBindings } from "./core/shortcuts.js";
 import { createPilotBoards, createStarterRoutines } from "./core/seed.js";
-import type { AppState, Locale, ThemeId } from "./core/types.js";
-import { LOCALES, THEMES } from "./core/types.js";
+import type { AppState } from "./core/types.js";
 import { LocalStateStorage } from "./data/storage.js";
 import { offerableVoices, selectVoice, voiceStatus } from "./speech/voice-policy.js";
 import { starterPack } from "./symbols/starter-pack.js";
@@ -26,7 +25,6 @@ import type { EditorAction } from "./ui/access-policy.js";
 import { focusFirst } from "./ui/accessibility.js";
 import { renderGuidance } from "./ui/guidance-view.js";
 import { applyInterfaceLanguage } from "./ui/interface-language.js";
-import { INTERFACE_LOCALES } from "./ui/texts.js";
 import { currentBoard, startNavigation } from "./ui/board-navigation.js";
 import type { NavigationState } from "./ui/board-navigation.js";
 import { createBoardWorkspace } from "./ui/board-workspace.js";
@@ -34,16 +32,15 @@ import { createFileTransferView } from "./ui/file-transfer-view.js";
 import { renderHelp, topicsForRole } from "./ui/help-view.js";
 import { isRecording } from "./ui/shortcut-settings.js";
 import type { HelpRole } from "./ui/help.js";
-import { showNotice } from "./ui/notices.js";
 import { OFFLINE_READY_CONFIRMATION } from "./ui/offline.js";
 import { createPrepareWorkspace } from "./ui/prepare-workspace.js";
 import { createSettingsView } from "./ui/settings-view.js";
 import { currentRoute, navigate, onRouteChange } from "./ui/router.js";
 import type { Route } from "./ui/router.js";
 import { saveSymbolPicture } from "./ui/symbol-download.js";
+import { createStatusLine } from "./ui/status-line.js";
 import { symbolStyleOf } from "./ui/symbol-settings.js";
 import type { SymbolFileFormat } from "./ui/session-settings.js";
-import { renderVoiceOptions } from "./ui/voice-control.js";
 import type { WorkspaceDeps } from "./ui/workspace-deps.js";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -54,20 +51,19 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
-const notice = element<HTMLParagraphElement>("app-notice");
-const storageNotice = element<HTMLParagraphElement>("storage-notice");
-const offlineNotice = element<HTMLParagraphElement>("offline-notice");
 const helpPanel = element<HTMLElement>("help-panel");
-const localeSelect = element<HTMLSelectElement>("ui-locale");
-const contentLocaleSelect = element<HTMLSelectElement>("content-locale");
-const themeSelect = element<HTMLSelectElement>("ui-theme");
-const voiceSelect = element<HTMLSelectElement>("voice-select");
-const protectionToggle = element<HTMLButtonElement>("toggle-protection");
+// The line reads the language of the page, so it can be written before the
+// state of the application exists.
+const statusLine = createStatusLine({ locale: () => document.documentElement.lang });
 
 const store = new BrowserStore(window.localStorage);
 const storage = new LocalStateStorage(store, {
   onNotice: (condition) =>
-    showNotice(storageNotice, noticeText(condition.message, condition.nextStep)),
+    statusLine.update({
+      id: "storage-notice",
+      text: noticeText(condition.message, condition.nextStep),
+      level: "warn",
+    }),
 });
 const speech = new BrowserSpeech();
 const pack = starterPack();
@@ -112,7 +108,11 @@ function persist(): void {
   const result = storage.write(state);
   if (!result.ok) {
     const reason = result.reason ?? "Speichern nicht möglich. Die letzte gespeicherte Tafel bleibt verfügbar.";
-    showNotice(storageNotice, noticeText(reason, result.nextStep));
+    statusLine.update({
+      id: "storage-notice",
+      text: noticeText(reason, result.nextStep),
+      level: "warn",
+    });
   }
 }
 
@@ -138,7 +138,7 @@ function refusalReason(action: EditorAction): string | null {
 }
 
 function notify(message: string): void {
-  showNotice(notice, message);
+  statusLine.update({ id: "app-notice", text: message, level: "info" });
 }
 
 /** Speaks a text with the local voice that the person chose (COM-04, AUD-01). */
@@ -146,7 +146,11 @@ function speak(text: string): void {
   const voices = offerableVoices(speech.voices());
   const chosen = selectVoice(voices, state.preferences.speechVoiceUri);
   if (voices.length === 0) {
-    showNotice(notice, voiceStatus(speech.voices()).message);
+    statusLine.update({
+      id: "app-notice",
+      text: voiceStatus(speech.voices()).message,
+      level: "warn",
+    });
     return;
   }
   speech.speak(text, chosen?.uri, state.preferences.speechRate ?? 1);
@@ -302,23 +306,14 @@ const settings = createSettingsView({
 function render(): void {
   document.documentElement.lang = state.preferences.locale;
   document.documentElement.dataset["theme"] = state.preferences.theme;
-  localeSelect.value = state.preferences.locale;
-  contentLocaleSelect.value = state.preferences.contentLocale;
-  themeSelect.value = state.preferences.theme;
   applyInterfaceLanguage(document, state.preferences.locale);
+  statusLine.refresh();
   renderGuidance(document, {
     locale: state.preferences.locale,
     onMoreHelp: () => openHelp(),
   });
-  renderVoiceOptions(
-    voiceSelect,
-    offerableVoices(speech.voices()),
-    state.preferences.speechVoiceUri,
-    state.preferences.locale,
-  );
   const status = protectionStatus(state.preferences, state.preferences.locale);
-  protectionToggle.setAttribute("aria-pressed", String(status.protected));
-  protectionToggle.textContent = status.label;
+  element<HTMLElement>("settings-protection-state").textContent = status.label;
   const preferences = state.preferences;
   document.documentElement.dataset["symbolStyle"] = preferences.symbolStyle ?? "fill";
   document.documentElement.dataset["symbolSize"] = preferences.symbolSize ?? "medium";
@@ -329,19 +324,6 @@ function render(): void {
   prepare.draw();
   files.draw();
   settings.draw();
-}
-
-/** Fills the lists of the settings with the known values. */
-function fillSelects(): void {
-  for (const locale of INTERFACE_LOCALES) {
-    localeSelect.append(new Option(locale, locale));
-  }
-  for (const locale of LOCALES) {
-    contentLocaleSelect.append(new Option(locale, locale));
-  }
-  for (const theme of THEMES) {
-    themeSelect.append(new Option(theme, theme));
-  }
 }
 
 /** Opens the help area of the application (DOC-01). */
@@ -427,30 +409,8 @@ function wireControls(): void {
   element<HTMLButtonElement>("open-help").addEventListener("click", () => {
     openHelp();
   });
-  localeSelect.addEventListener("change", () => {
-    update({ ...state, preferences: { ...state.preferences, locale: localeSelect.value as Locale } });
-  });
-  contentLocaleSelect.addEventListener("change", () => {
-    update({ ...state, preferences: { ...state.preferences, contentLocale: contentLocaleSelect.value as Locale } });
-  });
-  themeSelect.addEventListener("change", () => {
-    update({ ...state, preferences: { ...state.preferences, theme: themeSelect.value as ThemeId } });
-  });
-  voiceSelect.addEventListener("change", () => {
-    update({
-      ...state,
-      preferences: {
-        ...state.preferences,
-        speechVoiceUri: voiceSelect.value === "" ? undefined : voiceSelect.value,
-      },
-    });
-  });
-  protectionToggle.addEventListener("click", () => {
-    update({ ...state, preferences: { ...state.preferences, protectedEditor: !state.preferences.protectedEditor } });
-  });
 }
 
-fillSelects();
 wireControls();
 wireShortcuts();
 const start = startNavigation(state);
@@ -468,19 +428,17 @@ onRouteChange(() => {
 showWorkspace(currentRoute());
 render();
 window.speechSynthesis.addEventListener("voiceschanged", () => {
-  renderVoiceOptions(
-    voiceSelect,
-    offerableVoices(speech.voices()),
-    state.preferences.speechVoiceUri,
-    state.preferences.locale,
-  );
+  settings.draw();
 });
 startOfflinePreparation((status) => {
-  offlineNotice.textContent = status.notice ?? OFFLINE_READY_CONFIRMATION;
-  offlineNotice.hidden = false;
+  statusLine.update({
+    id: "offline-notice",
+    text: status.notice ?? OFFLINE_READY_CONFIRMATION,
+    level: status.state === "failed" ? "warn" : "info",
+  });
 });
 const startup = voiceStatus(speech.voices());
 if (!startup.usable) {
-  showNotice(notice, startup.message);
+  statusLine.update({ id: "app-notice", text: startup.message, level: "warn" });
 }
 
