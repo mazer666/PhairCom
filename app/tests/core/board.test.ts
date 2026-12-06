@@ -98,6 +98,36 @@ test("hiding, showing and replacing keep every other cell in place (COM-02)", ()
   assert.deepEqual(tileAt(replaced, 2).position, { row: 0, column: 2 });
 });
 
+test("a changed cell keeps the board it opens (COM-02, COM-05)", () => {
+  const board = createBoard({
+    id: "board.test",
+    title: "Testbrett",
+    locale: "de-AT",
+    columns: 4,
+    rows: 4,
+    tiles: [
+      { label: "Nein", position: { row: 0, column: 0 } },
+      { label: "Auswahl", position: { row: 0, column: 1 }, destinationBoardId: "board.auswahl" },
+    ],
+  });
+
+  const renamed = replaceTile(board, "K-02", { label: "Auswahl" });
+  assert.equal(
+    renamed.tiles.find((tile) => tile.id === "K-02")?.destinationBoardId,
+    "board.auswahl",
+    "the destination survives a change of the text",
+  );
+  const withArtwork = replaceTile(board, "K-02", {
+    label: "Auswahl",
+    artwork: { id: "art.phaircom.situation.jause.fill", version: "1.0.0" },
+  });
+  assert.equal(
+    withArtwork.tiles.find((tile) => tile.id === "K-02")?.destinationBoardId,
+    "board.auswahl",
+    "the destination survives a new symbol",
+  );
+});
+
 test("removing a tile keeps the order of the remaining tiles (COM-02)", () => {
   const board = boardWithFourTiles();
   const after = removeTile(board, "K-02");

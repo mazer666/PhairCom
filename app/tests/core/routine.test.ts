@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   RoutineError,
+  activateRoutine,
   addStep,
   createRoutine,
   discardRoutine,
@@ -11,6 +12,7 @@ import {
   moveStep,
   removeStep,
   renameStep,
+  visibleRoutines,
 } from "../../src/core/routine.js";
 import type { AppState, Preferences, Routine } from "../../src/core/types.js";
 
@@ -132,10 +134,61 @@ test("discarding removes only the selected copy and never a board (EDU-04)", () 
   const nextState = discardRoutineCopy(state, "routine.test-kopie");
   assert.deepEqual(
     nextState.routines.map((routine) => routine.id),
+    ["routine.test", "routine.test-kopie"],
+    "the discarded copy keeps its record",
+  );
+  assert.equal(
+    findRoutine(nextState.routines, "routine.test-kopie")?.status,
+    "discarded",
+    "the discarded copy carries the state discarded",
+  );
+  assert.deepEqual(
+    visibleRoutines(nextState.routines).map((routine) => routine.id),
     ["routine.test"],
+    "the discarded copy is not offered any more",
   );
   assert.deepEqual(nextState.boards, boardSnapshot, "a discarded routine must not remove a board");
   assert.equal(findRoutine(nextState.routines, "routine.test")?.id, "routine.test");
+});
+
+test("a copy is a draft and the routine in use stays in use (EDU-04)", () => {
+  const original = routineWithThreeSteps();
+  const copy = duplicateRoutine(original, "routine.test-kopie");
+
+  assert.equal(copy.status, "draft", "a copy starts as a draft");
+  assert.notEqual(original.status, "discarded", "the original keeps its own state");
+});
+
+test("putting a routine into use changes the states and no board (EDU-04)", () => {
+  const first = { ...routineWithThreeSteps(), status: "active" as const };
+  const second = { ...routineWithThreeSteps(), id: "routine.test-zwei", status: "draft" as const };
+  const state: AppState = {
+    boards: [
+      {
+        id: "board.home",
+        title: "Start",
+        locale: "de-AT",
+        columns: 4,
+        rows: 4,
+        tiles: [],
+        revision: 0,
+      },
+    ],
+    routines: [first, second],
+    packs: [],
+    preferences,
+  };
+  const boardSnapshot = structuredClone(state.boards);
+
+  const next = activateRoutine(state, "routine.test-zwei");
+  assert.equal(findRoutine(next.routines, "routine.test-zwei")?.status, "active");
+  assert.equal(
+    findRoutine(next.routines, "routine.test")?.status,
+    "draft",
+    "the routine that was in use becomes a draft",
+  );
+  assert.deepEqual(next.boards, boardSnapshot, "no board changes");
+  assert.throws(() => activateRoutine(state, "routine.unbekannt"), RoutineError);
 });
 
 test("invalid step operations are rejected (negative case)", () => {

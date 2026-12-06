@@ -48,12 +48,14 @@ Every profile names what is proven and what is not. A cell that is not backed by
 
 | Profile | Entry point | Offline start and storage | Local voice | Access paths | File and print | Update and recovery | Evidence status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Browser, desktop | URL, no installation, one self-contained file | Service worker prepares the shell; the profile starts again without a network; the board data stays in the local storage of the page | **NOT RUN**: no device, no measurement of the onset | Keyboard and pointer **verified** (EV-04); touch, screen reader and magnification **promised** | Package and Word file **verified** (EV-04); physical print **NOT RUN** | No update path; a reset is **NOT RUN**; a restore is by export | Partial: Chrome for Testing 159.0.8154.6 only, viewport 320 x 680, no assistive technology |
-| Browser, mobile | URL, no installation | **NOT RUN**: no device | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no run |
+| Browser, desktop | URL, no installation, one self-contained file | Service worker prepares the shell; the profile starts again without a network; the board data stays in the local storage of the page | **NOT RUN**: the named reference device is a MacBook Air (Apple Silicon, "M5"); the operating system version, the browser and the local German voice are not yet confirmed, and the onset has not been measured | Keyboard and pointer **verified** (EV-04); touch, screen reader and magnification **promised** | Package and Word file **verified** (EV-04); physical print **NOT RUN** | No update path; a reset is **NOT RUN**; a restore is by export | Partial: Chrome for Testing 159.0.8154.6 only, viewport 320 x 680, no assistive technology |
+| Browser, mobile | URL, no installation | **NOT RUN**: the named reference device is a Samsung Galaxy S23; the Android version, the browser and the local German voice are not yet confirmed | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no run |
 | macOS | App bundle candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
 | Windows | Installer candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
 | Linux | Distribution package candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
 | Android | Local test build candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
 | iOS and iPadOS | Signed test build candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
+
+The two named reference devices of D-009 (a MacBook Air with Apple Silicon and a Samsung Galaxy S23) are recorded as candidates for the browser profiles. The steps, the profile sheet and the result table are in the [device test plan](../05-quality/DEVICE-TEST-PLAN.md); every check there is NOT RUN until it is observed on the device.
 
 The status of the access paths per profile is published separately, with the rule that only a recorded run raises a path to *verified*: [access paths](../05-quality/ACCESS-PATHS.md). The gap of every requirement ID is in the [requirement coverage](../05-quality/REQUIREMENT-COVERAGE.md).

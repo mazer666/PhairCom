@@ -1,6 +1,6 @@
 # PhairCom · Evidence Records
 
-**Status:** technical verification records of the M1 browser profile, 5 December 2026. Every record names the commit it was run from; the records of wave 6 (EV-09 to EV-11) name the wave 6 working tree, because they were run before the commit was made; the code of wave 6 and wave 7 is committed as `28e705c`, and EV-12 and EV-13 name that commit.
+**Status:** technical verification records of the M1 browser profile, 5 December 2026. Every record names the commit it was run from; the records of wave 6 (EV-09 to EV-11) name the wave 6 working tree, because they were run before the commit was made; the code of wave 6 and wave 7 is committed as `28e705c`, and EV-12 and EV-13 name that commit. The records of wave 8 (EV-14 to EV-16) name the wave 8 working tree, because the wave is not committed yet.
 **Rule:** technical verification and moderated usage tasks are recorded separately. No person-related evidence enters this repository, so the moderated section is empty and says so.
 
 **Replacement note:** an earlier draft of this file described runs of a working tree that was never committed and named a commit that does not exist. Those records are replaced by the ones below. Each of them names the commit it was run from.
@@ -167,11 +167,47 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | Two defects: the rule of the class of the settings page overrode the attribute `hidden`, so the page stayed visible although the route had changed; and a change of the text removed the symbol of the cell, so the tile lost its drawing. The editor keeps the symbol of the cell now (`app/src/ui/board-editor.ts`). |
 | Evidence | The two fixes in `app/src/ui/settings.css` and `app/src/ui/board-editor.ts`, commit `28e705c` |
 
+### EV-14 · The three prepared boards and the lifecycle of wave 8
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 8 commit, not yet created (working tree of wave 8) |
+| System and device | Node 22.19.0 on Linux, no device |
+| Test case | The unit tests of the domain (`app/tests/core/routine.test.ts`, `app/tests/core/board.test.ts`) and of the editor controller (`app/tests/ui/editor-controller.test.ts`) together with the other unit tests of the application |
+| Conditions | Working tree of wave 8, `npm ci` |
+| Expected result | Every test passes; a routine and a board carry the state draft, active or discarded; a copy is a draft and the original keeps its state; putting a routine in use changes no board; a discarded copy keeps its record and is no longer offered; a changed cell keeps the board it opens |
+| Observed result | 336 tests, 336 passed, 0 failed (331 before the wave; new: 2 tests in `app/tests/core/routine.test.ts`, 2 tests in `app/tests/ui/editor-controller.test.ts`, 1 test in `app/tests/core/board.test.ts`); `npm run typecheck` exits 0 |
+| Evidence | `npm run typecheck` and `npm run test:unit` in `app/`, the wave 8 commit |
+
+### EV-15 · The browser checks and the build of wave 8
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 8 commit, not yet created (working tree of wave 8) |
+| System and device | Chrome for Testing 159.0.8154.6 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | `app/e2e/run-smoke.mjs` against the built single file, including the new checks of `app/e2e/checks-lifecycle.mjs` |
+| Conditions | Working tree of wave 8, `npm ci`, `npm run build`, local static server on 127.0.0.1, every request to another origin aborted |
+| Expected result | The three prepared boards carry the four core utterances on their first four fields and are reachable without the editor; a discarded copy of a routine leaves the board untouched; the check that opens the choice board leads back home |
+| Observed result | 39 checks, 39 passed (37 before the wave; new: "COM-01 · three prepared boards carry the four core utterances" and "EDU-04 · a copy is discarded with a confirmation and the board stays"); the check "COM-05 · a cell opens the choice board and the way back leads home" was adapted to the nine fields of the choice board; build `dist-app/index.html`, 152.94 kB, 45.65 kB gzip |
+| Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 8 commit |
+
+### EV-16 · The defect found and fixed in wave 8
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 8 commit, not yet created (working tree of wave 8) |
+| System and device | Linux, no device |
+| Test case | Reading the code against the rules of the domain after the browser check of the three prepared boards failed |
+| Conditions | The working tree of wave 8 before the fix |
+| Expected result | A change of the text or of the symbol of a cell never removes the board that the cell opens |
+| Observed result | One defect: `replaceTile` in `app/src/core/board.ts` built the new cell without the destination, so every changed cell lost the way into another board. The destination of the cell is kept now (COM-02, COM-05). |
+| Evidence | The fix in `app/src/core/board.ts` and the unit test "a changed cell keeps the board it opens (COM-02, COM-05)" in `app/tests/core/board.test.ts`, the wave 8 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.
 
 ## What is still NOT RUN
 
-Device tests, offline speech onset, physical printing, screen-reader speech, interrupted updates, the independent OBF and OBZ round trip, and the symbol comprehension study. The symbol artwork itself is a draft: the recognition of the motifs (F04-AC-01, F04-AC-02, SYM-02) and the grayscale and paper comparison of the artwork (device path of D-009) are NOT RUN, and the review sheet in [SYMBOL-REVIEW-SHEET.md](SYMBOL-REVIEW-SHEET.md) is not filled. The pilot device profiles are missing (DECISION-LOG D-009). The help has not been followed by a person yet (DOC-01). The text catalogue has not been checked by a fluent person, and the help topics and the content of the boards are still German only. The settings page of wave 7 has not been checked on a reference device: the route, the sections, the writing of a setting and the session value are proven by an automated browser check, but no screen reader user has walked through the five sections, and the device path of D-009 stays NOT RUN for COM-04, AUD-01, REL-03, EDU-03, ACC-01, PLT-02, LOC-01 and PERF-01.
+Device tests, offline speech onset, physical printing, screen-reader speech, interrupted updates, the independent OBF and OBZ round trip, and the symbol comprehension study. The symbol artwork itself is a draft: the recognition of the motifs (F04-AC-01, F04-AC-02, SYM-02) and the grayscale and paper comparison of the artwork (device path of D-009) are NOT RUN, and the review sheet in [SYMBOL-REVIEW-SHEET.md](SYMBOL-REVIEW-SHEET.md) is not filled. The pilot device profiles are missing (DECISION-LOG D-009). The help has not been followed by a person yet (DOC-01). The text catalogue has not been checked by a fluent person, and the help topics and the content of the boards are still German only. The settings page of wave 7 has not been checked on a reference device: the route, the sections, the writing of a setting and the session value are proven by an automated browser check, but no screen reader user has walked through the five sections, and the device path of D-009 stays NOT RUN for COM-04, AUD-01, REL-03, EDU-03, ACC-01, PLT-02, LOC-01 and PERF-01. The three prepared boards and the lifecycle of wave 8 are proven by unit tests and by automated browser checks, but nobody has used the three boards or the three states with a person or a screen reader, and the four templates of the template library do not yet carry one utterance per intention (COM-05 stays partly open).
 

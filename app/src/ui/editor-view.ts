@@ -5,6 +5,7 @@
  * action is available without drag and drop (EDU-01).
  */
 
+import { visibleRoutines } from "../core/routine.js";
 import { text } from "./texts.js";
 import type { Routine } from "../core/types.js";
 
@@ -18,18 +19,39 @@ export interface EditorHandlers {
   onStepRemove(stepId: string): void;
 }
 
-/** Fills the template list with the routines that exist in the state. */
+/**
+ * The name of the state of a routine in the interface language (EDU-04).
+ *
+ * The state is part of the name of the copy, so the person sees at once
+ * which copy is in use.
+ */
+export function stateLabel(routine: Routine, locale: string): string {
+  if (routine.status === "active") {
+    return text("state.active", locale);
+  }
+  if (routine.status === "discarded") {
+    return text("state.discarded", locale);
+  }
+  return text("state.draft", locale);
+}
+
+/**
+ * Fills the template list with the routines that are offered.
+ *
+ * A discarded copy keeps its record but is no longer offered (EDU-04).
+ */
 export function renderTemplates(
   select: HTMLSelectElement,
   routines: Routine[],
   onSelect: (routineId: string) => void,
+  locale = "de-AT",
 ): void {
   const previous = select.value;
   select.replaceChildren();
-  for (const routine of routines) {
+  for (const routine of visibleRoutines(routines)) {
     const option = document.createElement("option");
     option.value = routine.id;
-    option.textContent = routine.title;
+    option.textContent = routine.title + " · " + stateLabel(routine, locale);
     select.append(option);
   }
   if (routines.some((routine) => routine.id === previous)) {

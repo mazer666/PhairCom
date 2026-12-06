@@ -173,7 +173,7 @@ export function boardChecks() {
     { id: "COM-05", name: "a cell opens the choice board and the way back leads home", fn: async (page) => {
       await page.click("#open-communicate");
       await page.getByRole("button", { name: "Auswahl", exact: true }).first().click();
-      await page.waitForFunction(() => document.querySelectorAll("#board-grid .tile").length === 6);
+      await page.waitForFunction(() => document.querySelectorAll("#board-grid .tile").length === 9);
       assert.match(await page.getAttribute("#board-grid", "aria-label"), /Auswahl/, "the board announces itself");
       await page.getByRole("button", { name: "Zurück", exact: true }).first().click();
       await page.waitForFunction(() => document.querySelectorAll("#board-grid .tile").length === 16);

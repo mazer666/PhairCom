@@ -67,6 +67,19 @@ All test cases are NOT RUN. Approval will be granted only after documented evide
 - Method/Target profile: Keyboard and screen reader in the confirmed desktop profile; a second run using touch on the pilot device.
 - Evidence: Synthetic board states and focus/error protocol.
 
+## Lifecycle of a Routine (wave 8)
+
+The lifecycle is explicit in the data model and not only in the interface. `Lifecycle` in `app/src/core/types.ts` is `draft`, `active` or `discarded`, and a routine as well as a board carry it as `status`. The rules live in `app/src/core/routine.ts`:
+
+- A new routine is a draft.
+- A copy is a draft, and the original keeps its own state.
+- `activateRoutine` puts one routine into use; the routine that was in use becomes a draft, and no board changes.
+- `discardRoutineCopy` sets the state to `discarded`. The record stays, so nothing is lost silently, but the copy is no longer offered (`visibleRoutines`).
+
+In the interface the state is part of the name of the copy (`Morgen · Aktiv`), the row `Status der Routine` names it, and the button `In Gebrauch nehmen` puts the open routine in use. The exchange format carries `status` as an optional field, so packages of older versions stay readable.
+
+The acceptance of this section is still open: no teacher has walked through the three states, and the state is not yet exchanged with a reader outside the application (INT-01).
+
 ## Open Decisions
 
 - Define the measurement point and threshold for general editor response time.

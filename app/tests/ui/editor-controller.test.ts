@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canEdit } from "../../src/ui/access-policy.js";
 import { createEditorController } from "../../src/ui/editor-controller.js";
+import { visibleRoutines } from "../../src/core/routine.js";
 import { createPilotBoard, createStarterRoutines } from "../../src/core/seed.js";
 import type { AppState } from "../../src/core/types.js";
 import type { EditorControllerDeps } from "../../src/ui/editor-controller.js";
@@ -91,8 +92,45 @@ test("a deleted copy leaves the other routines alone", () => {
   editor.deleteRoutine();
 
   const routines = test.current().routines;
-  assert.equal(routines.length, 4, "the copy is gone");
-  assert.ok(!routines.some((routine) => routine.id === copyId), "the deleted copy is not in the list");
+  const copy = routines.find((routine) => routine.id === copyId);
+  assert.equal(copy?.status, "discarded", "the copy is discarded");
+  assert.ok(
+    !visibleRoutines(routines).some((routine) => routine.id === copyId),
+    "the deleted copy is not offered any more",
+  );
+  assert.equal(routines.length, 5, "the record of the copy stays");
+  assert.equal(visibleRoutines(routines).length, 4, "the other copies stay and are offered");
+});
+
+test("a discarded copy removes nothing when the person cancels (EDU-04)", () => {
+  const test = harness();
+  const editor = createEditorController(test.deps);
+  editor.copyRoutine();
+  const copyId = test.selectedId();
+  const before = test.current().routines.length;
+
+  test.deps.confirm = () => false;
+  editor.deleteRoutine();
+
+  const routines = test.current().routines;
+  assert.equal(routines.length, before, "nothing was removed");
+  assert.ok(
+    routines.some((routine) => routine.id === copyId && routine.status !== "discarded"),
+    "the copy is still there",
+  );
+});
+
+test("putting the routine in use changes no board (EDU-04)", () => {
+  const test = harness();
+  const editor = createEditorController(test.deps);
+  const boards = structuredClone(test.current().boards);
+
+  editor.activateSelectedRoutine();
+
+  const routines = test.current().routines;
+  assert.equal(routines.find((routine) => routine.id === test.selectedId())?.status, "active");
+  assert.equal(routines.filter((routine) => routine.status === "active").length, 1, "one routine is in use");
+  assert.deepEqual(test.current().boards, boards, "no board changes");
 });
 
 test("a title change touches only the routine that is worked on", () => {

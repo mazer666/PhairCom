@@ -21,6 +21,18 @@ export type Locale = (typeof LOCALES)[number];
 export const THEMES = ["hell", "dunkel", "leinen-petrol", "graphit-kobalt", "kontrast-plus"] as const;
 export type ThemeId = (typeof THEMES)[number];
 
+/**
+ * The lifecycle of a routine or a board (EDU-04).
+ *
+ * A routine is a draft while it is written, active while it is in use and
+ * discarded when the person removes it. A discarded copy keeps its record
+ * but is no longer offered.
+ */
+export type Lifecycle = "draft" | "active" | "discarded";
+
+/** The states of the lifecycle, in the order in which they are reached. */
+export const LIFECYCLES: readonly Lifecycle[] = ["draft", "active", "discarded"];
+
 /** Reference to an artwork variant; the concept id stays stable across revisions (SYM-01, SYM-03). */
 export interface ArtworkRef {
   id: string;
@@ -48,6 +60,8 @@ export interface Board {
   tiles: Tile[];
   /** Increases on every deliberate change; used to detect a stale write (COM-02, EDU-04). */
   revision: number;
+  /** The state of the board in its lifecycle (EDU-04). */
+  status?: Lifecycle;
 }
 
 export interface RoutineStep {
@@ -62,6 +76,8 @@ export interface Routine {
   locale: Locale;
   steps: RoutineStep[];
   revision: number;
+  /** The state of the routine in its lifecycle (EDU-04). */
+  status?: Lifecycle;
 }
 
 /** One symbol concept of a pack; provenance and review state travel with it (SYM-01, SEC-01). */

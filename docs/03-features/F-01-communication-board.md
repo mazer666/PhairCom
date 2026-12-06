@@ -67,6 +67,22 @@ All results are **NOT RUN** until real app and device versions are used. Evidenc
 ### F01-AC-07 — COM-01/02 and GEN-02, failed change
 **Precondition:** A valid active board and a separate draft. **Action:** Select an invalid slot, then simulate a write error for a valid change and return to communication. **Expected result:** Understandable notice without blocking communication; the old board and four core utterances remain available, and the old slot assignment is unchanged. **Method:** Error injection and reopening on a pilot profile. **Evidence:** Before/after slot list and error log.
 
+## Prepared Boards of the Pilot (wave 8)
+
+The data set holds three prepared boards of the pilot, all of them reachable from the communication view without the editor:
+
+| Board | Id | Fields | Content |
+| --- | --- | --- | --- |
+| Start | `board.pilot.start` | 16 | the pilot board, unchanged |
+| Auswahl | `board.pilot.auswahl` | 9 | the four core utterances, Ja, Bitte, Danke, the cell `Alltag` that opens the third board, and `Zurück` |
+| Alltag | `board.pilot.alltag` | 9 | the four core utterances, Essen, Trinken, Toilette, Jause, and `Zurück` |
+
+The four core utterances (Nein, Stopp, Hilfe, Pause) sit on the same first four cells (K-01 to K-04) of every board, so they stay reachable and easy to point at. The cell `Alltag` opens the third board and the cell `Zurück` leads back to the home board, so the way back always exists (COM-05, GEN-04).
+
+A change of the text or of the symbol of a cell keeps the board that the cell opens (COM-02, COM-05). The defect that removed the destination on every change is documented in the [decision log](../00-governance/DECISION-LOG.md) (D-023) and in the [evidence records](../05-quality/EVIDENCE-RECORDS.md) (EV-16).
+
+The acceptance of this section is still open: no person has opened the three boards with touch, keyboard and a screen reader, and the four templates of the template library do not yet carry one utterance per intention, so COM-05 stays partly open.
+
 ## Open Design Decisions
 - Standard schema and versioning for board and slot data.
 - Approval process and protection mechanism for supported use.

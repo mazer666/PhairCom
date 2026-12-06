@@ -9,6 +9,7 @@
  */
 
 import { LOCALES, NATIVE_FORMAT_ID, NATIVE_FORMAT_VERSION } from "../core/types.js";
+import { LIFECYCLES } from "../core/types.js";
 import type { Board, Routine, SymbolPack } from "../core/types.js";
 
 /** Payload kinds of the local exchange format. */
@@ -193,6 +194,7 @@ export const TILE_FIELDS: Record<string, FieldSpec> = {
 export const BOARD_FIELDS: Record<string, FieldSpec> = {
   id: ["string", true], title: ["string", true], locale: ["string", true, LOCALES],
   columns: ["number", true], rows: ["number", true], tiles: ["array", true], revision: ["number", true],
+  status: ["string", false, LIFECYCLES],
 };
 export const STEP_FIELDS: Record<string, FieldSpec> = {
   id: ["string", true], text: ["string", true], artwork: ["object", false],
@@ -200,6 +202,7 @@ export const STEP_FIELDS: Record<string, FieldSpec> = {
 export const ROUTINE_FIELDS: Record<string, FieldSpec> = {
   id: ["string", true], title: ["string", true], locale: ["string", true, LOCALES],
   steps: ["array", true], revision: ["number", true],
+  status: ["string", false, LIFECYCLES],
 };
 export const CONCEPT_FIELDS: Record<string, FieldSpec> = {
   id: ["string", true], label: ["string", true], speechText: ["string", false],

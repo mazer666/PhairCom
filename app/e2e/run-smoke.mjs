@@ -23,6 +23,7 @@ import { editorChecks } from "./checks-editor.mjs";
 import { languageChecks } from "./checks-language.mjs";
 import { symbolChecks } from "./checks-symbols.mjs";
 import { settingsChecks } from "./checks-settings.mjs";
+import { lifecycleChecks } from "./checks-lifecycle.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
 
@@ -87,6 +88,7 @@ async function main() {
       ...languageChecks(),
       ...symbolChecks(),
       ...settingsChecks(),
+      ...lifecycleChecks(),
     ]) {
       try {
         await item.fn(page, context);

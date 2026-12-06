@@ -16,6 +16,7 @@
  */
 
 import {
+  activateRoutine,
   addStep,
   discardRoutineCopy,
   duplicateRoutine,
@@ -23,6 +24,7 @@ import {
   removeStep,
   renameRoutine,
   renameStep,
+  visibleRoutines,
 } from "../core/routine.js";
 import { starterRoutinesFor, switchTemplate } from "../routines/library.js";
 import type { AppState, Routine } from "../core/types.js";
@@ -52,6 +54,7 @@ export interface EditorControllerDeps {
 export interface EditorController {
   copyRoutine(): void;
   deleteRoutine(): void;
+  activateSelectedRoutine(): void;
   changeTitle(title: string): void;
   changeStep(stepId: string, text: string): void;
   moveStepBy(stepId: string, offset: number): void;
@@ -111,9 +114,29 @@ export function createEditorController(deps: EditorControllerDeps): EditorContro
       return;
     }
     const next = discardRoutineCopy(deps.state(), routine.id);
-    deps.select(next.routines[0]?.id ?? null);
+    // The selection moves to a copy that is still offered; a discarded copy
+    // is never selected (EDU-04).
+    deps.select(visibleRoutines(next.routines)[0]?.id ?? null);
     deps.update(next);
     deps.notify("Kopie gelöscht. Die Vorlage bleibt erhalten.");
+  }
+
+  /**
+   * Puts the routine that is worked on into use (EDU-04).
+   *
+   * The copy that was in use becomes a draft and no board changes.
+   */
+  function activateSelectedRoutine(): void {
+    if (refuse("duplicate-routine")) {
+      return;
+    }
+    const routine = deps.selected();
+    if (routine === null) {
+      return;
+    }
+    const next = activateRoutine(deps.state(), routine.id);
+    deps.update(next);
+    deps.notify("Routine in Gebrauch. Die Tafel bleibt unverändert.");
   }
 
   function changeTitle(title: string): void {
@@ -216,6 +239,7 @@ export function createEditorController(deps: EditorControllerDeps): EditorContro
   return {
     copyRoutine,
     deleteRoutine,
+    activateSelectedRoutine,
     changeTitle,
     changeStep,
     moveStepBy,

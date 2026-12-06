@@ -122,6 +122,11 @@ export const TEXT_KEYS = [
   "settings.operationHint",
   "settings.resetAll",
   "settings.back",
+  "state.active",
+  "state.draft",
+  "state.discarded",
+  "button.activate",
+  "routine.state",
 ] as const;
 
 /** One key of the interface text catalogue. */

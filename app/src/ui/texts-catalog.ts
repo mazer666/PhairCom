@@ -116,6 +116,11 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "settings.operationHint": "Tastaturkürzel: Leertaste spricht, Esc leert die Satzleiste.",
   "settings.resetAll": "Alle Einstellungen zurücksetzen",
   "settings.back": "Zurück",
+  "state.active": "Aktiv",
+  "state.draft": "Entwurf",
+  "state.discarded": "Verworfen",
+  "button.activate": "In Gebrauch nehmen",
+  "routine.state": "Status der Routine",
 };
 
 /** The interface texts in English; the second language end to end (F-03). */
@@ -221,4 +226,9 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "settings.operationHint": "Keyboard shortcuts: the space bar speaks, Esc clears the sentence bar.",
   "settings.resetAll": "Reset all settings",
   "settings.back": "Back",
+  "state.active": "Active",
+  "state.draft": "Draft",
+  "state.discarded": "Discarded",
+  "button.activate": "Put into use",
+  "routine.state": "State of the routine",
 };

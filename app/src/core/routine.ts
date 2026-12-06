@@ -2,20 +2,22 @@
  * Routine domain (EDU-04).
  *
  * A routine is a copy that belongs to the user: the user creates it, edits
- * it, duplicates it and discards it. The draft / active / discarded
- * distinction is therefore not a status flag on one object but the presence
- * or absence of a copy in the user's routine list (EDU-04).
+ * it, duplicates it and discards it. Every copy carries its state in the
+ * lifecycle: it is a draft while it is written, active while it is in use
+ * and discarded when the person removes it (EDU-04).
  *
  * Invariants:
  * - Functions never mutate their input. A deliberate change returns a new
  *   routine whose `revision` is one higher than the input.
  * - Step ids are unique inside a routine. A duplicated routine gets new step
  *   ids, so the copy and the original never share a step (EDU-04).
- * - Discarding a routine removes that copy only. Boards are never touched,
+ * - Discarding a routine ends that copy only. Boards are never touched,
  *   because a routine is not a board and holds no board reference (EDU-04).
+ * - A copy that is discarded keeps its record, so nothing is lost silently;
+ *   it is simply no longer offered (EDU-04).
  */
 
-import type { AppState, ArtworkRef, Locale, Routine, RoutineStep } from "./types.js";
+import type { AppState, ArtworkRef, Lifecycle, Locale, Routine, RoutineStep } from "./types.js";
 
 /** Raised when a routine operation is not allowed by the domain rules. */
 export class RoutineError extends Error {
@@ -36,6 +38,8 @@ export interface RoutineInit {
   title: string;
   locale: Locale;
   steps?: RoutineStepDraft[];
+  /** The state of the routine; a new routine is a draft (EDU-04). */
+  status?: Lifecycle;
 }
 
 /** Step id for a routine. The routine id keeps ids of copies apart (EDU-04). */
@@ -73,6 +77,7 @@ export function createRoutine(init: RoutineInit): Routine {
     locale: init.locale,
     steps: [],
     revision: 0,
+    status: init.status ?? "draft",
   };
   for (const draft of init.steps ?? []) {
     const step = placeStep(routine, draft);
@@ -207,6 +212,9 @@ export function duplicateRoutine(routine: Routine, newId: string): Routine {
     locale: routine.locale,
     steps,
     revision: 0,
+    // A copy is a draft until the person puts it into use; the original
+    // keeps its own state (EDU-04).
+    status: "draft",
   };
 }
 
@@ -231,5 +239,41 @@ export function discardRoutineCopy(state: AppState, routineId: string): AppState
   if (findRoutine(state.routines, routineId) === undefined) {
     throw new RoutineError(`routine "${routineId}" is not in the state`);
   }
-  return { ...state, routines: state.routines.filter((routine) => routine.id !== routineId) };
+  return {
+    ...state,
+    routines: state.routines.map((routine) =>
+      routine.id === routineId ? { ...routine, status: "discarded" } : routine,
+    ),
+  };
+}
+
+/**
+ * Puts one routine into use.
+ *
+ * The routine that was in use becomes a draft, every other copy keeps its
+ * state and no board changes (EDU-04).
+ */
+export function activateRoutine(state: AppState, routineId: string): AppState {
+  if (findRoutine(state.routines, routineId) === undefined) {
+    throw new RoutineError("the routine " + routineId + " is not in the state");
+  }
+  return {
+    ...state,
+    routines: state.routines.map((routine) => {
+      if (routine.id === routineId) {
+        return { ...routine, status: "active" };
+      }
+      return routine.status === "active" ? { ...routine, status: "draft" } : routine;
+    }),
+  };
+}
+
+/** The copies that are still offered; a discarded copy is not shown (EDU-04). */
+export function visibleRoutines(routines: Routine[]): Routine[] {
+  return routines.filter((routine) => (routine.status ?? "draft") !== "discarded");
+}
+
+/** The routine that is in use, or undefined when none is active (EDU-04). */
+export function activeRoutine(routines: Routine[]): Routine | undefined {
+  return routines.find((routine) => routine.status === "active");
 }

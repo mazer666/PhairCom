@@ -9,13 +9,16 @@ import { createBoard, slotPosition } from "./board.js";
 import { createRoutine } from "./routine.js";
 import { PILOT_GRID } from "./types.js";
 import { ARTWORK_VERSION, variantId } from "../symbols/artwork.js";
-import type { ArtworkRef, Board, Locale, Routine } from "./types.js";
+import type { ArtworkRef, Board, Lifecycle, Locale, Routine } from "./types.js";
 
 /** Id of the pilot home board. It is the first board of the seeded state. */
 export const PILOT_BOARD_ID = "board.pilot.start";
 
 /** Id of the choice board that the home board opens (COM-05). */
 export const PILOT_CHOICE_BOARD_ID = "board.pilot.auswahl";
+
+/** Id of the third prepared board with the everyday situations (COM-01). */
+export const PILOT_DAILY_BOARD_ID = "board.pilot.alltag";
 
 /** Locale of the pilot content. */
 export const PILOT_LOCALE: Locale = "de-AT";
@@ -75,12 +78,33 @@ export const PILOT_TILE_SEED: readonly SeedTile[] = [
  * back to the home board, so the way back always exists (GEN-04).
  */
 export const PILOT_CHOICE_TILE_SEED: readonly SeedTile[] = [
-  { slot: "K-01", label: "Ja", conceptId: "cross.ja" },
-  { slot: "K-02", label: "Nein", conceptId: "cross.nein" },
-  { slot: "K-03", label: "Bitte", conceptId: "cross.bitte" },
-  { slot: "K-04", label: "Danke", conceptId: "cross.danke" },
-  { slot: "K-05", label: "Ich will", conceptId: "cross.ich-will" },
-  { slot: "K-06", label: "Zurück", destinationBoardId: PILOT_BOARD_ID },
+  { slot: "K-01", label: "Nein", conceptId: "cross.nein" },
+  { slot: "K-02", label: "Stopp", conceptId: "cross.stopp" },
+  { slot: "K-03", label: "Hilfe", conceptId: "cross.hilfe" },
+  { slot: "K-04", label: "Pause", conceptId: "cross.pause" },
+  { slot: "K-05", label: "Ja", conceptId: "cross.ja" },
+  { slot: "K-06", label: "Bitte", conceptId: "cross.bitte" },
+  { slot: "K-07", label: "Danke", conceptId: "cross.danke" },
+  { slot: "K-08", label: "Alltag", destinationBoardId: PILOT_DAILY_BOARD_ID },
+  { slot: "K-09", label: "Zurück", destinationBoardId: PILOT_BOARD_ID },
+];
+
+/**
+ * The board with the everyday situations (COM-01).
+ *
+ * It is the third prepared board of the pilot. It carries the four core
+ * utterances on the first four cells and four situations behind them.
+ */
+export const PILOT_DAILY_TILE_SEED: readonly SeedTile[] = [
+  { slot: "K-01", label: "Nein", conceptId: "cross.nein" },
+  { slot: "K-02", label: "Stopp", conceptId: "cross.stopp" },
+  { slot: "K-03", label: "Hilfe", conceptId: "cross.hilfe" },
+  { slot: "K-04", label: "Pause", conceptId: "cross.pause" },
+  { slot: "K-05", label: "Essen", conceptId: "situation.essen" },
+  { slot: "K-06", label: "Trinken", conceptId: "situation.trinken" },
+  { slot: "K-07", label: "Toilette", conceptId: "situation.toilette" },
+  { slot: "K-08", label: "Jause", conceptId: "situation.jause" },
+  { slot: "K-09", label: "Zurück", destinationBoardId: PILOT_BOARD_ID },
 ];
 
 /** One step of a starter routine, with the concept of its symbol. */
@@ -99,6 +123,8 @@ export interface StarterRoutineSeed {
   id: string;
   title: string;
   steps: readonly StarterRoutineStepSeed[];
+  /** The state of the routine; the first starter routine is in use (EDU-04). */
+  status?: Lifecycle;
 }
 
 /**
@@ -109,6 +135,7 @@ export const STARTER_ROUTINE_SEED: readonly StarterRoutineSeed[] = [
   {
     id: "routine.morgen",
     title: "Morgen",
+    status: "active",
     steps: [
       { text: "Aufstehen", conceptId: "situation.aufstehen" },
       { text: "Zähne putzen", conceptId: "situation.zaehne-putzen" },
@@ -179,7 +206,7 @@ export function createPilotBoard(): Board {
   });
 }
 
-/** The choice board that the home board opens (COM-05). */
+/** The choice board that the home board opens (COM-01, COM-05). */
 export function createPilotChoiceBoard(): Board {
   return createBoard({
     id: PILOT_CHOICE_BOARD_ID,
@@ -202,8 +229,25 @@ export function createPilotChoiceBoard(): Board {
  * The first board is the home board that every other board returns to
  * (GEN-04); the choice board is opened from it (COM-05).
  */
+/** The third prepared board with the everyday situations (COM-01). */
+export function createPilotDailyBoard(): Board {
+  return createBoard({
+    id: PILOT_DAILY_BOARD_ID,
+    title: "Alltag",
+    locale: PILOT_LOCALE,
+    columns: PILOT_GRID.columns,
+    rows: PILOT_GRID.rows,
+    tiles: PILOT_DAILY_TILE_SEED.map((seed) => ({
+      label: seed.label,
+      ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
+      ...(artworkOf(seed) === undefined ? {} : { artwork: artworkOf(seed) as ArtworkRef }),
+      position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
+    })),
+  });
+}
+
 export function createPilotBoards(): Board[] {
-  return [createPilotBoard(), createPilotChoiceBoard()];
+  return [createPilotBoard(), createPilotChoiceBoard(), createPilotDailyBoard()];
 }
 
 /** The starter routines of the pilot, in de-AT (EDU-04). */
@@ -219,6 +263,7 @@ export function createStarterRoutines(): Routine[] {
           ? {}
           : { artwork: { id: variantId(step.conceptId, "fill"), version: ARTWORK_VERSION } }),
       })),
+      ...(seed.status === undefined ? {} : { status: seed.status }),
     }),
   );
 }

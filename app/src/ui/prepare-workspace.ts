@@ -13,10 +13,11 @@ import { TEMPLATES } from "../routines/library.js";
 import { createCellEditor } from "./cell-editor-view.js";
 import type { CellEditor } from "./cell-editor-view.js";
 import { createEditorController } from "./editor-controller.js";
-import { renderPrintArea, renderSteps, renderTemplates } from "./editor-view.js";
+import { renderPrintArea, renderSteps, renderTemplates, stateLabel } from "./editor-view.js";
 import { drawPrintPreview } from "./print-view.js";
 import { renderSymbolResults } from "./symbol-search.js";
 import { symbolStyleOf } from "./symbol-settings.js";
+import { text } from "./texts.js";
 import { printLanguageWarning } from "./print-language.js";
 import type { Routine } from "../core/types.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
@@ -55,6 +56,8 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
   const printWarning = element<HTMLParagraphElement>("print-warning");
   const symbolSearch = element<HTMLInputElement>("symbol-search");
   const symbolResults = element<HTMLUListElement>("symbol-results");
+  const routineState = element<HTMLParagraphElement>("routine-state");
+  const activateButton = element<HTMLButtonElement>("activate-routine");
 
   const editor = createEditorController({
     state: () => deps.state(),
@@ -79,12 +82,35 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
 
   /** Draws the list of the routines and the hint of the template library. */
   function drawTemplates(): void {
-    renderTemplates(templateSelect, deps.state().routines, (routineId) => {
-      deps.selectRoutine(routineId);
-      draw();
-    });
+    renderTemplates(
+      templateSelect,
+      deps.state().routines,
+      (routineId) => {
+        deps.selectRoutine(routineId);
+        draw();
+      },
+      deps.state().preferences.locale,
+    );
     const template = TEMPLATES.find((entry) => entry.id === templateLibrary.value);
     templateHint.textContent = template?.description ?? "";
+  }
+
+  /**
+   * Draws the state of the routine that is worked on (EDU-04).
+   *
+   * The state is named in the interface language, so the person sees
+   * whether the copy is a draft or the one in use.
+   */
+  function drawRoutineState(): void {
+    const routine = selectedRoutine();
+    const locale = deps.state().preferences.locale;
+    if (routine === null) {
+      routineState.textContent = "";
+      activateButton.disabled = true;
+      return;
+    }
+    routineState.textContent = text("routine.state", locale) + ": " + stateLabel(routine, locale);
+    activateButton.disabled = routine.status === "active";
   }
 
   /** Draws the steps of the routine that is worked on. */
@@ -141,6 +167,7 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
   function wire(): void {
     element<HTMLButtonElement>("copy-template").addEventListener("click", editor.copyRoutine);
     element<HTMLButtonElement>("delete-routine").addEventListener("click", editor.deleteRoutine);
+    activateButton.addEventListener("click", editor.activateSelectedRoutine);
     element<HTMLButtonElement>("add-step").addEventListener("click", editor.addStepText);
     element<HTMLButtonElement>("load-template").addEventListener("click", () => {
       editor.loadTemplate(templateLibrary.value);
@@ -175,6 +202,7 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
   /** Draws everything of the workspace again. */
   function draw(): void {
     drawTemplates();
+    drawRoutineState();
     drawSteps();
     cells.draw();
     drawPrint();

@@ -12,7 +12,7 @@
  */
 
 import { CORE_UTTERANCES } from "./types.js";
-import type { AppState, ArtworkRef, Board, CoreUtterance, Locale, Tile } from "./types.js";
+import type { AppState, ArtworkRef, Board, CoreUtterance, Lifecycle, Locale, Tile } from "./types.js";
 
 /** Raised when a board operation is not allowed by the domain rules. */
 export class BoardError extends Error {
@@ -45,6 +45,8 @@ export interface BoardInit {
   columns: number;
   rows: number;
   tiles?: TileDraft[];
+  /** The state of the board; a new board is in use (EDU-04). */
+  status?: Lifecycle;
 }
 
 /**
@@ -156,6 +158,8 @@ export function createBoard(init: BoardInit): Board {
     rows: init.rows,
     tiles: [],
     revision: 0,
+    // A board that exists is in use; a copy starts as a draft (EDU-04).
+    status: init.status ?? "active",
   };
   for (const draft of init.tiles ?? []) {
     board = placeTile(board, draft);
@@ -208,6 +212,9 @@ export function replaceTile(board: Board, tileId: string, draft: TileDraft): Boa
   if (label === "") {
     throw new BoardError("a tile needs a label");
   }
+  // A cell keeps the board it opens: a change of the text or a new symbol
+  // never removes the way into another board (COM-02, COM-05).
+  const destination = draft.destinationBoardId ?? tile.destinationBoardId;
   const replacement: Tile = {
     id: tile.id,
     label,
@@ -215,9 +222,7 @@ export function replaceTile(board: Board, tileId: string, draft: TileDraft): Boa
     position: { row: tile.position.row, column: tile.position.column },
     ...(tile.hidden === undefined ? {} : { hidden: tile.hidden }),
     ...(draft.artwork === undefined ? {} : { artwork: draft.artwork }),
-    ...(draft.destinationBoardId === undefined
-      ? {}
-      : { destinationBoardId: draft.destinationBoardId }),
+    ...(destination === undefined ? {} : { destinationBoardId: destination }),
   };
   return {
     ...board,
