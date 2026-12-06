@@ -35,6 +35,7 @@ import { quietChecks } from "./checks-quiet.mjs";
 import { exchangeChecks } from "./checks-exchange.mjs";
 import { obzChecks } from "./checks-obz.mjs";
 import { obfExportChecks } from "./checks-obf-export.mjs";
+import { keyboardChecks } from "./checks-keyboard.mjs";
 import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
@@ -113,6 +114,7 @@ async function main() {
       ...exchangeChecks(),
       ...obzChecks(),
       ...obfExportChecks(),
+      ...keyboardChecks(),
       // The preview checks come last: they change the editor and must not
       // disturb the order of the other checks.
       ...previewChecks(),

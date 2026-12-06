@@ -107,6 +107,7 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
     keepButton,
     replaceButton,
     cancelButton,
+    importInput,
   });
   const docx = createDocxActions(deps);
   const packages = createPackageActions(deps);

@@ -27,6 +27,8 @@ export interface BackupElements {
   keepButton: HTMLButtonElement;
   replaceButton: HTMLButtonElement;
   cancelButton: HTMLButtonElement;
+  /** The file input that opened the bar, so that the focus can go back to it. */
+  importInput: HTMLInputElement;
 }
 
 /** The backup that waits for the decision of the person. */
@@ -115,6 +117,9 @@ function decide(context: BackupContext, decision: RestoreDecision): void {
   const backup = context.pending;
   context.pending = null;
   context.elements.decisionBar.hidden = true;
+  // The focus goes back to the control that opened the bar, so that it is
+  // not lost when the bar disappears (ACC-01).
+  context.elements.importInput.focus();
   if (backup === null || decision === "cancel") {
     context.report("Import abgebrochen. Es wurde nichts verändert.");
     return;
@@ -140,6 +145,21 @@ function wireDecisionButtons(context: BackupContext): void {
   context.elements.keepButton.addEventListener("click", () => decide(context, "keep-existing"));
   context.elements.replaceButton.addEventListener("click", () => decide(context, "replace"));
   context.elements.cancelButton.addEventListener("click", () => decide(context, "cancel"));
+  // The escape key closes the bar. The listener stands in the phase before
+  // the target, so that the shortcut of the application does not run at
+  // the same time: the bar closes and nothing else changes (ACC-01).
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || context.elements.decisionBar.hidden) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      decide(context, "cancel");
+    },
+    true,
+  );
 }
 
 /**

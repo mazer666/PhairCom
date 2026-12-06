@@ -8,11 +8,11 @@ The evidence references point to the [evidence records](EVIDENCE-RECORDS.md) and
 
 | Access path | Status | Evidence or reason |
 | --- | --- | --- |
-| Keyboard | verified | EV-04: focus order, Enter activation and the visible focus of the browser checks in Chrome for Testing 159.0.8154.6 |
+| Keyboard | verified | EV-04: focus order, Enter activation and the visible focus of the browser checks in Chrome for Testing 159.0.8154.6; EV-40: the file input, the confirmation bar and the two export buttons of the import and the export of wave 21 are reached and used with the keyboard only |
 | Pointer | verified | EV-04: every check drives the board with the pointer or with the keyboard |
 | Touch | promised | Native buttons of at least 44 CSS pixels (EV-04); no run on a touch device |
-| Screen reader | promised | The board announces its visible cells and the focused cell with its position (EV-04 checks the text); no run with VoiceOver, NVDA, Narrator or Orca |
-| Magnification (200 percent root text) | promised | The layout rule is implemented and checked in the code; no browser run at 200 percent root text |
+| Screen reader | promised | The board announces its visible cells and the focused cell with its position (EV-04 checks the text); no run with VoiceOver, NVDA, Narrator or Orca; the import and the export of wave 21 are not covered by a run either (EV-40) |
+| Magnification (200 percent root text) | promised | The layout rule is implemented and checked in the code; no browser run at 200 percent root text; the import and the export of wave 21 are not covered by a run either (EV-40) |
 | Switch and gaze control | not implemented | Outside the scope of M1; no decision taken |
 
 ## Browser profile, mobile (M1)

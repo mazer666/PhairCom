@@ -52,6 +52,9 @@ export function createObzImportView(deps: WorkspaceDeps): ObzImportView {
   function close(): void {
     pending = null;
     decisionBar.hidden = true;
+    // The focus goes back to the control that opened the import, so that it
+    // is not lost when the bar disappears (ACC-01).
+    input.focus();
   }
 
   /** Takes the boards of the plan over into the state. */
@@ -101,6 +104,22 @@ export function createObzImportView(deps: WorkspaceDeps): ObzImportView {
   });
   acceptButton.addEventListener("click", accept);
   cancelButton.addEventListener("click", cancel);
+  // The escape key closes the bar. The listener stands in the phase before
+  // the target, so the shortcut of the application does not clear the
+  // sentence bar at the same time: the bar closes and nothing else changes
+  // (ACC-01).
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || decisionBar.hidden) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    },
+    true,
+  );
 
   return { importObzFile };
 }
