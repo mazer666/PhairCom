@@ -66,6 +66,9 @@ if len(commit) != 40 or any(character not in "0123456789abcdef" for character in
         "The published commit is unknown. Run this in the repository or pass --commit."
     )
 day = git("show", "-s", "--format=%cs", commit)
+if len(day) == 10 and day[4] == "-" and day[7] == "-":
+    # The date is shown the way a German reader expects it.
+    day = day[8:10] + "." + day[5:7] + "." + day[0:4]
 
 # The commit that is published is written into the bundle and named on the
 # page, so the public demo always shows the state of the development.
