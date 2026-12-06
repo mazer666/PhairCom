@@ -124,6 +124,10 @@ is described in [OBF-OBZ-IMPORT.md](OBF-OBZ-IMPORT.md). It uses the same
 profile and the same field names as this document, so that a round trip
 compares field by field.
 
+## The writer inside the application
+
+The writer that takes a board of the application into an OBF file or an OBZ package is described in [OBF-OBZ-EXPORT.md](OBF-OBZ-EXPORT.md). It uses the same profile and the same field names as this document.
+
 ## Evidence and open points
 
 * The mapping is implemented in `scripts/independent` and checked by

@@ -17,4 +17,6 @@
 - The interoperability matrix and the version and provenance trails of the exchange are published, and the platform matrix names the evidence state of every target.
 - The routine library and the local storage are split into small modules; the behaviour is proven unchanged by a differential comparison of the code before and after.
 - The decisions that belong to the owner are collected in one list with what they block and where the preparation lies.
+- The application writes a board as an OBF file and as an OBZ package: the notice names the file and every field that the format cannot carry.
+- Every module of the application is below 300 lines and every function below 40 lines; the public API stayed the same.
 - No app release.

@@ -48,7 +48,8 @@ target of M1. The five app shells stay M3 (PLT-01).
 | `src/adapters/` | Browser adapters: local storage, speech, offline preparation. |
 | `src/ui/` | Board view, preparation workspace, cell editor, navigation, accessibility helpers, help, policies, file actions. |
 | `public/` | Service worker and web manifest of the offline preparation. |
-| `src/main.ts` | Wiring of the application. |
+| `src/main.ts` | Entry point of the application. |
+| `src/wiring/` | Wiring of the application: the shared context, the actions, the views, the routes, the shortcuts, the voice and the start of the program. |
 | `tests/` | Unit tests, one folder per area. |
 | `e2e/` | Browser checks. |
 

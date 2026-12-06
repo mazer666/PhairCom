@@ -203,6 +203,7 @@ by the browser checks of the import.
 | Revision, status and the native fields | nothing | the revision, the status and the id of a native cell are reported as fields that cannot be carried | green | the report of the unsupported fields; the browser check names the fields before anything is written |
 | The decision of the person | the import happens only after the person has seen the report; cancelling is always possible and changes nothing | a package that is refused is not tried again on its own | green | `app/src/ui/obz-import-view.ts`; the browser check `INT-02 · a package of the profile is read and the lost fields are named` |
 | The exchange with a second, foreign application | nothing | the reader was written by this project, so it is no proof of the interoperability with another application | **NOT RUN** | section 7 names what a second, foreign application would still have to prove |
+| The export of the same profile from the application | the board is written as an OBF file with its pictures and as an OBZ package with the boards it opens; the notice names the file and every field that the format cannot carry | the revision, the status, the locale and the id of a native cell do not travel; the pictures of the symbols are SVG out of the drawing of the installation and are not taken into the symbol collection by the reader | green | `app/tests/exchange/obf-export.test.ts`; the browser checks of `app/e2e/checks-obf-export.mjs`; the test `tests/test_obf_roundtrip.py`, class `AppExportTest`, which reads the written file with the independent program and names only the losses `revision` and `status` |
 
 ## 7. What a second, foreign application would still have to prove
 
@@ -278,11 +279,11 @@ All commands were run in this working copy on 6 December 2026.
 
 | Command | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests` | 61 tests, 0 failures (`tests/test_obf_roundtrip.py` alone: 18 tests, 0 failures) |
-| `cd app && npm run test:unit` | 436 tests, 0 failures, 0 skipped |
-| `cd app && npm run build` | build succeeded, `dist-app/index.html` 212.95 kB |
-| `cd app && npm run test:browser` | 72 checks, 0 failures, exit code 0 |
+| `python3 -m unittest discover -s tests` | 64 tests, 0 failures (`tests/test_obf_roundtrip.py` alone: 21 tests, 0 failures) |
+| `cd app && npm run test:unit` | 450 tests, 0 failures, 0 skipped |
+| `cd app && npm run build` | build succeeded, `dist-app/index.html` 221.77 kB |
+| `cd app && npm run test:browser` | 74 checks, 0 failures, exit code 0 |
 | `python3 -m scripts.independent to-obf / to-native / to-obz / compare` | the round trips of sections 2 to 5, including the two differences that the comparison named for the empty speech text and for the losses `revision` and `status` |
 | `python3 -m scripts.independent inspect` | the content of the written containers, used for the counts of pages, buttons and symbols |
 | `cd app && npm run test:unit -- app/tests/exchange/obf.test.ts` | the reader of the application: the mapping, the report of the unsupported fields and every refusal reason |
-| the browser checks `INT-02` and `INT-03` of `app/e2e/checks-obz.mjs` | the import path of the application: the package is read, the lost fields are named, the cancel changes nothing, a file that is not a package is refused |
+| the browser checks `INT-02` and `INT-03` of `app/e2e/checks-obz.mjs` and the checks of `app/e2e/checks-obf-export.mjs` | the import path of the application: the package is read, the lost fields are named, the cancel changes nothing, a file that is not a package is refused |

@@ -42,11 +42,15 @@ The values of a machine without the load of a classroom are not a promise for a 
 
 The reader of the OBF and OBZ packages came with the import of wave 21. It adds 22 KiB to the bundle: the ZIP container, the decoder of the format and the mapping of the documents. The measurement of wave 21 found 211.96 KiB against the limit of 200 KiB, and the budget gate failed with that result - the gate did its job. The limit was raised to 230 KiB (D-041) with the same headroom of about eight percent that the limit of 200 KiB had over the bundle of wave 17 (183.5 KiB). The raise is a decision of this project and it is written down as such; it is not a silent change of the goal.
 
+## 4. The writer of the same profile (wave 21)
+
+The writer of the OBF and OBZ packages came with the export of wave 21 and added about 10 KiB: the document model of the profile, the picture of a symbol and the container. The measurement of the wave found 221.59 KiB against the limit of 230 KiB. The headroom is now about four percent, so the next feature that needs space needs a new decision (D-041) or a smaller build - the reader and the writer of the profile could move into a file of their own that is loaded when a package is read or written.
+
 The measurement of wave 21 after the change:
 
 | Budget | Measured | Limit | State |
 | --- | --- | --- | --- |
-| `bundle-size` | 211.96 KiB | 230 KiB | kept |
+| `bundle-size` | 211.96 KiB | 230 KiB | kept, before the export of wave 21 |
 | `time-to-first-visible-field` | 190 ms | 1000 ms | kept |
 | `time-to-first-possible-input` | 213 ms | 1500 ms | kept |
 | `visible-feedback-latency` | 24 ms | 300 ms | kept |

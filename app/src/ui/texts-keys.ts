@@ -173,6 +173,10 @@ export const TEXT_KEYS = [
   "label.cellSymbol", "label.cellVisibility", "label.cellPosition", "value.visible", "value.hidden",
   // The import of an OBF or OBZ package (INT-02, INT-03).
   "obz.import.file", "obz.import.title", "obz.import.accept", "obz.import.cancel", "obz.import.report",
+  "button.exportObf",
+  "button.exportObz",
+  "obf.export.done",
+  "obf.export.lost",
 ] as const;
 
 /** One key of the interface text catalogue. */

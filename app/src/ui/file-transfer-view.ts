@@ -26,6 +26,8 @@ import { createPackageActions } from "./file-transfer-package.js";
 import type { PackageActions } from "./file-transfer-package.js";
 import { createResetActions } from "./file-transfer-reset.js";
 import type { ResetActions } from "./file-transfer-reset.js";
+import { exportObfFile, exportObzFile } from "./obf-export.js";
+import type { ObfExportDeps } from "./obf-export.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -44,6 +46,10 @@ export interface FileTransferActions {
   exportDocx(): Promise<void>;
   /** Writes the board as a package (INT-01). */
   exportPackage(): void;
+  /** Writes the board as an OBF file (INT-02). */
+  exportObf(): void;
+  /** Writes the board as an OBZ package (INT-02). */
+  exportObz(): void;
   /** Reads a backup and asks what should happen (LOC-02). */
   importBackupFile(file: File): Promise<void>;
   /** Reads a package of a board or a routine (INT-01, INT-03). */
@@ -75,6 +81,26 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
   const importInput = element<HTMLInputElement>("import-backup");
   const packageInput = element<HTMLInputElement>("import-package");
 
+  /** Writes the board as an OBF file (INT-02). */
+  function exportObf(): void {
+    exportObfFile(obfDeps());
+  }
+
+  /** Writes the board as an OBZ package (INT-02). */
+  function exportObz(): void {
+    exportObzFile(obfDeps());
+  }
+
+  /** The needs of the export of a board as an OBF file or an OBZ package. */
+  function obfDeps(): ObfExportDeps {
+    return {
+      boards: () => deps.state().boards,
+      currentBoard: () => deps.currentBoard(),
+      locale: () => deps.state().preferences.locale,
+      notify: (message: string) => deps.notify(message),
+    };
+  }
+
   const backup = createBackupActions(deps, {
     decisionBar,
     decisionText,
@@ -86,13 +112,15 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
   const packages = createPackageActions(deps);
   const reset = createResetActions(deps);
 
-  wireButtons(backup, docx, packages, reset);
+  wireButtons(backup, docx, packages, reset, exportObf, exportObz);
   wireFileInputs(importInput, packageInput, backup, packages);
 
   const actions: FileTransferActions = {
     exportBackup: backup.exportBackup,
     exportDocx: docx.exportDocx,
     exportPackage: packages.exportPackage,
+    exportObf,
+    exportObz,
     importBackupFile: backup.importBackupFile,
     importPackageFile: packages.importPackageFile,
     resetApp: reset.resetApp,
@@ -106,12 +134,16 @@ function wireButtons(
   docx: DocxActions,
   packages: PackageActions,
   reset: ResetActions,
+  exportObf: () => void,
+  exportObz: () => void,
 ): void {
   element<HTMLButtonElement>("export-backup").addEventListener("click", backup.exportBackup);
   element<HTMLButtonElement>("export-docx").addEventListener("click", () => {
     void docx.exportDocx();
   });
   element<HTMLButtonElement>("export-package").addEventListener("click", packages.exportPackage);
+  element<HTMLButtonElement>("export-obf").addEventListener("click", exportObf);
+  element<HTMLButtonElement>("export-obz").addEventListener("click", exportObz);
   element<HTMLButtonElement>("reset-app").addEventListener("click", reset.resetApp);
 }
 

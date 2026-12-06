@@ -465,6 +465,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The bundle of the application grew by 22 KiB through the reader and crossed the budget of 200 KiB. The budget gate caught it with the measurement of 211.96 KiB; the limit was raised with a decision (D-041) instead of being moved silently |
 | Evidence | `npm run test:unit` and `npm run test:browser` in `app/`, the reader `app/src/exchange/obf/`, the confirmation `app/src/ui/obz-import-preview.ts`, the wiring `app/src/ui/obz-import-view.ts`, the checks `app/e2e/checks-obz.mjs`, the matrix `docs/05-quality/INTEROPERABILITY-MATRIX.md` |
 
+### EV-38 · The export of a board as an OBF file and as an OBZ package (wave 21)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 21 commit, not yet created (working tree of wave 21) |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device |
+| Test case | The export of the board as an OBF file and as an OBZ package, the notice that names the file and the fields that the format cannot carry, the read-back of the written file with the reader of the application and with the independent program of the repository |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build` and `npm run test:browser` in `app/`, the working tree of wave 21 |
+| Expected result | The application writes the board with the profile of the project; the round trip through its own reader keeps the board, the grid, the cells, the labels, the speech texts, the symbol ids and the positions; the independent program reads the written file and names only the fields that the format cannot carry (revision and status) |
+| Observed result | 450 unit tests with 0 failures, of them 14 new for the writer, the picture of a symbol and the container; the browser suite runs 74 checks, 74 passed, among them the two new checks of the export; the documentation suite runs 64 tests without a failure; the independent program reads the written OBF file with one board, 16 cells and 15 symbols and the written OBZ package with the three boards of the pilot, and the comparison names only the losses `revision` and `status` |
+| Defects found | None in the export itself; the bundle grew by about 10 KiB through the writer and the measurement of 221.59 KiB leaves about four percent of headroom under the limit of 230 KiB, which is named in the performance budgets as the next decision |
+| Evidence | `npm run test:unit` and `npm run test:browser` in `app/`, the writer `app/src/exchange/obf/`, the interface `app/src/ui/obf-export.ts`, the checks `app/e2e/checks-obf-export.mjs`, the test `tests/test_obf_roundtrip.py` (class `AppExportTest`), the document `docs/02-architecture/OBF-OBZ-EXPORT.md` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

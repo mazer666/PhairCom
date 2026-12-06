@@ -15,6 +15,13 @@
  * - "report.ts" names the fields that the profile cannot carry.
  * - "import.ts" prepares and carries out the import.
  * - "preview.ts" builds the text of the confirmation bar.
+ *
+ * The writer of the same profile lives here as well:
+ * - "write.ts" takes the board of the application into the document model.
+ * - "pictures.ts" builds the picture of a symbol.
+ * - "container.ts" writes the metadata document and the ZIP container.
+ * - "export.ts" gives back the file and the report of the fields that the
+ *   format cannot carry; "export-report.ts" names those fields.
  */
 
 export {
@@ -36,6 +43,31 @@ export {
 } from "./picture.js";
 export type { PictureCheck } from "./picture.js";
 export { readMetadata } from "./document.js";
+export { containerBytes, metadataBytes, metadataObject } from "./container.js";
+export type { ContainerEntry } from "./container.js";
+export { obfFileName, obzFileName, writeObzFile, writeObfFile } from "./export.js";
+export type { ObfExportFile, ObfExportOptions } from "./export.js";
+export {
+  addExportUnsupported,
+  buildExportReport,
+  exportUnsupportedMessage,
+  exportUnsupportedMessageEn,
+} from "./export-report.js";
+export type { ExportReportInput } from "./export-report.js";
+export { pictureOfArtwork } from "./pictures.js";
+export {
+  artworkRefs,
+  boardToDocument,
+  buttonOf,
+  documentNameOf,
+  OBF_GENERATOR,
+  OBF_PICTURE_TYPE,
+  packageBoards,
+  pageOf,
+  symbolFileName,
+  symbolsOf,
+} from "./write.js";
+export type { ObfWriteOptions } from "./write.js";
 export type {
   MetadataFailureCode,
   MetadataResult,

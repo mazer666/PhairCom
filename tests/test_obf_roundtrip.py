@@ -246,5 +246,61 @@ class BrowserPackageTest(unittest.TestCase):
         self.assertGreaterEqual(len(board["tiles"]), 1)
 
 
+class AppExportTest(unittest.TestCase):
+    """The file that the application has written is read by this program.
+
+    The files come from the browser check of the export, so the format of
+    the file is the format of the application and not a description of it.
+    The test is skipped when the browser check has not run.
+    """
+
+    def test_the_obf_file_of_the_browser_check_is_read(self):
+        files = sorted(BUILD_FOLDER.glob("*.obf")) if BUILD_FOLDER.is_dir() else []
+        if not files:
+            self.skipTest("no OBF file of the browser check is present (npm run test:browser was not run)")
+        package = read_obf(files[0])
+        boards = package_to_boards(package)
+        self.assertEqual(len(boards), 1)
+        board = boards[0]
+        self.assertEqual(board["id"], "board.pilot.start")
+        self.assertEqual(board["title"], "Start")
+        self.assertEqual(board["locale"], "de-AT")
+        self.assertEqual((board["columns"], board["rows"]), (4, 4))
+        self.assertEqual(len(board["tiles"]), 16)
+        first = board["tiles"][0]
+        self.assertEqual(first["label"], "Nein")
+        self.assertEqual(first["speechText"], "Nein")
+        self.assertEqual(first["position"], {"row": 0, "column": 0})
+        self.assertEqual(first["artwork"]["id"], "art.phaircom.cross.nein.fill")
+        self.assertEqual(len(package.images), 15)
+
+    def test_the_obz_package_of_the_browser_check_holds_the_navigation(self):
+        files = sorted(BUILD_FOLDER.glob("*.obz")) if BUILD_FOLDER.is_dir() else []
+        if not files:
+            self.skipTest("no OBZ file of the browser check is present (npm run test:browser was not run)")
+        package = read_obz(files[0])
+        boards = package_to_boards(package)
+        self.assertEqual(len(boards), 3)
+        ids = sorted(board["id"] for board in boards)
+        self.assertEqual(ids, ["board.pilot.alltag", "board.pilot.auswahl", "board.pilot.start"])
+        start = next(board for board in boards if board["id"] == "board.pilot.start")
+        targets = [tile.get("destinationBoardId") for tile in start["tiles"]]
+        self.assertIn("board.pilot.auswahl", targets)
+
+    def test_the_round_trip_of_the_written_file_keeps_the_board(self):
+        files = sorted(BUILD_FOLDER.glob("*.obf")) if BUILD_FOLDER.is_dir() else []
+        packages = sorted(BUILD_FOLDER.glob("*.phy")) if BUILD_FOLDER.is_dir() else []
+        if not files or not packages:
+            self.skipTest("no file of the browser check is present (npm run test:browser was not run)")
+        written = package_to_boards(read_obf(files[0]))[0]
+        original = board_of(packages[0])
+        self.assertEqual(compare_boards(original, written), [])
+        losses = compare_boards(original, written, include_losses=True)
+        self.assertTrue(
+            all("revision" in name or "status" in name for name in losses),
+            f"only the fields that the format cannot carry differ: {losses}",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
