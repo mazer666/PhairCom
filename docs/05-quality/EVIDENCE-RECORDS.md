@@ -400,6 +400,32 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The first drawings of the pilot board were weak: the pointing hand was an unreadable blob, the two thumbs read as shapeless masses and the figure of "Ich möchte" read as a robot. All three were redrawn: the hand points with a finger, the thumbs are fists with the thumb up and down and separated fingers, and the figure has sloped shoulders and a narrow trunk |
 | Evidence | `npm run test:unit`, `npm run test:browser` and `npm run build` in `app/`, `python3 scripts/build-symbol-sheet.py --png --out <file>`, the drawings `app/src/symbols/geometry/line-art.ts`, `app/src/symbols/geometry/line-art-situations.ts` and `app/src/symbols/geometry/line-parts.ts` |
 
+### EV-33 · The performance budgets of the browser profile (wave 20)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 20 commit, not yet created (working tree of wave 20) |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device; the reference system of the project |
+| Test case | The five budgets of the browser profile against the built bundle of the wave 20 working tree |
+| Conditions | `npm run build` and `node scripts/measure-performance.mjs` in `app/`, the build of the wave 20 working tree |
+| Expected result | Every budget of the profile is kept: bundle at most 200 KiB, first visible field at most 1000 ms, first possible input at most 1500 ms, visible feedback at most 300 ms, local data at most 64 KiB |
+| Observed result | Bundle 183.46 KiB, first visible field 198 ms, first possible input 210 ms, visible feedback 12 ms, local data 23.18 KiB; five of five budgets kept, the script ends with the exit code 0 and the report is written to `app/build/performance-report.json` |
+| Defects found | The check of the requirement views failed after the new requirement was registered, because the generated views carried the old code trace; the views were generated again and the gate is green |
+| Evidence | `node scripts/measure-performance.mjs` in `app/`, the budgets `app/src/core/performance-budgets.ts`, the report `app/build/performance-report.json`, the document `docs/05-quality/PERFORMANCE-BUDGETS.md` |
+
+### EV-34 · The independent reader for OBF and OBZ (wave 20)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 20 commit, not yet created (working tree of wave 20) |
+| System and device | Python 3 on Linux, no assistive technology, no device; the reference system of the project |
+| Test case | The round trip native package → OBF → native package and native package → OBZ → native package against a package that the application has written itself |
+| Conditions | `python3 -m unittest discover -s tests` in the repository root, the working tree of wave 20; the browser check `INT-01 · the exported package is placed for the independent reader` with the built bundle |
+| Expected result | The independent program reads and writes the native package, OBF and OBZ without a part of the application and without the network; the round trip keeps the board, the grid, the fields, the labels, the speech texts, the symbol ids and the positions; a package with active content stays refused |
+| Observed result | 47 tests without a failure, of them 18 for the round trip; the browser suite runs 68 checks, of them the new check `INT-01 · the exported package is placed for the independent reader` and `SEC-01 · a package with active content is refused and the board stays`; the round trip keeps the content of the board, the ids of the symbols, the labels, the speech texts and the positions |
+| Defects found | The requirement views carried an old code trace after the new requirement was registered; they were generated again |
+| Evidence | `python3 -m unittest tests.test_obf_roundtrip`, the program `scripts/independent/`, the mapping `docs/02-architecture/OBF-OBZ-MAPPING.md`, the browser check `app/e2e/checks-exchange.mjs` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

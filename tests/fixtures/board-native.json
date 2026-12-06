@@ -1,0 +1,217 @@
+{
+  "format": "phaircom.native",
+  "version": 1,
+  "kind": "board",
+  "payload": {
+    "id": "board.pilot.start",
+    "title": "Start",
+    "locale": "de-AT",
+    "columns": 4,
+    "rows": 4,
+    "tiles": [
+      {
+        "id": "K-01",
+        "label": "Nein",
+        "speechText": "Nein",
+        "position": {
+          "row": 0,
+          "column": 0
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.nein.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-02",
+        "label": "Stopp",
+        "speechText": "Stopp",
+        "position": {
+          "row": 0,
+          "column": 1
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.stopp.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-03",
+        "label": "Hilfe",
+        "speechText": "Hilfe",
+        "position": {
+          "row": 0,
+          "column": 2
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.hilfe.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-04",
+        "label": "Pause",
+        "speechText": "Pause",
+        "position": {
+          "row": 0,
+          "column": 3
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.pause.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-05",
+        "label": "Ja",
+        "speechText": "Ja",
+        "position": {
+          "row": 1,
+          "column": 0
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.ja.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-06",
+        "label": "Danke",
+        "speechText": "Danke",
+        "position": {
+          "row": 1,
+          "column": 1
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.danke.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-07",
+        "label": "Bitte",
+        "speechText": "Bitte",
+        "position": {
+          "row": 1,
+          "column": 2
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.bitte.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-08",
+        "label": "Ich will",
+        "speechText": "Ich will",
+        "position": {
+          "row": 1,
+          "column": 3
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.ich-will.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-09",
+        "label": "Ich möchte",
+        "speechText": "Ich möchte",
+        "position": {
+          "row": 2,
+          "column": 0
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.ich-moechte.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-10",
+        "label": "Kann ich?",
+        "speechText": "Kann ich?",
+        "position": {
+          "row": 2,
+          "column": 1
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.kann-ich.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-11",
+        "label": "Ich finde das gut",
+        "speechText": "Ich finde das gut",
+        "position": {
+          "row": 2,
+          "column": 2
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.gut.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-12",
+        "label": "Das gefällt mir nicht",
+        "speechText": "Das gefällt mir nicht",
+        "position": {
+          "row": 2,
+          "column": 3
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.nicht-gut.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-13",
+        "label": "Ich meine das anders",
+        "speechText": "Ich meine das anders",
+        "position": {
+          "row": 3,
+          "column": 0
+        }
+      },
+      {
+        "id": "K-14",
+        "label": "Auswahl",
+        "speechText": "Auswahl",
+        "position": {
+          "row": 3,
+          "column": 1
+        },
+        "destinationBoardId": "board.pilot.auswahl"
+      },
+      {
+        "id": "K-15",
+        "label": "Noch einmal",
+        "speechText": "Noch einmal",
+        "position": {
+          "row": 3,
+          "column": 2
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.noch-einmal.fill",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "K-16",
+        "label": "Fertig",
+        "speechText": "Fertig",
+        "position": {
+          "row": 3,
+          "column": 3
+        },
+        "artwork": {
+          "id": "art.phaircom.cross.fertig.fill",
+          "version": "2.0.0"
+        }
+      }
+    ],
+    "revision": 0,
+    "status": "active"
+  }
+}

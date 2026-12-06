@@ -31,6 +31,7 @@ import { templateChecks } from "./checks-templates.mjs";
 import { layoutChecks } from "./checks-layout.mjs";
 import { updateChecks } from "./checks-update.mjs";
 import { quietChecks } from "./checks-quiet.mjs";
+import { exchangeChecks } from "./checks-exchange.mjs";
 import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
@@ -106,6 +107,7 @@ async function main() {
       ...layoutChecks(),
       ...updateChecks(),
       ...quietChecks(),
+      ...exchangeChecks(),
     ]) {
       try {
         // The details of the editor wait until they are asked for; a check
