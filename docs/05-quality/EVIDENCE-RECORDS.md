@@ -426,6 +426,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The requirement views carried an old code trace after the new requirement was registered; they were generated again |
 | Evidence | `python3 -m unittest tests.test_obf_roundtrip`, the program `scripts/independent/`, the mapping `docs/02-architecture/OBF-OBZ-MAPPING.md`, the browser check `app/e2e/checks-exchange.mjs` |
 
+### EV-35 · The change preview of the editor (wave 21)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 21 commit, not yet created (working tree of wave 21) |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device |
+| Test case | The change preview of the cell editor: the text of a field, the visibility and the removal of a field, and the undo that takes the change back |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build` and `npm run test:browser` in `app/`, the working tree of wave 21 |
+| Expected result | The editor names every planned change before it is written: the change, the fields it touches with the value before and after, what stays the same, the button that writes the change and the way back; a change that changes nothing stays empty |
+| Observed result | 389 unit tests with 0 failures, of them 11 new for the rules of the preview; the typecheck without a finding; the build with 190 660 bytes; the browser suite runs 70 checks, 70 passed, among them `EDU-01 · the preview names the change before it is written` and `EDU-01 · the preview names the visibility and the removal of a cell` |
+| Defects found | The check of an invalid package read the notice without waiting for it, so the message sometimes came too late. The check now waits for the notice; the defect was found by the agent that built the preview and closed with it |
+| Evidence | `npm run test:unit` and `npm run test:browser` in `app/`, the rules `app/src/ui/change-preview.ts`, the view `app/src/ui/cell-preview-view.ts`, the checks `app/e2e/checks-preview.mjs` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

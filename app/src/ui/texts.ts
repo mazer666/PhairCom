@@ -178,6 +178,11 @@ export const TEXT_KEYS = [
   "update.apply",
   "update.export",
   "update.reset",
+  // The change preview (EDU-01): what changes, what stays and the next step.
+  "preview.title", "preview.none", "preview.unchanged", "preview.next", "preview.undo",
+  "preview.field", "preview.change.text", "preview.change.symbol", "preview.change.hide",
+  "preview.change.show", "preview.change.position", "preview.change.add", "preview.change.remove",
+  "label.cellSymbol", "label.cellVisibility", "label.cellPosition", "value.visible", "value.hidden",
 ] as const;
 
 /** One key of the interface text catalogue. */

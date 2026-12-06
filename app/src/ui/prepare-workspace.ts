@@ -193,6 +193,7 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
             cells.applySymbol(choice.concept.id);
           },
           symbolStyleOf(deps.state().preferences),
+          (concept) => cells.symbolPreview(concept.id),
         );
       }
     });

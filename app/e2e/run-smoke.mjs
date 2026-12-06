@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { boardChecks } from "./checks-board.mjs";
 import { editorChecks } from "./checks-editor.mjs";
+import { previewChecks } from "./checks-preview.mjs";
 import { languageChecks } from "./checks-language.mjs";
 import { symbolChecks } from "./checks-symbols.mjs";
 import { settingsChecks } from "./checks-settings.mjs";
@@ -108,6 +109,9 @@ async function main() {
       ...updateChecks(),
       ...quietChecks(),
       ...exchangeChecks(),
+      // The preview checks come last: they change the editor and must not
+      // disturb the order of the other checks.
+      ...previewChecks(),
     ]) {
       try {
         // The details of the editor wait until they are asked for; a check

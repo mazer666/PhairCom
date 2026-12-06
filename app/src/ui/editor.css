@@ -161,6 +161,43 @@
   flex: none;
 }
 
+/* The preview of a change stands above the buttons that write it. */
+.change-preview {
+  padding: var(--space-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.change-preview-title {
+  margin: 0 0 var(--space-2);
+  font-weight: 650;
+}
+
+.change-preview-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.change-preview-list li {
+  margin-bottom: var(--space-2);
+}
+
+.change-preview-list li:last-child {
+  margin-bottom: 0;
+}
+
+.change-preview-undo {
+  color: var(--ink-soft);
+}
+
+/* A symbol result names the change it would write. */
+.symbol-preview {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--font-meta);
+}
+
 /* The print preview is what reaches the paper. */
 .print-area {
   margin-top: var(--space-4);

@@ -44,6 +44,7 @@ export function renderSymbolResults(
   query: string,
   onChoose?: (choice: SymbolChoice) => void,
   style: ArtworkStyle = "fill",
+  describeChange?: (concept: Concept) => string | null,
 ): void {
   list.replaceChildren();
   const trimmed = query.trim();
@@ -66,6 +67,13 @@ export function renderSymbolResults(
     meta.className = "symbol-meta";
     meta.textContent = " · " + describe(concept);
     button.append(label, meta);
+    const preview = describeChange?.(concept);
+    if (preview !== undefined && preview !== null) {
+      const note = document.createElement("span");
+      note.className = "symbol-preview";
+      note.textContent = preview;
+      button.append(note);
+    }
     if (onChoose !== undefined) {
       button.addEventListener("click", () => onChoose({ concept }));
     }

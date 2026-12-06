@@ -11,4 +11,5 @@
 - The symbols are drawn again: all 48 motifs in a black line drawing with one stroke weight, organic curves and people as line figures. Both styles stay available and are named "Ruhige Farbflächen" and "Strichzeichnung"; the line drawing is the new default.
 - The browser profile gets performance budgets: the size of the bundle, the time to the first visible field, the time to the first possible input, the time until a change is visible and the size of the local data. The budgets are plain rules and the measurement is a script that fails when a budget is not kept.
 - The exchange with other programs takes its first step: an independent program outside the application reads and writes the native package, OBF and OBZ, and a round trip is compared field by field with a package the application has written itself. The container of the project is documented as a decision, because no normative published text for it was reachable.
+- The editor shows what changes before it changes: a planned change of a field is named in plain sentences, in German and in English, and a change that changes nothing stays empty.
 - No app release.

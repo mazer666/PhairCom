@@ -26,6 +26,11 @@ import { symbolStyleOf } from "./symbol-settings.js";
 import { downloadFile, exportBoardFile, importPackageText } from "./package-transfer.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
+/**
+ * The notice while a file is read; the reason follows a moment later (INT-03).
+ */
+const READING_NOTICE = "Die Datei wird gelesen und als JSON-Datei geprüft.";
+
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
   if (found === null) {
@@ -129,6 +134,7 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
  * has decided (LOC-02, INT-03).
  */
   async function importBackupFile(file: File): Promise<void> {
+    report(READING_NOTICE);
     const parsed = parseBackup(await file.text());
     if (!parsed.ok) {
       report(parsed.reason);
@@ -215,6 +221,7 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
       report(deps.refusalReason("import-package") ?? "Der Editor ist geschützt.");
       return;
     }
+    report(READING_NOTICE);
     const text = await file.text();
     const first = importPackageText(text, deps.state());
     if (!first.ok && first.hasErrors) {

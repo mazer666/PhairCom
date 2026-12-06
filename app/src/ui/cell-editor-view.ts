@@ -5,6 +5,10 @@
  * of a cell: the content, the visibility, the position, the removal and the
  * undo. Every change goes through the domain and is recorded in the history,
  * so the person can take it back (EDU-01).
+ *
+ * The list of the targets of a move lives in `ui/cell-target-view.ts` and
+ * the preview of the changes in `ui/cell-preview-view.ts`, so this module
+ * stays the place where the controls meet the actions.
  */
 
 import {
@@ -15,10 +19,13 @@ import {
   replaceBoardCell,
   showBoardCell,
 } from "./board-editor.js";
+import type { BoardEditResult } from "./board-editor.js";
+import { cellView, plannedChanges, renderCellPreview } from "./cell-preview-view.js";
+import { createSymbolEditor } from "./cell-symbol-view.js";
+import { chosenTarget, renderTargets, slotIdOf } from "./cell-target-view.js";
 import type { EditorAction } from "./access-policy.js";
 import { text } from "./texts.js";
-import { conceptOfVariant } from "../symbols/artwork.js";
-import type { AppState, Board, Tile } from "../core/types.js";
+import type { Tile } from "../core/types.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -29,9 +36,6 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
-/** The result of a change of the board editor. */
-type EditOutcome = { ok: true; state: AppState; label: string } | { ok: false; reason: string };
-
 /** What the application gets from the cell editor. */
 export interface CellEditor {
   /** Draws the editor again; the application calls it after every change. */
@@ -40,6 +44,8 @@ export interface CellEditor {
   applySymbol(conceptId: string): void;
   /** The concept of the symbol of the selected cell, or null (SYM-01). */
   selectedConcept(): string | null;
+  /** The preview of a symbol before it is written, or null (EDU-01). */
+  symbolPreview(conceptId: string): string | null;
 }
 
 /**
@@ -55,6 +61,17 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
   const cellTarget = element<HTMLSelectElement>("cell-target");
   const toggleCellButton = element<HTMLButtonElement>("toggle-cell");
   const undoButton = element<HTMLButtonElement>("undo-edit");
+  const previewTitleNode = element<HTMLParagraphElement>("change-preview-title");
+  const previewList = element<HTMLUListElement>("change-preview-list");
+
+  const symbols = createSymbolEditor({
+    state: () => deps.state(),
+    currentBoard: () => deps.currentBoard(),
+    selectedCell,
+    refuse,
+    applyEdit,
+    locale: () => deps.state().preferences.locale,
+  });
 
   function selectedCell(): Tile | null {
     const board = deps.currentBoard();
@@ -79,7 +96,7 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
   }
 
   /** Applies a change of the board and records it in the history. */
-  function applyEdit(change: () => EditOutcome): void {
+  function applyEdit(change: () => BoardEditResult): void {
     const before = deps.state();
     const result = change();
     if (!result.ok) {
@@ -116,51 +133,35 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
       locale,
     );
     undoButton.disabled = !deps.history().canUndo();
-    drawTargets(board, tile);
+    renderTargets(cellTarget, board);
+    drawPreview();
   }
 
   /**
-   * Fills the list of the free cells of the board.
+   * Draws the preview of the changes that the editor would write.
    *
-   * Only free cells are offered, because a cell that is occupied cannot be
-   * the target of a move (COM-02).
+   * The preview stands above the buttons and names the change before it
+   * happens (EDU-01).
    */
-  function drawTargets(board: Board | undefined, tile: Tile | null): void {
-    const previous = cellTarget.value;
-    cellTarget.replaceChildren();
-    if (board === undefined) {
-      return;
-    }
-    for (const position of freeCells(board, tile)) {
-      const option = document.createElement("option");
-      option.value = slotIdOf(board, position);
-      option.textContent = option.value;
-      cellTarget.append(option);
-    }
-    if (cellTarget.querySelector('[value="' + previous + '"]') !== null) {
-      cellTarget.value = previous;
-    }
-  }
-
-  /**
-   * The free cells of the board, in the order of the grid.
-   *
-   * The cell of the selected tile is not free: moving a cell onto its own
-   * place would change nothing, so it is not offered as a target (COM-02).
-   */
-  function freeCells(board: Board, _tile: Tile | null): { row: number; column: number }[] {
-    const free: { row: number; column: number }[] = [];
-    for (let row = 0; row < board.rows; row += 1) {
-      for (let column = 0; column < board.columns; column += 1) {
-        const occupied = board.tiles.some(
-          (entry) => entry.position.row === row && entry.position.column === column,
-        );
-        if (!occupied) {
-          free.push({ row, column });
-        }
-      }
-    }
-    return free;
+  function drawPreview(): void {
+    const locale = deps.state().preferences.locale;
+    const board = deps.currentBoard();
+    const tile = selectedCell();
+    const target = board === undefined ? null : chosenTarget(board, cellTarget.value);
+    renderCellPreview(
+      previewTitleNode,
+      previewList,
+      plannedChanges(
+        {
+          cell: tile === null || board === undefined ? null : cellView(deps.state(), tile),
+          label: cellLabel.value,
+          speechText: cellSpeech.value,
+          target: target === null || board === undefined ? null : slotIdOf(board, target),
+        },
+        locale,
+      ),
+      locale,
+    );
   }
 
   /** Writes the new content of the selected cell. */
@@ -208,7 +209,7 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
     if (board === undefined || tile === null) {
       return;
     }
-    const target = chosenTarget(board);
+    const target = chosenTarget(board, cellTarget.value);
     if (target === null) {
       deps.notify("Auf diesem Board gibt es keine freie Zelle.");
       return;
@@ -217,18 +218,6 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
       return;
     }
     applyEdit(() => moveBoardCell(deps.state(), board.id, tile.id, target));
-  }
-
-  /** The free cell that the person chose, or the first one. */
-  function chosenTarget(board: Board): { row: number; column: number } | null {
-    const free = freeCells(board, selectedCell());
-    const chosen = free.find((position) => slotIdOf(board, position) === cellTarget.value);
-    return chosen ?? free[0] ?? null;
-  }
-
-  /** The slot id of a position on the board. */
-  function slotIdOf(board: Board, position: { row: number; column: number }): string {
-    return "K-" + String(position.row * board.columns + position.column + 1).padStart(2, "0");
   }
 
   /** Removes the selected cell after a confirmation (EDU-04). */
@@ -264,39 +253,6 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
     );
   }
 
-  /**
-   * The concept of the symbol of the selected cell, or null when the cell
-   * has no symbol. The settings page uses it to save the picture (SYM-01).
-   */
-  function selectedConcept(): string | null {
-    const tile = selectedCell();
-    if (tile?.artwork === undefined) {
-      return null;
-    }
-    return conceptOfVariant(tile.artwork.id) ?? null;
-  }
-
-  /**
-   * Writes a symbol of the catalogue into the selected cell.
-   *
-   * The cell keeps its place and its id; only the picture and the text
-   * change, so a cell that a person knows stays where it was (EDU-01,
-   * COM-02). The change can be taken back like every other change.
-   */
-  function applySymbol(conceptId: string): void {
-    if (refuse("change-cell")) {
-      return;
-    }
-    const board = deps.currentBoard();
-    const tile = selectedCell();
-    if (board === undefined || tile === null) {
-      return;
-    }
-    applyEdit(() =>
-      replaceBoardCell(deps.state(), board.id, tile.id, { symbolId: conceptId }),
-    );
-  }
-
   /** Takes back the last change of the editor (EDU-01). */
   function undoEdit(): void {
     const result = deps.history().undo(deps.state());
@@ -316,10 +272,13 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
     element<HTMLButtonElement>("remove-cell").addEventListener("click", removeCell);
     element<HTMLButtonElement>("add-cell").addEventListener("click", addCell);
     element<HTMLButtonElement>("undo-edit").addEventListener("click", undoEdit);
+    cellSelect.addEventListener("change", draw);
+    cellLabel.addEventListener("input", drawPreview);
+    cellSpeech.addEventListener("input", drawPreview);
+    cellTarget.addEventListener("change", drawPreview);
   }
 
   wire();
   draw();
-  return { draw, applySymbol, selectedConcept };
+  return { draw, ...symbols };
 }
-
