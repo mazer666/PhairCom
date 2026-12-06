@@ -19,6 +19,16 @@
   background: var(--surface-strong);
 }
 
+/* The switch in the navigation hides the header of the page (D-032). */
+.frame-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
 .gear-icon {
   width: 1.4rem;
   height: 1.4rem;
