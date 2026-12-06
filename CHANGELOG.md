@@ -16,4 +16,5 @@
 - The application can read an OBF file and an OBZ package: the fields that the format cannot carry are named before anything is written, the import can always be cancelled, and a package that is not valid is refused with a reason.
 - The interoperability matrix and the version and provenance trails of the exchange are published, and the platform matrix names the evidence state of every target.
 - The routine library and the local storage are split into small modules; the behaviour is proven unchanged by a differential comparison of the code before and after.
+- The decisions that belong to the owner are collected in one list with what they block and where the preparation lies.
 - No app release.
