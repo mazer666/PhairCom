@@ -33,9 +33,10 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - name: Typecheck and unit tests of the application
+      - name: Install the dependencies, typecheck and run the unit tests
         run: |
           cd app
+          npm ci --no-audit --no-fund
           npm run typecheck
           npm run test:unit
       - name: Build the application, stage it and check the bundle
