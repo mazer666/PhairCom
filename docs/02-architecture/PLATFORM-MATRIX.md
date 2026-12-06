@@ -1,6 +1,6 @@
 # PhairCom · Platform Matrix and Architecture Comparison
 
-**Status:** Draft for [#16](https://github.com/mazer666/PhairCom/issues/16), updated 5 December 2026. **Practical evidence:** the M1 browser profile has a recorded run in Chrome for Testing 159 ([EV-01](../05-quality/EVIDENCE-RECORDS.md) to EV-06); every native profile is **NOT RUN**. No toolchain, minimum version, store route, or release order has been approved. References: [F-07](../03-features/F-07-platform-delivery.md), PLT-01/02, PLT-03, and [QG-08](../05-quality/QUALITY-GATES.md).
+**Status:** Draft for [#16](https://github.com/mazer666/PhairCom/issues/16), updated 6 December 2026. **Practical evidence:** the M1 browser profile has a recorded run in Chrome for Testing 159 ([EV-01](../05-quality/EVIDENCE-RECORDS.md) to EV-06); every native profile is **NOT RUN**. No toolchain, minimum version, store route, or release order has been approved. References: [F-07](../03-features/F-07-platform-delivery.md), PLT-01/02, PLT-03, and [QG-08](../05-quality/QUALITY-GATES.md).
 
 ## 1. Six Target Profiles
 
@@ -48,7 +48,7 @@ Every profile names what is proven and what is not. A cell that is not backed by
 
 | Profile | Entry point | Offline start and storage | Local voice | Access paths | File and print | Update and recovery | Evidence status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Browser, desktop | URL, no installation, one self-contained file | Service worker prepares the shell; the profile starts again without a network; the board data stays in the local storage of the page | **NOT RUN**: the named reference device is a MacBook Air (Apple Silicon, "M5"); the operating system version, the browser and the local German voice are not yet confirmed, and the onset has not been measured | Keyboard and pointer **verified** (EV-04); touch, screen reader and magnification **promised** | Package and Word file **verified** (EV-04); physical print **NOT RUN** | No update path; a reset is **NOT RUN**; a restore is by export | Partial: Chrome for Testing 159.0.8154.6 only, viewport 320 x 680, no assistive technology |
+| Browser, desktop | URL, no installation, one self-contained file | Service worker prepares the shell; the profile starts again without a network; the board data stays in the local storage of the page | **NOT RUN**: the named reference device is a MacBook Air (Apple Silicon, "M5"); the operating system version, the browser and the local German voice are not yet confirmed, and the onset has not been measured | Keyboard and pointer **verified** (EV-04); touch, screen reader and magnification **promised** | Package and Word file **verified** (EV-04); physical print **NOT RUN** | The update path exists: a shell that waits in the service worker can be taken over, and data of a newer version is named and repairable, never overwritten (REL-07). A reset is **NOT RUN**; a restore is by export | Partial: Chromium 159 on Linux, viewports 320 x 680 and 1000 x 900, and the published demo read from the network; no assistive technology, no device |
 | Browser, mobile | URL, no installation | **NOT RUN**: the named reference device is a Samsung Galaxy S23; the Android version, the browser and the local German voice are not yet confirmed | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no run |
 | macOS | App bundle candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
 | Windows | Installer candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
@@ -57,5 +57,7 @@ Every profile names what is proven and what is not. A cell that is not backed by
 | iOS and iPadOS | Signed test build candidate | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | **NOT RUN** | Not supported; no build |
 
 The two named reference devices of D-009 (a MacBook Air with Apple Silicon and a Samsung Galaxy S23) are recorded as candidates for the browser profiles. The steps, the profile sheet and the result table are in the [device test plan](../05-quality/DEVICE-TEST-PLAN.md); every check there is NOT RUN until it is observed on the device.
+
+The versions of the toolchain and the integrity evidence of an artefact are published in the [version matrix](../07-project/VERSION-MATRIX.md).
 
 The status of the access paths per profile is published separately, with the rule that only a recorded run raises a path to *verified*: [access paths](../05-quality/ACCESS-PATHS.md). The gap of every requirement ID is in the [requirement coverage](../05-quality/REQUIREMENT-COVERAGE.md).

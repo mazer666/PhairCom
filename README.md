@@ -13,6 +13,9 @@ PhairCom is an open augmentative and alternative communication (AAC) project for
 - [Product requirements and acceptance criteria](docs/01-product/PRODUCT-REQUIREMENTS.md)
 - [Editable routines, starter examples, and A4 printing](docs/03-features/F-03-visual-routines-and-locales.md)
 - [Documentation](docs/README.md) and [agent work plan](docs/07-project/AGENT-ORCHESTRATION.md)
+- [Acceptance package for the shared foundation](docs/05-quality/ACCEPTANCE-PACKAGE.md)
+- [Collecting the device facts for the pilot](docs/05-quality/DEVICE-PROFILE-COLLECTION.md)
+- [Support channels and end of life](docs/01-product/SUPPORT-AND-LIFECYCLE.md)
 - [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Where to make changes](WHERE_TO_CHANGE.md)
 
 ## Share feedback

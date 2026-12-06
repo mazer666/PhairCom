@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PhairCom · Gerätefakten</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 1.5rem;
+        background: #f6f6f4;
+        color: #14181a;
+        line-height: 1.5;
+      }
+      h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+      p.hint { color: #4d565c; margin: 0 0 1.5rem; max-width: 44rem; }
+      section {
+        background: #ffffff;
+        border: 1px solid #d8dad9;
+        border-radius: 0.75rem;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1rem;
+        max-width: 60rem;
+      }
+      h2 { font-size: 1.125rem; margin: 0 0 0.5rem; }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 0.875rem;
+        margin: 0;
+        background: #f1f1ef;
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+      }
+      button {
+        font: inherit;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid #2a5c8a;
+        background: #2a5c8a;
+        color: #ffffff;
+        cursor: pointer;
+      }
+      .note { color: #4d565c; font-size: 0.875rem; }
+    </style>
+  </head>
+  <body>
+    <h1>PhairCom · Gerätefakten</h1>
+    <p class="hint">
+      Diese Seite sammelt nur die Fakten des Geräts, für das sie geöffnet wird. Sie sendet nichts,
+      fragt nichts ab und speichert nichts. Auf beiden Referenzgeräten öffnen, den Text kopieren und
+      in die Profiltafel des Geräteplans eintragen. Die Liste der Stimmen wird von manchen Browsern
+      erst nach dem ersten Ton gefüllt: einmal auf die Seite tippen und danach neu laden.
+    </p>
+
+    <section>
+      <h2>Browser und Gerät</h2>
+      <pre id="device">wird gesammelt …</pre>
+    </section>
+
+    <section>
+      <h2>Lokale Stimmen</h2>
+      <pre id="voices">wird gesammelt …</pre>
+    </section>
+
+    <section>
+      <h2>Alles zusammen</h2>
+      <button type="button" id="copy">In die Zwischenablage kopieren</button>
+      <pre id="report">wird gesammelt …</pre>
+      <p class="note">
+        Der Text enthält nur technische Angaben. Er wird nicht gespeichert und nicht gesendet.
+      </p>
+    </section>
+
+    <script>
+      /** The facts of the device, as the browser reports them. */
+      function deviceFacts() {
+        return {
+          "Browser": navigator.userAgent,
+          "Sprache der Oberfläche": navigator.language,
+          "Sprachen": (navigator.languages || []).join(", "),
+          "Bildschirm": window.innerWidth + " x " + window.innerHeight + " CSS-Pixel",
+          "Bildschirm in Geraetepixeln": window.devicePixelRatio,
+          "Bildschirmorientierung": screen.orientation ? screen.orientation.type : "unbekannt",
+          "Unterstuetzt Beruehrung": navigator.maxTouchPoints > 0,
+          "Offline verfuegbar": navigator.onLine === false ? "nein (offline)" : "ja",
+          "Service Worker verfuegbar": "serviceWorker" in navigator,
+          "Web Speech verfuegbar": "speechSynthesis" in window,
+          "Zeit": new Date().toISOString(),
+        };
+      }
+
+      /** The voices of the device, one per line. */
+      function voiceFacts() {
+        const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+        if (voices.length === 0) {
+          return "Keine Stimme gemeldet. Einmal auf die Seite tippen und neu laden.";
+        }
+        return voices
+          .map(function (voice) {
+            return [
+              voice.name,
+              "Sprache: " + voice.lang,
+              "lokal: " + (voice.localService ? "ja" : "nein"),
+              "Standard: " + (voice.default ? "ja" : "nein"),
+            ].join(" | ");
+          })
+          .join("\n");
+      }
+
+      function asText(title, values) {
+        const lines = ["## " + title];
+        Object.keys(values).forEach(function (key) {
+          lines.push(key + ": " + values[key]);
+        });
+        return lines.join("\n");
+      }
+
+      function refresh() {
+        const device = deviceFacts();
+        const voices = voiceFacts();
+        document.getElementById("device").textContent = asText("Browser und Geraet", device);
+        document.getElementById("voices").textContent = voices;
+        document.getElementById("report").textContent =
+          asText("Browser und Geraet", device) + "\n\n## Lokale Stimmen\n" + voices;
+      }
+
+      document.getElementById("copy").addEventListener("click", function () {
+        const report = document.getElementById("report").textContent;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(report);
+          return;
+        }
+        const area = document.createElement("textarea");
+        area.value = report;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      });
+
+      if (window.speechSynthesis) {
+        window.speechSynthesis.addEventListener("voiceschanged", refresh);
+      }
+      refresh();
+    </script>
+  </body>
+</html>
