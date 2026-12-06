@@ -45,12 +45,15 @@ The owner needs a token of the Cloudflare account that owns the Worker `phaircom
 | Account → Account Settings → Read | The account of the token is read |
 | User → User Details → Read | The identity behind the token is read |
 
-The permission *Zone → Workers Routes → Edit* is only needed for a custom domain or a route of a zone. The existing demo uses the default route of the account on workers.dev, so it is not needed. The token stays in the shell of the owner or in the secret store of the agent; it never enters the repository, a commit, a remote URL or a log.
+The permission *Zone → Workers Routes → Edit* is only needed for a custom domain or a route of a zone. The existing demo uses the default route of the account on workers.dev, so it is not needed. The token stays in the shell of the owner, in the secret store of the agent or in the local file `deploy/cloudflare-preview/.env`; it never enters the repository, a commit, a remote URL or a log. The file `.env` is ignored by git, and the script refuses to run when the file is tracked. The format is shown in `.env.example`:
 
 ```sh
-export CLOUDFLARE_API_TOKEN=…
+cp deploy/cloudflare-preview/.env.example deploy/cloudflare-preview/.env
+# fill in the token in deploy/cloudflare-preview/.env
 sh deploy/cloudflare-preview/publish-local.sh
 ```
+
+The script reads the token from the environment first and from that file second, so both ways work.
 
 The script builds the application of the checked-out commit, stages it for the public route, checks the bundle, shows the dry run and publishes only that bundle. It touches nothing else of the account: no other Worker, no Access policy, no account setting and no paid option. The same bundle can also be published by the Git integration, see above.
 
