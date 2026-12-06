@@ -203,6 +203,30 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | One defect: `replaceTile` in `app/src/core/board.ts` built the new cell without the destination, so every changed cell lost the way into another board. The destination of the cell is kept now (COM-02, COM-05). |
 | Evidence | The fix in `app/src/core/board.ts` and the unit test "a changed cell keeps the board it opens (COM-02, COM-05)" in `app/tests/core/board.test.ts`, the wave 8 commit |
 
+### EV-17 · The unit tests of the guidance of wave 9
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 9 commit, not yet created (working tree of wave 9) |
+| System and device | Node 22.19.0 on Linux, no device |
+| Test case | The unit tests of the rules of the guidance (`app/tests/ui/guidance.test.ts`) together with the other unit tests of the application |
+| Conditions | Working tree of wave 9, `npm ci` |
+| Expected result | Every test passes; a tooltip has at most twelve words and one sentence; an explanation has at most three sentences; every text of the catalogue obeys its rule in German and in English; an unknown place gets no key |
+| Observed result | 342 tests, 342 passed, 0 failed (336 before the wave; new: 6 tests in `app/tests/ui/guidance.test.ts`); `npm run typecheck` exits 0 |
+| Evidence | `npm run typecheck` and `npm run test:unit` in `app/`, the wave 9 commit |
+
+### EV-18 · The browser checks and the build of wave 9
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 9 commit, not yet created (working tree of wave 9) |
+| System and device | Chrome for Testing 159.0.8154.6 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | `app/e2e/run-smoke.mjs` against the built single file, including the new checks of `app/e2e/checks-guidance.mjs` |
+| Conditions | Working tree of wave 9, `npm ci`, `npm run build`, local static server on 127.0.0.1, every request to another origin aborted |
+| Expected result | The question mark opens one explanation at a time and closes the one before; the question mark opens with the keyboard and closes with the escape key; the tooltip follows the focus of the control and closes with the escape key |
+| Observed result | 42 checks, 42 passed (39 before the wave; new: "DOC-01 · the question mark opens one explanation at a time", "ACC-01 · the question mark opens with the keyboard", "GEN-04 · the tooltip follows the focus of the control"); build `dist-app/index.html`, 158.64 kB, 47.52 kB gzip |
+| Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 9 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

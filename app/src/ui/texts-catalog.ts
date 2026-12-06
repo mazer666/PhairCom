@@ -121,6 +121,19 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "state.discarded": "Verworfen",
   "button.activate": "In Gebrauch nehmen",
   "routine.state": "Status der Routine",
+  "tooltip.guide": "Mehr Information zu diesem Bereich",
+  "tooltip.settings": "Einstellungen: Sprache, Design, Stimme",
+  "guide.sentence":
+    "Der Satz sammelt die Felder, die du nacheinander wählst. Er bleibt stehen, bis du ihn löschst.",
+  "guide.cells":
+    "Die Beschriftung steht auf dem Feld. Der Sprachtext wird gesprochen und darf anders lauten. Die Zielzelle öffnet eine andere Tafel.",
+  "guide.routine":
+    "Ein Entwurf ist eine Kopie, die noch niemand verwendet. „In Gebrauch nehmen“ setzt sie in Gebrauch, ohne eine Tafel zu ändern.",
+  "guide.symbols":
+    "Suche nach dem Namen eines Symbols und wähle es aus. Das Symbol erscheint im Feld, der Text bleibt wie er ist.",
+  "guide.print":
+    "Der Druck zeigt die Schritte der Routine mit dem Symbol jedes Schrittes. Eine Word-Datei und eine Sicherung sind Dateien auf diesem Gerät.",
+  "guide.moreHelp": "Mehr in der Hilfe",
 };
 
 /** The interface texts in English; the second language end to end (F-03). */
@@ -231,4 +244,17 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "state.discarded": "Discarded",
   "button.activate": "Put into use",
   "routine.state": "State of the routine",
+  "tooltip.guide": "More information about this area",
+  "tooltip.settings": "Settings: language, design, voice",
+  "guide.sentence":
+    "The sentence collects the cells you pick one after another. It stays until you clear it.",
+  "guide.cells":
+    "The label stands on the cell. The speech text is spoken and may sound different. The target cell opens another board.",
+  "guide.routine":
+    "A draft is a copy that nobody uses yet. \"Put into use\" activates it without changing a board.",
+  "guide.symbols":
+    "Search for the name of a symbol and choose it. The symbol appears in the cell, the text stays as it is.",
+  "guide.print":
+    "The print shows the steps of the routine with the symbol of every step. A Word file and a backup are files on this device.",
+  "guide.moreHelp": "More in the help",
 };

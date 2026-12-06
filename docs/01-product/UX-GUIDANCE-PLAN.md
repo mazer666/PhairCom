@@ -151,11 +151,13 @@ Each wave is a separate commit on `main`, each with its own checks.
 | **W3** | the integration: the header, the sentence bar, the editor, the settings | `app/src/ui/*.ts`, `app/index.html`, `app/src/ui/styles.css` | browser check: the question mark opens on every listed place |
 | **W4** | the help area with the list of the keys, the tooltip texts, the polish | `app/src/ui/help-view.ts`, the help texts | browser check: the help area lists the current keys |
 
+**Stand:** W1 is built in the browser profile (wave 9): `app/src/ui/guidance.ts` holds the rules, `app/src/ui/tooltip.ts` the tooltip, `app/src/ui/disclosure.ts` the question mark and `app/src/ui/guidance-view.ts` the wiring into the page. Five places carry an explanation today: the sentence bar, the fields of the board, the state of a routine, the symbol search and the output with the print. W2 (the model of the keys), W3 (the integration into every view) and W4 (the list of the keys in the help area) are open.
+
 The rules of the project stay valid: at most 300 lines per file, at most 40 lines per function, no runtime dependency, no cloud, no telemetry, English comments, German texts in the catalogue.
 
 ## 11. What is checked and what is not
 
-**Checked by the program:** the tooltip appears on focus and closes with Escape; the disclosure opens one at a time; the help area lists the current keys; a changed key works; a conflicting key is refused; a reserved browser key is refused; the interface works without a pointer.
+**Checked by the program:** the tooltip appears on focus and closes with Escape; the disclosure opens one at a time and closes with Escape; the question mark opens with the keyboard; the texts of the tooltip and of the explanation stay inside the rules of the catalogue; the help area lists the current keys; a changed key works; a conflicting key is refused; a reserved browser key is refused; the interface works without a pointer.
 
 **NOT RUN, needs a person:** whether the question mark is found in time by a person who uses the board for the first time; whether the texts are understood in a loud situation; whether a person with a screen reader finds the additional text without losing the place; whether the list of the keys is read at all. These checks belong to the manual acceptance of the pilot (#13) and to the device path (D-009).
 

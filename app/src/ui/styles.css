@@ -304,7 +304,10 @@ button:hover {
   .control,
   .sentence-bar,
   .return-home,
-  .skip-link {
+  .skip-link,
+  .guide-button,
+  .guidance-text,
+  .guide-link {
     display: none !important;
   }
 
@@ -321,6 +324,61 @@ button:hover {
     size: A4 portrait;
     margin: 12mm;
   }
+}
+
+/* The guidance of the interface: a tooltip and the question mark (D-024). */
+.tooltip {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  max-width: 18rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-size: 0.85rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.guide-button {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.guide-button[aria-expanded="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.guidance-text {
+  flex-basis: 100%;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.guide-link {
+  min-height: 0;
+  margin-left: 0.35rem;
+  padding: 0 0.2rem;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.9rem;
+  text-decoration: underline;
 }
 
 .help-panel {

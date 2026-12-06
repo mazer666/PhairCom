@@ -127,6 +127,14 @@ export const TEXT_KEYS = [
   "state.discarded",
   "button.activate",
   "routine.state",
+  "tooltip.guide",
+  "tooltip.settings",
+  "guide.sentence",
+  "guide.cells",
+  "guide.routine",
+  "guide.symbols",
+  "guide.print",
+  "guide.moreHelp",
 ] as const;
 
 /** One key of the interface text catalogue. */

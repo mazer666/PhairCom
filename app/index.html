@@ -32,7 +32,7 @@
         </label>
         <button type="button" id="toggle-protection" aria-pressed="false" data-i18n="button.protect">Editor schützen</button>
         <button type="button" id="open-help" data-i18n="button.help">Hilfe öffnen</button>
-        <button type="button" id="open-settings" class="icon-button" data-i18n-aria="button.settings">
+        <button type="button" id="open-settings" class="icon-button" data-i18n-aria="button.settings" data-tooltip-key="tooltip.settings">
           <svg viewBox="0 0 24 24" class="gear-icon" aria-hidden="true" focusable="false">
             <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"></path>
             <circle cx="15" cy="7" r="2.2"></circle>
@@ -67,7 +67,7 @@
       <div id="board-grid" class="board-grid" role="group" aria-label="Tafel"></div>
       <div class="sentence-bar" id="sentence-bar">
         <p id="sentence-text" class="sentence-text" aria-live="polite"></p>
-        <div class="sentence-actions">
+        <div class="sentence-actions" id="sentence-actions" data-guidance="sentence">
           <button type="button" id="sentence-speak" data-i18n="sentence.speak">Sprechen</button>
           <button type="button" id="sentence-undo" data-i18n="sentence.undo">Rückgängig</button>
           <button type="button" id="sentence-clear" data-i18n="sentence.clear">Leeren</button>
@@ -95,7 +95,7 @@
           <span data-i18n="label.template">Vorlage</span>
           <select id="template-select"></select>
         </label>
-        <div class="editor-actions">
+        <div class="editor-actions" id="routine-actions" data-guidance="routine">
           <button type="button" id="copy-template" data-i18n="button.copy">Kopie anlegen</button>
           <button type="button" id="delete-routine" data-i18n="button.delete">Kopie löschen</button>
           <button type="button" id="activate-routine" data-i18n="button.activate">In Gebrauch nehmen</button>
@@ -111,7 +111,7 @@
 
       <ol id="step-list" class="step-list"></ol>
 
-      <div class="editor-actions">
+      <div class="editor-actions" id="output-actions" data-guidance="print">
         <button type="button" id="add-step" data-i18n="button.addStep">Schritt hinzufügen</button>
         <button type="button" id="save-routine" data-i18n="button.save">Speichern</button>
         <button type="button" id="print-routine" data-i18n="button.print">Drucken</button>
@@ -146,7 +146,7 @@
           <span data-i18n="label.moveTarget">Zielzelle</span>
           <select id="cell-target"></select>
         </label>
-        <div class="editor-actions">
+        <div class="editor-actions" id="cell-actions" data-guidance="cells">
           <button type="button" id="apply-cell" data-i18n="button.applyCell">Änderung übernehmen</button>
           <button type="button" id="toggle-cell">Feld ausblenden</button>
           <button type="button" id="move-cell" data-i18n="button.moveCell">Feld verschieben</button>
@@ -156,7 +156,7 @@
         </div>
       </section>
 
-      <section class="editor-section" aria-label="Symbole suchen" data-i18n-aria="section.symbols">
+      <section class="editor-section" aria-label="Symbole suchen" data-i18n-aria="section.symbols" data-guidance="symbols">
         <label class="control">
           <span data-i18n="label.symbolSearch">Symbol suchen</span>
           <input id="symbol-search" type="search" autocomplete="off" placeholder="z. B. Jause" data-i18n-placeholder="symbol.placeholder" />

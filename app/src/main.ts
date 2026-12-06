@@ -22,6 +22,7 @@ import { starterPack } from "./symbols/starter-pack.js";
 import { canEdit, protectionStatus } from "./ui/access-policy.js";
 import type { EditorAction } from "./ui/access-policy.js";
 import { focusFirst } from "./ui/accessibility.js";
+import { renderGuidance } from "./ui/guidance-view.js";
 import { applyInterfaceLanguage } from "./ui/interface-language.js";
 import { INTERFACE_LOCALES } from "./ui/texts.js";
 import { currentBoard, startNavigation } from "./ui/board-navigation.js";
@@ -235,6 +236,10 @@ function render(): void {
   contentLocaleSelect.value = state.preferences.contentLocale;
   themeSelect.value = state.preferences.theme;
   applyInterfaceLanguage(document, state.preferences.locale);
+  renderGuidance(document, {
+    locale: state.preferences.locale,
+    onMoreHelp: () => openHelp(),
+  });
   renderVoiceOptions(
     voiceSelect,
     offerableVoices(speech.voices()),
@@ -267,6 +272,13 @@ function fillSelects(): void {
   for (const theme of THEMES) {
     themeSelect.append(new Option(theme, theme));
   }
+}
+
+/** Opens the help area of the application (DOC-01). */
+function openHelp(): void {
+  helpPanel.hidden = false;
+  drawHelp();
+  focusFirst(helpPanel, "button");
 }
 
 /** Draws the help of the role that is chosen (DOC-01). */
@@ -342,9 +354,7 @@ function wireControls(): void {
     go("communicate");
   });
   element<HTMLButtonElement>("open-help").addEventListener("click", () => {
-    helpPanel.hidden = false;
-    drawHelp();
-    focusFirst(helpPanel, "button");
+    openHelp();
   });
   localeSelect.addEventListener("change", () => {
     update({ ...state, preferences: { ...state.preferences, locale: localeSelect.value as Locale } });
