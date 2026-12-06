@@ -35,6 +35,18 @@ cd app && node e2e/public-demo-smoke.mjs
 
 The check is read-only and refuses missing, extra or mismatched files; it never stages. The browser check serves the staged bundle on the loopback interface with the headers of the demo, and shows that the application starts under the strict policy, that the notices of the demo are visible, that the published commit is named, that the offline worker installs and stores the shell, and that no request leaves the origin. This does not inspect Cloudflare or publish the candidate. A later authorized publication still needs its own live anonymous verification.
 
+## If the demo is not updated after a push
+
+The publication needs two things in the dashboard of the Worker `phaircom-preview`: the build command `sh deploy/cloudflare-preview/verified-demo-build.sh build` and the deploy command `sh deploy/cloudflare-preview/verified-demo-build.sh deploy`, and a build that runs on every push to `main`. The first promotion of the prototype was a single, reviewed deployment; the automatic build was switched off again afterwards. On 6 December 2026 the public URL answered with the prototype of the first spike (96 570 bytes, thirteen markers of the prototype) although the commits with the new build were already on `main`.
+
+So one of the following is the reason when the page stays old:
+
+- **No build ran.** The automatic build is off, or the branch of the build is not `main`. Enable it in the dashboard or start one build for the commit.
+- **The build failed.** The log of the build names the reason. The usual one is a Node version that the bundler refuses; the version of the build environment is pinned in `.node-version`.
+- **The check refused the bundle.** The build stops on purpose when the bundle is not the state of the checked-out commit, when the headers do not match the content, or when the bundle carries a foreign reference. The message names the reason.
+
+Until the build runs, the page keeps the last published bundle. That is the safe behaviour: a broken build never replaces a working demo.
+
 ## The older prototype bundle
 
 The bundle of the first prototype (`experiments/m0-device-spike/routine-browser/`) has two files and no offline worker. It is no longer published; the gate still knows it, so that an old bundle can be checked and named. Do not publish it again: the public demo is the current application.
