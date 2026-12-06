@@ -51,3 +51,33 @@ Before the work starts, two things have to be true:
 | How many native profiles must exist before the review of D-014 starts again? | one, or two as D-014 names |
 
 **Until the owner answers, the native work stays NOT RUN and the platform matrix keeps every native profile as "no build".**
+
+## 7. The acceptance criteria of the first native profile
+
+The criteria below are what a native profile has to prove to count as delivered.
+They come from the requirements; the last column names the record that carries the
+proof. A criterion that is not proved leaves the profile at "not supported" in the
+[platform matrix](PLATFORM-MATRIX.md), no matter how good the package looks.
+
+| Criterion | Requirement | What proves it | The record |
+| --- | --- | --- | --- |
+| The application starts from the installed package without a network and shows the board | PLT-02, COM-01 | The package is installed on a device of the profile, the network is switched off, the program is started and the pilot board appears | A new evidence record with the device, the system version and the run |
+| The data of the installation lives in the container of the platform and only there | LOC-01, SEC-01 | The path of the data is read on the device, a backup is written, the installation is set back and the backup is restored into a second installation of the same platform | The run record of the device path (D-M11, D-A10 of the device test plan) |
+| The voice of the platform is used, offline, and its onset is measured | COM-04, AUD-01 | The voice of the system is selected and named, the network is off, twenty utterances are measured and the p95 is written down per device | The voice profile of the device (AUD-01); no value from another device may replace it |
+| The print of the platform produces an A4 file that is compared with the paper | EDU-03 | The print dialog of the platform is used with the print profile of the application; the file is compared with a physical A4 print in colour and in grayscale | The print run of the device (D-M10, D-A9) |
+| The keyboard, the screen reader and the touch work on the platform | ACC-01, PLT-03 | The focus sequence and the announcements are walked with the named assistive technology of the platform, not inferred from the browser run | The access run of the device (D-M9, D-A8) and the access path list |
+| The package is signed and its integrity is published | OPS-02 | The signed package is built, the manifest with the SHA-256 is published with it, and the version matrix names the version | The version matrix and the manifest of the release candidate |
+| No telemetry, no account, no cloud | SEC-01, LOC-01 | The network log of the run shows only the route of the package; the application works without an account | The run record; the provenance register names every library of the shell |
+| The domain is not written twice | D-014 | The shell loads the built bundle of the browser profile; the board, the routines and the symbols come from the same code | The run record names the commit of the bundle |
+
+### 7.1 What a failure decides
+
+| The failure | What it means | The decision it forces |
+| --- | --- | --- |
+| The web view of the platform has no usable local voice | Candidate A cannot satisfy COM-04 on that platform | Candidate B with an adapter to the system voice, or another platform as the first profile |
+| The web view cannot print the A4 profile | Candidate A cannot satisfy EDU03 on that platform | Candidate B, or a native print adapter that is a separate piece of work |
+| The focus sequence or the announcements of the web view differ from the browser run | The browser checks do not carry over to the shell | The access path of that platform must be proven by its own run; the profile stays "promised" until then |
+| The package of candidate A grows beyond the budget of the owner | The delivery route is too expensive for that platform | Another candidate or another platform, decided by the owner |
+
+**Until the owner has answered the questions of section 6, none of these criteria is run.**
+The matrix keeps every native profile as "no build", and the native work stays NOT RUN.

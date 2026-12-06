@@ -4,9 +4,10 @@
  *
  * The first check reads a real package of the profile of this project and
  * shows that the fields which cannot be represented are named before
- * anything is written, and that cancelling changes nothing. The second
- * check shows that a file that is not a container is refused with a reason
- * and that the board stays usable.
+ * anything is written, that the way back is reachable with the keyboard and
+ * that cancelling changes nothing. The second check shows that a file that
+ * is not a container is refused with a reason and that the board stays
+ * usable.
  */
 
 import assert from "node:assert/strict";
@@ -32,7 +33,12 @@ export function obzChecks() {
       await bar.waitFor({ state: "visible", timeout: 8000 });
       const text = await page.locator("#obz-text").innerText();
       assert.ok(text.trim().length > 0, "the bar names what the file holds");
-      await page.click("#obz-cancel");
+      assert.equal(
+        await page.locator("#obz-cancel").evaluate((node) => node === document.activeElement),
+        true,
+        "the way back has the focus",
+      );
+      await page.keyboard.press("Enter");
       await bar.waitFor({ state: "hidden", timeout: 8000 });
       assert.equal(
         await page.locator("#board-grid .tile").count(),
