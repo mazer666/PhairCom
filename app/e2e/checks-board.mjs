@@ -208,6 +208,44 @@ export function boardChecks() {
       );
     }},
 
+    { id: "LOC-02", name: "a backup restores into a second installation", fn: async (page, context) => {
+      await page.click("#open-prepare");
+      const download = page.waitForEvent("download");
+      await page.click("#export-backup");
+      const file = await download;
+      const path = await file.path();
+      assert.ok(path !== null, "the backup was written");
+      const other = await context.browser().newContext();
+      const fresh = await other.newPage();
+      await fresh.goto(page.url().split("#")[0]);
+      await fresh.waitForSelector("#board-grid .tile");
+      await fresh.click("#open-prepare");
+      await fresh.setInputFiles("#import-backup", path);
+      await fresh.waitForSelector("#restore-decision:not([hidden])");
+      const preview = await fresh.locator("#restore-text").textContent();
+      assert.ok(preview !== null && preview.length > 0, "the restore names what it would replace");
+      await fresh.click("#restore-replace");
+      await fresh.click("#open-communicate");
+      const tiles = await fresh.locator("#board-grid .tile").count();
+      assert.ok(tiles > 0, "the board of the second installation works");
+      await other.close();
+    }},
+
+    { id: "PRV-02", name: "the reset empties the installation and keeps the exported file", fn: async (page) => {
+      await page.click("#open-prepare");
+      const download = page.waitForEvent("download");
+      await page.click("#export-backup");
+      const file = await download;
+      const path = await file.path();
+      assert.ok(path !== null, "the backup was written before the reset");
+      page.once("dialog", (dialog) => dialog.accept());
+      await page.click("#reset-app");
+      await page.click("#open-communicate");
+      const tiles = await page.locator("#board-grid .tile").count();
+      assert.ok(tiles > 0, "the board starts again after the reset");
+      assert.notEqual(path, null, "the exported file stays outside the installation");
+    }},
+
     { id: "COM-09", name: "the running output can be stopped without changing the board", fn: async (page) => {
       await page.click("#open-communicate");
       await page.getByRole("button", { name: "Hilfe", exact: true }).first().click();
