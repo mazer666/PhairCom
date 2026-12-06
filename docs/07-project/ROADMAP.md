@@ -14,7 +14,7 @@ Use GitHub issues as work packages and [product requirements](../01-product/PROD
 
 ## The way from here to M3 (decided on 6 December 2026, D-036)
 
-The owner decided that the work continues without a pause until M3 is reached, and that the team stops only at a real blocker. The order below follows the [requirement coverage](REQUIREMENT-COVERAGE.md); every wave closes what can be closed without a device, a person or a decision of the owner.
+The owner decided that the work continues without a pause until M3 is reached, and that the team stops only at a real blocker. The order below follows the [requirement coverage](../05-quality/REQUIREMENT-COVERAGE.md); every wave closes what can be closed without a device, a person or a decision of the owner.
 
 | Wave | Content | Requirement | Gate |
 | --- | --- | --- | --- |

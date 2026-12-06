@@ -19,7 +19,7 @@ The evidence references point to the [evidence records](EVIDENCE-RECORDS.md) and
 
 | Access path | Status | Evidence or reason |
 | --- | --- | --- |
-| Touch, keyboard, screen reader, magnification | promised | No mobile device run exists; the reference devices of D-009 are not named yet |
+| Touch, keyboard, screen reader, magnification | promised | No mobile device run exists; the reference devices of D-009 are named (a MacBook Air with Apple Silicon and a Samsung Galaxy S23), but their operating system version, their browser, the local German voice and the print route are still to be confirmed on the devices themselves |
 
 ## Native profiles (PLT-01, milestone M3)
 
