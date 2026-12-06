@@ -127,7 +127,7 @@ buttons, the download and the notice.
   file into `app/build` and read it back with the import of the application.
 * The independent program of the repository reads the file that the
   application has written; the check is in
-  `tests/test_obf_roundtrip.py` (class `AppExportTest`).
+  `tests/test_exchange_independence.py` (class `AppExportTest`).
 * NOT RUN: the round trip with a second program on another system, and the
   acceptance of the common foundation.
 * OPEN: the choice of the independent program of M2, the licensing of OBF

@@ -114,7 +114,7 @@ The steps the team lead needs are written down in
 
 ## Evidence and open points
 
-- The unit tests are in `app/tests/exchange/obf.test.ts`,
+- The unit tests are in `app/tests/exchange/obf-read.test.ts`,
   `app/tests/exchange/obf-zip.test.ts`, `app/tests/exchange/obf-picture.test.ts`
   and `app/tests/ui/obz-import-preview.test.ts`.
 - The binary fixtures in `app/tests/fixtures` were written by the

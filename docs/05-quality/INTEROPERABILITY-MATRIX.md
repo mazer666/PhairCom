@@ -46,7 +46,7 @@ matrix keeps them apart:
   program under `scripts/independent/`, outside the application. That program
   converts a native package into a container and a container back into a native
   package. It shares no code with the application, uses only the standard
-  library and reaches no network (`tests/test_obf_roundtrip.py`, class
+  library and reaches no network (`tests/test_exchange_independence.py`, class
   `IndependenceTest`, three checks).
 * Since wave 21 the application itself reads a container: the reader under
   `app/src/exchange/obf/` parses the ZIP container, the `metadata.json` and the
@@ -191,19 +191,19 @@ by the browser checks of the import.
 
 | Field group | What the application takes over | What it cannot take over | State | Proof |
 | --- | --- | --- | --- | --- |
-| Board identity | the id and the name of the board of the document | the title of the native package as a separate field | green | `app/tests/exchange/obf.test.ts`; the browser check `INT-02 · a package of the profile is read and the lost fields are named` |
-| Grid and positions | the columns and the rows of the page and the position of every button | a button that lies outside the grid is refused (`CELL_OUTSIDE_GRID`), a cell that is used twice is refused (`DUPLICATE_CELL`) | green | `app/tests/exchange/obf.test.ts` |
-| Cell label | the label of the button | nothing | green | `app/tests/exchange/obf.test.ts` |
-| Speech text / vocalization | the `vocalization` of the button | an empty speech text is reported as a field that cannot be carried | green | `app/tests/exchange/obf.test.ts`, the report of the unsupported fields |
-| Navigation target | the `load_board` of the button, when the target board is part of the package | the target of a board that is not part of the package is reported (`NAVIGATION_TARGET`) | green | `app/tests/exchange/obf.test.ts` |
+| Board identity | the id and the name of the board of the document | the title of the native package as a separate field | green | `app/tests/exchange/obf-read.test.ts`; the browser check `INT-02 · a package of the profile is read and the lost fields are named` |
+| Grid and positions | the columns and the rows of the page and the position of every button | a button that lies outside the grid is refused (`CELL_OUTSIDE_GRID`), a cell that is used twice is refused (`DUPLICATE_CELL`) | green | `app/tests/exchange/obf-read.test.ts` |
+| Cell label | the label of the button | nothing | green | `app/tests/exchange/obf-read.test.ts` |
+| Speech text / vocalization | the `vocalization` of the button | an empty speech text is reported as a field that cannot be carried | green | `app/tests/exchange/obf-read.test.ts`, the report of the unsupported fields |
+| Navigation target | the `load_board` of the button, when the target board is part of the package | the target of a board that is not part of the package is reported (`NAVIGATION_TARGET`) | green | `app/tests/exchange/obf-read.test.ts` |
 | Symbol id and picture | the symbol reference of the profile; the picture is read from inside the package | a picture that is not part of the package is reported (`SYMBOL_PICTURE`), a picture with a script or an external address is refused (`ACTIVE_CONTENT`) | green | `app/tests/exchange/obf-picture.test.ts` |
 | Local assets | only the files inside the container | every asset outside the container; a name that leaves the container is refused (`UNSAFE_NAME`) | green | `app/tests/exchange/obf-zip.test.ts` |
-| Language and locale | the locale of the document | a locale that the application does not know is refused | green | `app/tests/exchange/obf.test.ts` |
-| Version | the version of the container (`format` 1) | the version of the native envelope does not travel into the container | green | `app/tests/exchange/obf.test.ts` |
+| Language and locale | the locale of the document | a locale that the application does not know is refused | green | `app/tests/exchange/obf-read.test.ts` |
+| Version | the version of the container (`format` 1) | the version of the native envelope does not travel into the container | green | `app/tests/exchange/obf-read.test.ts` |
 | Revision, status and the native fields | nothing | the revision, the status and the id of a native cell are reported as fields that cannot be carried | green | the report of the unsupported fields; the browser check names the fields before anything is written |
 | The decision of the person | the import happens only after the person has seen the report; cancelling is always possible and changes nothing | a package that is refused is not tried again on its own | green | `app/src/ui/obz-import-view.ts`; the browser check `INT-02 · a package of the profile is read and the lost fields are named` |
 | The exchange with a second, foreign application | nothing | the reader was written by this project, so it is no proof of the interoperability with another application | **NOT RUN** | section 7 names what a second, foreign application would still have to prove |
-| The export of the same profile from the application | the board is written as an OBF file with its pictures and as an OBZ package with the boards it opens; the notice names the file and every field that the format cannot carry | the revision, the status, the locale and the id of a native cell do not travel; the pictures of the symbols are SVG out of the drawing of the installation and are not taken into the symbol collection by the reader | green | `app/tests/exchange/obf-export.test.ts`; the browser checks of `app/e2e/checks-obf-export.mjs`; the test `tests/test_obf_roundtrip.py`, class `AppExportTest`, which reads the written file with the independent program and names only the losses `revision` and `status` |
+| The export of the same profile from the application | the board is written as an OBF file with its pictures and as an OBZ package with the boards it opens; the notice names the file and every field that the format cannot carry | the revision, the status, the locale and the id of a native cell do not travel; the pictures of the symbols are SVG out of the drawing of the installation and are not taken into the symbol collection by the reader | green | `app/tests/exchange/obf-export.test.ts`; the browser checks of `app/e2e/checks-obf-export.mjs`; the test `tests/test_exchange_independence.py`, class `AppExportTest`, which reads the written file with the independent program and names only the losses `revision` and `status` |
 
 ## 7. What a second, foreign application would still have to prove
 
