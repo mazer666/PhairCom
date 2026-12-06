@@ -65,7 +65,8 @@ const protectionToggle = element<HTMLButtonElement>("toggle-protection");
 
 const store = new BrowserStore(window.localStorage);
 const storage = new LocalStateStorage(store, {
-  onNotice: (condition) => showNotice(notice, condition.message),
+  onNotice: (condition) =>
+    showNotice(notice, noticeText(condition.message, condition.nextStep)),
 });
 const speech = new BrowserSpeech();
 const pack = starterPack();
@@ -95,11 +96,22 @@ let navigation: NavigationState = { boardId: state.boards[0]?.id ?? "", path: []
 /** The page that is shown right now; the address of the page follows it. */
 let shownRoute: Route = "communicate";
 
+/**
+ * The text of a notice: the reason and the next step (LOC-03).
+ *
+ * A notice without a next step leaves the person without a way to continue,
+ * so the two are shown together.
+ */
+function noticeText(reason: string, nextStep?: string): string {
+  return nextStep === undefined || nextStep === "" ? reason : reason + " " + nextStep;
+}
+
 /** Writes the state and shows a visible notice when the write failed (LOC-03). */
 function persist(): void {
   const result = storage.write(state);
   if (!result.ok) {
-    showNotice(notice, result.reason ?? "Speichern nicht möglich. Die letzte gespeicherte Tafel bleibt verfügbar.");
+    const reason = result.reason ?? "Speichern nicht möglich. Die letzte gespeicherte Tafel bleibt verfügbar.";
+    showNotice(notice, noticeText(reason, result.nextStep));
   }
 }
 

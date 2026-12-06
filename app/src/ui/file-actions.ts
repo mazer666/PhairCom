@@ -124,6 +124,10 @@ export function createFileActions(deps: FileActionDeps): FileActions {
     }
     const text = await file.text();
     const first = importPackageText(text, deps.state());
+    if (!first.ok && first.hasErrors) {
+      deps.notify(first.reason);
+      return;
+    }
     if (first.needsConfirmation) {
       await takeOverLossyPackage(text, first.reason);
       return;

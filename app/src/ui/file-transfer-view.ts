@@ -219,6 +219,10 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
     }
     const text = await file.text();
     const first = importPackageText(text, deps.state());
+    if (!first.ok && first.hasErrors) {
+      report(first.reason);
+      return;
+    }
     if (first.needsConfirmation) {
       await takeOverLossyPackage(text, first.reason);
       return;

@@ -15,6 +15,7 @@ import {
   replaceBoardCell,
   showBoardCell,
 } from "./board-editor.js";
+import type { EditorAction } from "./access-policy.js";
 import { text } from "./texts.js";
 import { conceptOfVariant } from "../symbols/artwork.js";
 import type { AppState, Board, Tile } from "../core/types.js";
@@ -61,6 +62,20 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
       return null;
     }
     return board.tiles.find((tile) => tile.id === cellSelect.value) ?? null;
+  }
+
+  /**
+   * Refuses a change of a cell while the editor is protected (GEN-02).
+   *
+   * The cells of the board are content, so the protection holds them too; the
+   * communication, the way back and the undo stay possible.
+   */
+  function refuse(action: EditorAction): boolean {
+    if (deps.allowed(action)) {
+      return false;
+    }
+    deps.notify(deps.refusalReason(action) ?? "Der Editor ist geschützt. Kommunikation bleibt verfügbar.");
+    return true;
   }
 
   /** Applies a change of the board and records it in the history. */
@@ -150,6 +165,9 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
 
   /** Writes the new content of the selected cell. */
   function applyCell(): void {
+    if (refuse("change-cell")) {
+      return;
+    }
     const board = deps.currentBoard();
     const tile = selectedCell();
     if (board === undefined || tile === null) {
@@ -165,6 +183,9 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
 
   /** Hides the selected cell or shows it again (COM-02). */
   function toggleCell(): void {
+    if (refuse("hide-cell")) {
+      return;
+    }
     const board = deps.currentBoard();
     const tile = selectedCell();
     if (board === undefined || tile === null) {
@@ -179,6 +200,9 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
 
   /** Moves the selected cell to the chosen free cell of the board (COM-02). */
   function moveCell(): void {
+    if (refuse("move-cell")) {
+      return;
+    }
     const board = deps.currentBoard();
     const tile = selectedCell();
     if (board === undefined || tile === null) {
@@ -209,6 +233,9 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
 
   /** Removes the selected cell after a confirmation (EDU-04). */
   function removeCell(): void {
+    if (refuse("remove-cell")) {
+      return;
+    }
     const board = deps.currentBoard();
     const tile = selectedCell();
     if (board === undefined || tile === null) {
@@ -222,6 +249,9 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
 
   /** Adds a cell with the content of the inputs (COM-05). */
   function addCell(): void {
+    if (refuse("add-cell")) {
+      return;
+    }
     const board = deps.currentBoard();
     if (board === undefined) {
       return;
@@ -254,6 +284,9 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
    * COM-02). The change can be taken back like every other change.
    */
   function applySymbol(conceptId: string): void {
+    if (refuse("change-cell")) {
+      return;
+    }
     const board = deps.currentBoard();
     const tile = selectedCell();
     if (board === undefined || tile === null) {

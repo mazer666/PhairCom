@@ -10,6 +10,7 @@ import {
   validatePackage,
 } from "../../src/exchange/index.js";
 import type { SymbolResolver } from "../../src/exchange/index.js";
+import { findActiveContent } from "../../src/exchange/format.js";
 
 const board: Board = {
   id: "board-1",
@@ -267,4 +268,33 @@ test("a package that is not an object is rejected without an exception", () => {
   if (!result.ok) {
     assert.ok(result.reason.length > 0);
   }
+});
+
+/**
+ * A long text field must not freeze the import (INT-03).
+ *
+ * The check of the active content used an unbounded repetition, so a package
+ * with a long text needed the engine to try every start place again and
+ * again. The check now runs in a moment and still finds the external
+ * address.
+ */
+test("a long text field is checked without freezing", () => {
+  const long = "x".repeat(400000);
+  const started = Date.now();
+  const found = findActiveContent({
+    format: "phaircom.native",
+    version: 1,
+    kind: "board",
+    payload: { label: long },
+  });
+  assert.equal(found.length, 0, "a plain text is not active content");
+  assert.ok(Date.now() - started < 2000, "the check does not take long");
+
+  const withUrl = findActiveContent({
+    format: "phaircom.native",
+    version: 1,
+    kind: "board",
+    payload: { label: long + " https://beispiel.org/bild.png" },
+  });
+  assert.equal(withUrl.length, 1, "the external address is still found");
 });

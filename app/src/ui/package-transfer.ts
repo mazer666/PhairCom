@@ -21,6 +21,8 @@ export interface ImportOutcome {
   warnings: ValidationIssue[];
   /** True when the user has to confirm before the package is adopted. */
   needsConfirmation: boolean;
+  /** True when the package holds an error and may not be adopted at all (INT-03). */
+  hasErrors: boolean;
 }
 
 /** Offers a file to the user through a download. */
@@ -58,16 +60,24 @@ export function exportBoardFile(board: Board): string {
 export function importPackageText(text: string, state: AppState, acceptLossy = false): ImportOutcome {
   const read = readPackage(text);
   if (!read.ok) {
-    return { ok: false, reason: read.reason, warnings: [], needsConfirmation: false };
+    return { ok: false, reason: read.reason, warnings: [], needsConfirmation: false, hasErrors: true };
   }
   const result = adoptPackage(state, read.envelope, { acceptLossy });
   if (result.ok) {
-    return { ok: true, reason: "", state: result.state, warnings: result.warnings, needsConfirmation: false };
+    return {
+      ok: true,
+      reason: "",
+      state: result.state,
+      warnings: result.warnings,
+      needsConfirmation: false,
+      hasErrors: false,
+    };
   }
   return {
     ok: false,
     reason: result.reason,
     warnings: result.warnings,
     needsConfirmation: result.warnings.length > 0,
+    hasErrors: result.errors.length > 0,
   };
 }

@@ -131,3 +131,22 @@ test("the protected editor refuses an import", async () => {
   assert.equal(test.questions.length, 0, "no confirmation was asked");
   assert.match(test.messages.join(" "), /geschützt/i);
 });
+
+test("a package with an error is refused without a confirmation", async () => {
+  const test = harness();
+  const files = createFileActions(test.deps);
+  const envelope = exportBoard(test.current().boards[0]!);
+  const payload = envelope.payload as unknown as { tiles: Record<string, unknown>[] };
+  payload.tiles[0] = { ...payload.tiles[0], notRepresentable: "verloren" };
+  const withFiller = {
+    ...envelope,
+    payload: { ...(envelope.payload as unknown as Record<string, unknown>), filler: "x".repeat(2_200_000) },
+  } as unknown as typeof envelope;
+  const before = test.current();
+
+  await files.importPackageFile(jsonFile(serializePackage(withFiller), "gross.phy"));
+
+  assert.equal(test.questions.length, 0, "a package with an error is not adopted after a question");
+  assert.equal(test.current(), before, "the board stays as it is");
+  assert.match(test.messages.join(" "), /größer als die erlaubten/i);
+});

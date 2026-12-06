@@ -20,6 +20,8 @@ export interface StorageResult {
   reason?: string;
   /** True when the write failed because storage is full (LOC-03). */
   storagePressure?: boolean;
+  /** The next step, shown with the reason so the person can continue (LOC-03). */
+  nextStep?: string;
 }
 
 /** Local persistence port. The domain never touches localStorage directly (LOC-01, PRV-02). */

@@ -26,6 +26,7 @@ import { settingsChecks } from "./checks-settings.mjs";
 import { lifecycleChecks } from "./checks-lifecycle.mjs";
 import { guidanceChecks } from "./checks-guidance.mjs";
 import { shortcutChecks } from "./checks-shortcuts.mjs";
+import { failureChecks } from "./checks-failures.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
 
@@ -93,6 +94,7 @@ async function main() {
       ...lifecycleChecks(),
       ...guidanceChecks(),
       ...shortcutChecks(),
+      ...failureChecks(),
     ]) {
       try {
         await item.fn(page, context);

@@ -288,7 +288,12 @@ export class LocalStateStorage implements StoragePort {
     const quota = isQuotaError(error);
     const reason = quota ? REASON_STORAGE_FULL : REASON_WRITE_FAILED;
     this.notify(quota ? "storage-full" : "write-failed", reason, NEXT_STEP_STORAGE);
-    return { ok: false, reason, storagePressure: quota ? true : undefined };
+    return {
+      ok: false,
+      reason,
+      nextStep: NEXT_STEP_STORAGE,
+      storagePressure: quota ? true : undefined,
+    };
   }
 
   private notify(code: StorageNoticeCode, message: string, nextStep?: string): void {

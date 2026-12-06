@@ -251,6 +251,30 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | 46 checks, 46 passed (42 before the second part of the wave; new: "DOC-01 · the help area lists the keys that are set", "GEN-04 · a changed key works in the application", "DOC-02 · a key of the browser is refused", "ACC-01 · the keys can be switched off as a whole"); build `dist-app/index.html`, 169.51 kB, 50.79 kB gzip |
 | Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 9 commit |
 
+### EV-21 · The unit tests of the failure states of wave 10
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 10 commit, not yet created (working tree of wave 10) |
+| System and device | Node 22.19.0 on Linux, no device |
+| Test case | The unit tests of the import (`app/tests/ui/file-actions.test.ts`, `app/tests/exchange/validate.test.ts`) and of the protection (`app/tests/ui/access-policy.test.ts`) together with the other unit tests of the application |
+| Conditions | Working tree of wave 10, `npm ci` |
+| Expected result | Every test passes; a package with an error is refused without a confirmation; a long text field is checked for active content without freezing; the protection refuses every action that changes the content, the cells of the board included |
+| Observed result | 351 tests, 351 passed, 0 failed (349 before the wave; new: 1 test in `app/tests/ui/file-actions.test.ts` and 1 test in `app/tests/exchange/validate.test.ts`); `npm run typecheck` exits 0 |
+| Evidence | `npm run typecheck` and `npm run test:unit` in `app/`, the wave 10 commit |
+
+### EV-22 · The browser checks and the build of wave 10
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 10 commit, not yet created (working tree of wave 10) |
+| System and device | Chrome for Testing 159.0.8154.6 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | `app/e2e/run-smoke.mjs` against the built single file, including the new checks of `app/e2e/checks-failures.mjs` |
+| Conditions | Working tree of wave 10, `npm ci`, `npm run build`, local static server on 127.0.0.1, every request to another origin aborted |
+| Expected result | A full storage names the reason and the next step and keeps the board usable; a package that is not valid, that is too large or that reaches out is refused with a reason and changes nothing; the protected editor refuses a change of a cell with a reason and the board stays usable |
+| Observed result | 50 checks, 50 passed (46 before the wave; new: "LOC-03 · a full storage names the reason and keeps the board", "INT-03 · a package that is not valid is refused with a reason", "INT-03 · a package that is too large or reaches out is refused", "GEN-02 · the protected editor refuses with a reason"); build `dist-app/index.html`, 170.07 kB, 50.94 kB gzip |
+| Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 10 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

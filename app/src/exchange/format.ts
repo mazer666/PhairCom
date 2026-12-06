@@ -251,12 +251,21 @@ export const PAYLOAD_SHAPES: Record<NativePackageKind, Shape> = {
 };
 
 /** Patterns that mark externally loaded or active content (SEC-01). */
+/**
+ * The patterns of active and external content.
+ *
+ * The repetitions are bounded on purpose: an unbounded repetition of a
+ * character class before a fixed text needs the engine to try every start
+ * place again and again, and a package with a long text field would freeze
+ * the application (INT-03). A scheme of more than 24 characters is not a
+ * scheme, so nothing is lost by the bound.
+ */
 const ACTIVE_CONTENT_PATTERNS: readonly { pattern: RegExp; label: string }[] = [
-  { pattern: /[a-z][a-z0-9+.-]*:\/\//i, label: "eine externe Adresse" },
+  { pattern: /(?:^|[^a-z0-9+.-])[a-z][a-z0-9+.-]{0,24}:\/\//i, label: "eine externe Adresse" },
   { pattern: /^(?:https?|ftp|ftps|file|blob|ws|wss|data):/i, label: "eine externe Adresse" },
   { pattern: /^javascript:/i, label: "aktiven Inhalt" },
   { pattern: /<\s*(?:script|iframe|object|embed|link|img)\b/i, label: "aktiven Inhalt" },
-  { pattern: /\son[a-z]{3,}\s*=/i, label: "aktiven Inhalt" },
+  { pattern: /\son[a-z]{3,30}\s*=/i, label: "aktiven Inhalt" },
 ];
 
 /** A field of the package that carries active or external content. */

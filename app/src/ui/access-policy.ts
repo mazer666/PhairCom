@@ -25,6 +25,11 @@ export type EditorAction =
   | "remove-step"
   | "move-step"
   | "change-title"
+  | "change-cell"
+  | "hide-cell"
+  | "move-cell"
+  | "remove-cell"
+  | "add-cell"
   | "duplicate-routine"
   | "delete-copy"
   | "import-package"
@@ -39,6 +44,11 @@ const CONTENT_ACTIONS: readonly EditorAction[] = [
   "remove-step",
   "move-step",
   "change-title",
+  "change-cell",
+  "hide-cell",
+  "move-cell",
+  "remove-cell",
+  "add-cell",
   "duplicate-routine",
   "delete-copy",
   "import-package",
