@@ -94,17 +94,15 @@ if args.public_demo:
     banner = (
         '<p class="notice demo-notice" role="note">'
         "<strong>Öffentliche Demo · Vorabversion.</strong> "
-        "Bearbeitung und Export geschehen im Browser, ein Konto gibt es nicht. "
-        "Die Demo überträgt deine Eingaben nicht. "
+        "Nicht für den produktiven Einsatz. "
         "Bitte keine persönlichen oder sensiblen Daten eingeben."
         "</p>"
     )
     stand = (
         '<p class="notice demo-stand" role="note">'
-        f"Stand: <code>{commit[:7]}</code>"
-        + (f" vom {day}. " if day else ". ")
-        + "Dieser Stand wird mit jedem Commit neu veröffentlicht."
-        "</p>"
+        + f"Stand: <code>{commit[:7]}</code>"
+        + (f" vom {day}." if day else ".")
+        + "</p>"
     )
     if html.count("<body>") != 1:
         raise SystemExit("The body of the application changed. Review the staging scope.")
