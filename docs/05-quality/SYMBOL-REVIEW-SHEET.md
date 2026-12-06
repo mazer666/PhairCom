@@ -1,6 +1,6 @@
 # PhairCom · Symbol review sheet (Bildzeichen-Prüfbogen)
 
-**Status:** blank form, not filled. **Test:** NOT RUN — F04-AC-01, F04-AC-02 and SYM-02 are open. **Artwork:** `art.phaircom`, version 1.0.0, licence CC BY 4.0, review status `draft`.
+**Status:** blank form, not filled. **Test:** NOT RUN — F04-AC-01, F04-AC-02 and SYM-02 are open. **Artwork:** `art.phaircom`, version 2.0.0, licence CC BY 4.0, review status `draft`. The drawings were redrawn in the line drawing language in December 2026 (D-034); the sheet was not filled before that and is still not filled.
 
 This sheet is the form for the moderated recognition test of the symbol artwork. It has not been filled by anyone yet. Nothing on this sheet may be read as a confirmed recognisability result: the artwork is a draft until a person has checked it and the check has been recorded (F-04, F04-AC-02).
 
@@ -15,7 +15,7 @@ python3 scripts/build-symbol-sheet.py --gray --out build/symbol-sheet-gray.svg
 python3 scripts/build-symbol-sheet.py --gray --png --out build/symbol-sheet-gray.png
 ```
 
-The script writes an A4 page with every motif in both styles: style A "ruhige Farbflächen" and style B "klare Konturen". Without `--gray` the sheet is in colour, with `--gray` the same sheet is in grayscale; `--png` writes a picture instead of an SVG. The sheets and the intermediate files (`app/build/symbol-sheet.svg`, `app/build/symbol-artwork.json`, `app/build/sheet.png`) are build artefacts of the script and are not committed; only this form belongs in the repository.
+The script writes an A4 page with every motif in both styles: style A "ruhige Farbflächen" and style B "Strichzeichnung". The comparison of the old motifs with the new language is in [symbol-style-comparison.png](symbol-style-comparison.png); it is a record of the decision, not a result. Without `--gray` the sheet is in colour, with `--gray` the same sheet is in grayscale; `--png` writes a picture instead of an SVG. The sheets and the intermediate files (`app/build/symbol-sheet.svg`, `app/build/symbol-artwork.json`, `app/build/sheet.png`) are build artefacts of the script and are not committed; only this form belongs in the repository.
 
 ## How to fill the sheet
 

@@ -8,4 +8,5 @@
 - The notices of the public demo are much shorter: one line each, as the owner asked.
 - The frame around the board can be hidden one part at a time: the header with a switch in the navigation, the help with its own button, and the settings with the new button "Speichern und zurück".
 - The symbols get a new visual language: black line drawing with one stroke weight and organic curves instead of flat areas and perfect circles. A prototype with fourteen motifs and a comparison sheet is ready; the direction and the pace are with the owner.
+- The symbols are drawn again: all 48 motifs in a black line drawing with one stroke weight, organic curves and people as line figures. Both styles stay available and are named "Ruhige Farbflächen" and "Strichzeichnung"; the line drawing is the new default.
 - No app release.

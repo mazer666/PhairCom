@@ -5,8 +5,8 @@
  *
  * - Style A ("ruhige Farbflächen") fills the body in the house colour and
  *   the accent in the second colour, with a thin dark contour.
- * - Style B ("klare Konturen") leaves the body unfilled and draws a strong
- *   dark contour, so the motif survives grayscale and paper.
+ * - Style B ("Strichzeichnung") leaves the body unfilled and draws a strong
+ *   dark contour, so the motif survives grayscale and paper (D-034).
  *
  * Both styles come from the same shapes, so the two variants of a concept
  * always show the same meaning (F-04).

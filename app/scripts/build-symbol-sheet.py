@@ -106,11 +106,13 @@ def geometry(shapes, style, gray):
 
 def render_comparison(records, line_art, gray):
     """The sheet with the current styles and the line drawing next to them."""
+    rows = (len(line_art) + 3) // 4
+    height = 135 + rows * 245 + 20
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" '
-        'viewBox="0 0 1400 990" role="img">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" '
+        f'height="{height / 990 * 210:.0f}mm" viewBox="0 0 1400 {height}" role="img">',
         "<title>PhairCom &#183; Bildzeichen im Vergleich</title>",
-        '<rect width="1400" height="990" fill="white"/>',
+        f'<rect width="1400" height="{height}" fill="white"/>',
         '<g font-family="DejaVu Sans, sans-serif" fill="#222222">',
         '<text x="44" y="52" font-size="30" font-weight="700">PhairCom &#183; Bildzeichen im Vergleich</text>',
         '<text x="45" y="84" font-size="17">'

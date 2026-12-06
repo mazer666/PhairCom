@@ -366,7 +366,7 @@ function render(): void {
   const status = protectionStatus(state.preferences, state.preferences.locale);
   element<HTMLElement>("settings-protection-state").textContent = status.label;
   const preferences = state.preferences;
-  document.documentElement.dataset["symbolStyle"] = preferences.symbolStyle ?? "fill";
+  document.documentElement.dataset["symbolStyle"] = preferences.symbolStyle ?? "outline";
   document.documentElement.dataset["symbolSize"] = preferences.symbolSize ?? "medium";
   document.documentElement.dataset["printSize"] = preferences.printFontSize ?? "medium";
   document.documentElement.dataset["largeTargets"] =

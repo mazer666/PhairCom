@@ -1,165 +1,58 @@
 /**
- * The prototype of the line drawing style (SYM-01, F-04).
+ * The line drawing language of the symbols (SYM-01, F-04, D-033).
  *
- * The owner does not like the geometric motifs of the pilot. This module
- * holds the same meanings drawn in a different visual language: black line
- * drawing on white, one stroke weight, round ends, organic curves instead
- * of perfect circles and rectangles, and people as line figures.
+ * The owner does not like the geometric motifs of the pilot and wants symbols
+ * in the manner of a well known symbol set. The artwork of that set is
+ * licensed, so nothing of it is copied: the drawings stay original work of
+ * this project (D-003). What is taken over is the visual language:
  *
- * The language follows the drawing convention of well known symbol sets: it
- * is a drawing, not a pictogram of flat areas. The drawings here are
- * original work of this project; no artwork of another set is copied.
+ * - black line drawing on white, one stroke weight, round ends,
+ * - organic curves instead of perfect circles and rectangles,
+ * - people as line figures with a clear silhouette,
+ * - every motif drawn as an action instead of a geometric sign.
  *
- * The module is a prototype: it holds the drawings of the motifs that carry
- * the pilot, and the owner decides about the rest after seeing the sheet.
+ * The areas of a motif (head, trunk, palm, heart) are closed contours with
+ * the role "body" or "accent", so the renderer can fill them for the flat
+ * style and leave them open for the line style. The open strokes (arms,
+ * motion lines, details of a face) carry the role "line".
  *
  * The shapes are plain data: no DOM, no storage, no network.
  */
 
-import type { ConceptArt, Shape } from "./shapes.js";
+import type { ConceptArt } from "./shapes.js";
 import { place } from "./shapes.js";
+import {
+  area,
+  arrowDown,
+  arrowRight,
+  bodyAt,
+  contour,
+  eyesAt,
+  heartAt,
+  headAt,
+  helpingHands,
+  openHand,
+  pointingHand,
+  stopHand,
+  stroke,
+  thumbDown,
+  thumbUp,
+} from "./line-parts.js";
 
-/** The width of a stroke of the line drawing. */
-const STROKE = 2.4;
-/** The width of a strong stroke, for a main contour. */
-const CONTOUR = 3;
-
-/** A stroke of the line drawing. */
-function stroke(d: string, width = STROKE): Shape {
-  return { kind: "path", d, role: "line", width };
-}
-
-/** The head of a line figure: an oval that is drawn, not a perfect circle. */
-function headAt(cx: number, cy: number, r = 9): Shape[] {
-  const k = r * 0.95;
-  return [
-    stroke(
-      `M${cx} ${cy - r} C${cx + k} ${cy - r} ${cx + r} ${cy - k} ${cx + r} ${cy} `
-      + `C${cx + r} ${cy + k} ${cx + k} ${cy + r} ${cx} ${cy + r} `
-      + `C${cx - k} ${cy + r} ${cx - r} ${cy + k} ${cx - r} ${cy} `
-      + `C${cx - r} ${cy - k} ${cx - k} ${cy - r} ${cx} ${cy - r} Z`,
-      CONTOUR,
-    ),
-  ];
-}
-
-/** The eyes of a line figure: two small dots. */
-function eyesAt(cx: number, cy: number, gap = 3.4): Shape[] {
-  return [
-    { kind: "circle", cx: cx - gap, cy, r: 1.3, role: "solid" },
-    { kind: "circle", cx: cx + gap, cy, r: 1.3, role: "solid" },
-  ];
-}
-
-/** The body of a line figure: shoulders, a trunk and a hem. */
-function bodyAt(cx: number, top: number, half = 10, bottom = 58): Shape[] {
-  return [
-    stroke(
-      `M${cx - half} ${bottom} L${cx - half} ${top + 12} C${cx - half} ${top + 3} ${cx - half + 4} ${top} ${cx} ${top} `
-      + `C${cx + half - 4} ${top} ${cx + half} ${top + 3} ${cx + half} ${top + 12} L${cx + half} ${bottom}`,
-      CONTOUR,
-    ),
-    stroke(`M${cx - half - 2} ${bottom} L${cx + half + 2} ${bottom}`, 2.4),
-  ];
-}
-
-/** A heart, drawn with one closed curve. */
-function heartAt(cx: number, cy: number, size = 1): Shape[] {
-  const s = size;
-  return [
-    stroke(
-      `M${cx} ${cy + 22 * s} C${cx - 20 * s} ${cy + 8 * s} ${cx - 22 * s} ${cy - 6 * s} ${cx - 12 * s} ${cy - 12 * s} `
-      + `C${cx - 6 * s} ${cy - 15 * s} ${cx - 1 * s} ${cy - 10 * s} ${cx} ${cy - 6 * s} `
-      + `C${cx + 1 * s} ${cy - 10 * s} ${cx + 6 * s} ${cy - 15 * s} ${cx + 12 * s} ${cy - 12 * s} `
-      + `C${cx + 22 * s} ${cy - 6 * s} ${cx + 20 * s} ${cy + 8 * s} ${cx} ${cy + 22 * s} Z`,
-      CONTOUR,
-    ),
-  ];
-}
-
-/** The open hand, palm towards the viewer, fingers spread. */
-const openHand: Shape[] = [
-  stroke(
-    "M19 51 C13 47 10 41 10 34 L10 23 C10 20 14 20 14 23 L15 33 "
-    + "L16 14 C16 11 21 11 21 14 L22 32 L24 9 C24 6 29 6 29 9 L29 31 "
-    + "L32 13 C33 10 37 11 36 14 L33 32 L38 20 C39 17 43 18 42 21 "
-    + "L35 42 C33 50 28 55 23 53 C21 53 20 52 19 51 Z",
-    CONTOUR,
-  ),
-];
-
-/** The hand that stops: palm towards the viewer, fingers together. */
-const stopHand: Shape[] = [
-  stroke(
-    "M20 52 C14 48 12 42 12 34 L12 16 C12 13 17 13 17 16 L18 30 "
-    + "L19 12 C19 9 24 9 24 12 L25 29 L27 11 C27 8 32 8 32 11 L32 29 "
-    + "L34 13 C34 10 39 11 38 14 L35 32 L39 22 C40 19 44 20 43 23 L38 42 "
-    + "C36 50 30 54 24 53 C22 53 21 53 20 52 Z",
-    CONTOUR,
-  ),
-];
-
-/** The hand that points to the right. */
-const pointingHand: Shape[] = [
-  stroke(
-    "M12 58 L12 46 C12 40 15 36 21 36 L27 36 L27 29 L47 29 C50 29 50 33 47 33 "
-    + "L35 33 L35 41 C35 47 31 51 25 51 L22 51 L22 58 Z",
-    CONTOUR,
-  ),
-  stroke("M21 38 C25 38 27 40 27 44", 2.2),
-];
-
-/** The thumb up. */
-const thumbUp: Shape[] = [
-  stroke(
-    "M14 34 C14 30 18 28 22 28 L24 14 C24 10 30 10 30 14 L30 26 "
-    + "L40 26 C46 26 48 30 48 34 L48 44 C48 50 44 54 38 54 L26 54 "
-    + "C18 54 14 46 14 40 Z",
-    CONTOUR,
-  ),
-  stroke("M24 30 L36 30", 2),
-];
-
-/** The thumb down. */
-const thumbDown: Shape[] = [
-  stroke(
-    "M14 30 C14 26 18 24 22 24 L24 40 C24 44 30 44 30 40 L30 28 "
-    + "L40 28 C46 28 48 32 48 36 L48 46 C48 52 44 56 38 56 L26 56 "
-    + "C18 56 14 48 14 42 Z",
-    CONTOUR,
-  ),
-  stroke("M24 34 L36 34", 2),
-];
-
-/** Two hands that hold each other. */
-const helpingHands: Shape[] = [
-  stroke(
-    "M3 42 C9 35 16 31 24 31 L34 31 C38 31 38 35 34 36 L27 37 "
-    + "L31 41 C33 43 31 46 28 45 L21 43 L13 49 L3 49 Z",
-    CONTOUR,
-  ),
-  stroke(
-    "M61 22 C55 15 48 11 40 11 L31 11 C27 11 27 15 31 16 L38 17 "
-    + "L34 21 C32 23 34 26 37 25 L44 23 L52 29 L61 29 Z",
-    CONTOUR,
-  ),
-  stroke("M24 36 L31 21", 2.2),
-];
-
-/** The prototype drawings of the motifs that carry the pilot. */
-export const LINE_ART: readonly ConceptArt[] = [
-  {
-    id: "cross.nein",
-    shapes: [stroke("M13 13 C22 21 40 40 51 51", CONTOUR), stroke("M51 13 C42 21 24 40 13 51", CONTOUR)],
-  },
+/** The drawings of the motifs that work in every situation. */
+export const CROSS_LINE_ART: readonly ConceptArt[] = [
   {
     id: "cross.ja",
-    shapes: [stroke("M11 33 C16 43 21 49 26 51 C33 40 42 25 53 13", CONTOUR)],
+    shapes: [contour("M11 33 C16 43 21 49 26 51 C33 40 42 25 53 13")],
+  },
+  {
+    id: "cross.nein",
+    shapes: [contour("M13 13 C22 21 40 40 51 51"), contour("M51 13 C42 21 24 40 13 51")],
   },
   { id: "cross.danke", shapes: heartAt(32, 22, 1) },
-  { id: "cross.bitte", shapes: openHand },
-  { id: "cross.hilfe", shapes: helpingHands },
-  { id: "cross.stopp", shapes: stopHand },
+  { id: "cross.bitte", shapes: [...openHand] },
+  { id: "cross.hilfe", shapes: [...helpingHands] },
+  { id: "cross.stopp", shapes: [...stopHand] },
   {
     id: "cross.pause",
     shapes: [
@@ -170,14 +63,16 @@ export const LINE_ART: readonly ConceptArt[] = [
   {
     id: "cross.fertig",
     shapes: [
-      stroke("M32 8 C47 8 57 19 57 32 C57 46 46 56 32 56 C18 56 8 46 8 32 C8 19 18 8 32 8 Z", CONTOUR),
-      stroke("M20 31 C24 39 28 43 32 45 C38 35 44 25 49 21", CONTOUR),
+      area("M32 8 C47 8 57 19 57 32 C57 46 46 56 32 56 C18 56 8 46 8 32 C8 19 18 8 32 8 Z"),
+      contour("M20 31 C24 39 28 43 32 45 C38 35 44 25 49 21"),
     ],
   },
+  { id: "cross.weiter", shapes: [...arrowRight] },
+  { id: "cross.spaeter", shapes: [...arrowDown] },
   {
     id: "cross.noch-einmal",
     shapes: [
-      stroke("M54 26 C47 12 29 7 18 17 C10 24 11 40 22 45", CONTOUR),
+      contour("M54 26 C47 12 29 7 18 17 C10 24 11 40 22 45"),
       stroke("M22 45 L11 41", 2.6),
       stroke("M22 45 L21 34", 2.6),
     ],
@@ -196,19 +91,87 @@ export const LINE_ART: readonly ConceptArt[] = [
       ...heartAt(48, 12, 0.42),
     ],
   },
-  { id: "cross.kann-ich", shapes: pointingHand },
-  { id: "cross.gut", shapes: thumbUp },
-  { id: "cross.nicht-gut", shapes: thumbDown },
+  { id: "cross.kann-ich", shapes: [...pointingHand] },
+  { id: "cross.gut", shapes: [...thumbUp] },
+  { id: "cross.nicht-gut", shapes: [...thumbDown] },
   {
-    id: "situation.bewegen",
+    id: "cross.gleich",
     shapes: [
-      ...headAt(30, 12, 8),
-      ...eyesAt(30, 12, 3),
-      stroke("M30 21 C37 21 42 26 42 33 L42 39 L34 39 L32 29 L27 39 L19 39 L25 25 C26 22 28 21 30 21 Z", CONTOUR),
-      stroke("M28 38 L21 54 L12 58", 2.8),
-      stroke("M35 38 L43 50 L54 54", 2.8),
-      stroke("M6 18 L14 16", 2),
-      stroke("M5 28 L13 27", 2),
+      area(
+        "M35 6 C30 16 24 22 19 27 C26 29 32 31 35 38 C38 46 40 52 40 58 "
+        + "C46 46 48 34 45 22 C43 32 40 24 35 6 Z",
+        "accent",
+      ),
+    ],
+  },
+  {
+    id: "cross.geschafft",
+    shapes: [
+      area(
+        "M32 7 L38 23 L55 25 L42 36 L46 54 L32 44 L17 54 L22 36 L8 25 L26 23 Z",
+        "accent",
+      ),
+    ],
+  },
+  {
+    id: "cross.allein",
+    shapes: [
+      ...headAt(32, 13, 8),
+      ...eyesAt(32, 13, 3),
+      ...bodyAt(32, 25, 10),
+      stroke("M22 32 L10 42", 2.6),
+      stroke("M42 32 L54 42", 2.6),
+    ],
+  },
+  {
+    id: "cross.zusammen",
+    shapes: [
+      ...headAt(20, 13, 7),
+      ...eyesAt(20, 13, 2.6),
+      ...bodyAt(20, 23, 8, 58),
+      ...headAt(44, 15, 7),
+      ...eyesAt(44, 15, 2.6),
+      ...bodyAt(44, 25, 8, 58),
+      stroke("M28 34 C31 30 33 30 36 34", 2.6),
+    ],
+  },
+  {
+    id: "cross.weiss-nicht",
+    shapes: [
+      ...headAt(32, 24, 15),
+      ...eyesAt(32, 22, 5),
+      stroke("M22 33 C26 29 30 37 34 33 C38 29 42 37 44 33", 2.4),
+      stroke("M24 12 C28 9 36 9 40 12", 2.2),
+    ],
+  },
+  {
+    id: "cross.nicht-verstanden",
+    shapes: [
+      ...headAt(24, 26, 14),
+      ...eyesAt(24, 24, 5),
+      stroke("M18 34 C22 31 26 37 30 34", 2.4),
+      area("M46 16 C42 16 39 19 39 23 C39 27 42 30 46 34 C50 30 53 27 53 23 C53 19 50 16 46 16 Z", "accent"),
+      stroke("M43 40 C43 44 46 45 49 45", 2.2),
+      stroke("M46 48 C45 49 45 50 46 50", 2.2),
+    ],
+  },
+  {
+    id: "cross.ruhe",
+    shapes: [
+      ...headAt(32, 26, 15),
+      stroke("M23 24 C26 27 29 27 32 24", 2.2),
+      stroke("M34 24 C37 27 40 27 43 24", 2.2),
+      stroke("M26 35 C29 37 35 37 38 35", 2.4),
+      stroke("M50 8 L56 14 L50 20 L56 26", 2.2),
+    ],
+  },
+  {
+    id: "cross.mehr-zeit",
+    shapes: [
+      area("M32 10 C44 10 52 19 52 30 C52 42 43 51 31 51 C19 51 11 42 11 30 C11 19 20 10 32 10 Z"),
+      stroke("M32 17 L32 30 L41 35", 2.4),
+      stroke("M40 8 L40 20", 2.6),
+      stroke("M34 14 L46 14", 2.6),
     ],
   },
 ];

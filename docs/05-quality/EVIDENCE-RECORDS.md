@@ -387,6 +387,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The first version of the prototype drew the pointing hand as an unreadable blob and the figure of "Ich möchte" as a robot; both were redrawn, and the two hands of "Ich will" were replaced by one open hand |
 | Evidence | `python3 scripts/build-symbol-sheet.py --compare --png --out <file>` in `app/`, the prototype `app/src/symbols/geometry/line-art.ts`, the sheet `docs/05-quality/symbol-style-comparison.png` |
 
+### EV-32 · The symbols in the line drawing language (wave 17)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 17 commit, not yet created (working tree of wave 17) |
+| System and device | Chromium 159 on Linux, viewport 1000 x 900 CSS pixels, no assistive technology, no device |
+| Test case | The 48 motifs in the new language, the two styles that come from them, and the board with the pilot board |
+| Conditions | Working tree of wave 17, `npm ci`, `npm run build`, local static server on 127.0.0.1 |
+| Expected result | Every motif is drawn in the line drawing language; the flat style fills the closed areas and the line style leaves them open; the board shows the line drawing |
+| Observed result | 373 unit tests with 0 failures; 62 browser checks, 62 passed; the typecheck without a finding; the build with 183 640 bytes; the proof sheet shows all 48 motifs in both styles, the board shows the line drawing with the pilot board |
+| Defects found | The first drawings of the pilot board were weak: the pointing hand was an unreadable blob, the two thumbs read as shapeless masses and the figure of "Ich möchte" read as a robot. All three were redrawn: the hand points with a finger, the thumbs are fists with the thumb up and down and separated fingers, and the figure has sloped shoulders and a narrow trunk |
+| Evidence | `npm run test:unit`, `npm run test:browser` and `npm run build` in `app/`, `python3 scripts/build-symbol-sheet.py --png --out <file>`, the drawings `app/src/symbols/geometry/line-art.ts`, `app/src/symbols/geometry/line-art-situations.ts` and `app/src/symbols/geometry/line-parts.ts` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

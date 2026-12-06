@@ -43,17 +43,17 @@ export function settingsChecks() {
       assert.ok(await page.locator("#settings-panel-presentation").isHidden(), "the other section is hidden");
     }},
     { id: "SYM-01", name: "the style of the symbols follows the setting", fn: async (page, context) => {
-      await page.click("#open-communicate");
       const painted = "#board-grid .tile svg.symbol-image [fill=\"#145A53\"]";
-      assert.ok(await page.locator(painted).count() > 0, "the filled style paints surfaces");
+      await page.click("#open-settings");
+      await page.click("[data-settings-tab=symbols]");
+      await page.selectOption("#settings-symbol-style", "fill");
+      await page.click("#open-communicate");
+      assert.ok(await page.locator(painted).count() > 0, "the flat style paints surfaces");
       await page.click("#open-settings");
       await page.click("[data-settings-tab=symbols]");
       await page.selectOption("#settings-symbol-style", "outline");
       await page.click("#open-communicate");
-      assert.equal(await page.locator(painted).count(), 0, "the outline style paints no surface");
-      await page.click("#open-settings");
-      await page.click("[data-settings-tab=symbols]");
-      await page.selectOption("#settings-symbol-style", "fill");
+      assert.equal(await page.locator(painted).count(), 0, "the line drawing paints no surface");
     }},
     { id: "LOC-01", name: "a setting stays after a reload and the session does not", fn: async (page, context) => {
       await page.click("#open-settings");

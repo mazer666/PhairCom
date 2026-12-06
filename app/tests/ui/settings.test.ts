@@ -38,8 +38,8 @@ test("the address of the page names the page", () => {
 });
 
 test("the drawings follow the settings of the application", () => {
-  assert.equal(symbolStyleOf(preferences()), "fill", "the filled style is the default");
-  assert.equal(symbolStyleOf(preferences({ symbolStyle: "outline" })), "outline");
+  assert.equal(symbolStyleOf(preferences()), "outline", "the line drawing is the default");
+  assert.equal(symbolStyleOf(preferences({ symbolStyle: "fill" })), "fill");
   assert.equal(symbolSizeOf(preferences()), 40, "the middle size is the default");
   assert.ok(symbolSizeOf(preferences({ symbolSize: "small" })) < symbolSizeOf(preferences()));
   assert.ok(symbolSizeOf(preferences({ symbolSize: "large" })) > symbolSizeOf(preferences()));

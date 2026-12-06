@@ -10,7 +10,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONCEPT_ART } from "../symbols/geometry/concepts.js";
-import { LINE_ART } from "../symbols/geometry/line-art.js";
+import { LINE_ART } from "../symbols/geometry/line-art-all.js";
 import { CROSS_CONTEXT_SEEDS, SITUATION_SEEDS } from "../symbols/starter-pack.js";
 
 const here = dirname(fileURLToPath(import.meta.url));

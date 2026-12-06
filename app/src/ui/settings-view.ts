@@ -134,7 +134,7 @@ export function createSettingsView(options: SettingsOptions): SettingsView {
       preferences.locale,
     );
     protectedBox.checked = preferences.protectedEditor;
-    styleSelect.value = preferences.symbolStyle ?? "fill";
+    styleSelect.value = preferences.symbolStyle ?? "outline";
     sizeSelect.value = preferences.symbolSize ?? "medium";
     formatSelect.value = sessionSettings().symbolFormat;
     printSelect.value = preferences.printFontSize ?? "medium";

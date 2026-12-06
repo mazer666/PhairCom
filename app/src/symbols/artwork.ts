@@ -2,9 +2,10 @@
  * The registry of the symbol artwork (SYM-01, F-04, SEC-01).
  *
  * Every concept of the pilot has one artwork with two variants: style A
- * ("ruhige Farbflächen") and style B ("klare Konturen"). The variants are
+ * ("ruhige Farbflächen") and style B ("Strichzeichnung"). The variants are
  * alternatives of the same meaning, not two meanings, so one concept stays
- * one search result (SYM-03).
+ * one search result (SYM-03). Both variants come from the same drawing of
+ * the line drawing language (D-034).
  *
  * The registry is the only place that knows which variant belongs to which
  * concept. It carries the stable id, the version, the licence, the
@@ -23,7 +24,7 @@ import type { ArtworkStyle } from "./geometry/svg.js";
 export const ARTWORK_ID_PREFIX = "art.phaircom";
 
 /** The version of the artwork of the pilot. */
-export const ARTWORK_VERSION = "1.0.0";
+export const ARTWORK_VERSION = "2.0.0";
 
 /** The author of the original artwork. */
 export const ARTWORK_AUTHOR = "PhairCom project team";
