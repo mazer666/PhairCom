@@ -1,0 +1,258 @@
+{
+  "schema": "phaircom-provenance-register/1",
+  "updated": "2026-12-06",
+  "requirements": [
+    "SEC-01",
+    "OPS-02",
+    "QG-04"
+  ],
+  "document": "docs/07-project/PROVENANCE-REGISTER.md",
+  "entries": [
+    {
+      "id": "dep.vite",
+      "name": "vite",
+      "kind": "library",
+      "version": "8.4.1",
+      "license": "MIT",
+      "origin": "https://registry.npmjs.org/vite/-/vite-8.4.1.tgz",
+      "use": "Build tool of the browser profile (npm run build); bundles the application into one file.",
+      "state": "included (build-time only; not part of the shipped bundle)",
+      "verification": "Version, licence and tarball URL read from app/package-lock.json (node_modules/vite); the declared range ^8.4.0 stands in app/package.json."
+    },
+    {
+      "id": "dep.vite-plugin-singlefile",
+      "name": "vite-plugin-singlefile",
+      "kind": "library",
+      "version": "2.3.4",
+      "license": "MIT",
+      "origin": "https://registry.npmjs.org/vite-plugin-singlefile/-/vite-plugin-singlefile-2.3.4.tgz",
+      "use": "Vite plugin that writes the built application into a single HTML file for the offline profile.",
+      "state": "included (build-time only; not part of the shipped bundle)",
+      "verification": "Version, licence and tarball URL read from app/package-lock.json (node_modules/vite-plugin-singlefile); the declared range ^2.3.4 stands in app/package.json."
+    },
+    {
+      "id": "dep.typescript",
+      "name": "typescript",
+      "kind": "library",
+      "version": "7.0.2",
+      "license": "Apache-2.0",
+      "origin": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
+      "use": "Type check and build of the types (npm run typecheck, npm run build:types).",
+      "state": "included (build-time only; not part of the shipped bundle)",
+      "verification": "Version, licence and tarball URL read from app/package-lock.json (node_modules/typescript); the declared range ^7.0.2 stands in app/package.json."
+    },
+    {
+      "id": "dep.playwright",
+      "name": "playwright",
+      "kind": "library",
+      "version": "1.65.2",
+      "license": "Apache-2.0",
+      "origin": "https://registry.npmjs.org/playwright/-/playwright-1.65.2.tgz",
+      "use": "Browser checks of the browser profile (npm run test:browser) and of the public demo.",
+      "state": "included (test-time only; not part of the shipped bundle)",
+      "verification": "Version, licence and tarball URL read from app/package-lock.json (node_modules/playwright); the declared range ^1.65.1 stands in app/package.json."
+    },
+    {
+      "id": "dep.types-node",
+      "name": "@types/node",
+      "kind": "library",
+      "version": "22.20.7",
+      "license": "MIT",
+      "origin": "https://registry.npmjs.org/@types/node/-/node-22.20.7.tgz",
+      "use": "Type declarations of Node for the scripts of the repository.",
+      "state": "included (build-time only; not part of the shipped bundle)",
+      "verification": "Version, licence and tarball URL read from app/package-lock.json (node_modules/@types/node); the declared range ^22.0.0 stands in app/package.json."
+    },
+    {
+      "id": "dep.npm-tree",
+      "name": "npm dependency tree of the application (transitive packages)",
+      "kind": "library",
+      "version": "app/package-lock.json, lockfileVersion 3, 68 installed packages",
+      "license": "MIT (30 packages), Apache-2.0 (24), MPL-2.0 (12), ISC (1), BSD-3-Clause (1)",
+      "origin": "npm registry; the resolved tarball URL of every package stands in app/package-lock.json",
+      "use": "Transitive packages of the five direct dependencies above; they are installed into app/node_modules and are not bundled into the shipped application.",
+      "state": "included (build-time only; not part of the shipped bundle)",
+      "verification": "Licence distribution counted from the licence fields of app/package-lock.json (68 packages). The runtime bundle of the browser profile contains no third-party code."
+    },
+    {
+      "id": "font.system-ui",
+      "name": "system-ui / Segoe UI / sans-serif",
+      "kind": "font",
+      "version": "unknown (the fonts of a device are not versioned by this project)",
+      "license": "unknown (not distributed by this project; the licence of a font of the device is not ours to state)",
+      "origin": "the operating system and the browser of the device",
+      "use": "Interface text of the board, of the editor and of the print preview (app/src/ui/styles.css).",
+      "state": "not shipped (the font stack of the device is used; nothing is loaded from a font service)",
+      "verification": "app/src/ui/styles.css names the stack; a search for @font-face and for .woff/.woff2/.ttf/.otf/.eot files outside node_modules finds none. The concrete font on a device can only be read on that device."
+    },
+    {
+      "id": "font.monospace",
+      "name": "JetBrains Mono / ui-monospace / monospace",
+      "kind": "font",
+      "version": "unknown",
+      "license": "unknown (not distributed by this project)",
+      "origin": "the operating system and the browser of the device",
+      "use": "Code-like text of the settings view (app/src/ui/settings.css).",
+      "state": "not used (JetBrains Mono is named as a preference only; no font file is shipped, so the browser uses the monospace font of the device)",
+      "verification": "app/src/ui/settings.css names the stack; no font file of the repository exists."
+    },
+    {
+      "id": "font.webfonts",
+      "name": "Web fonts of the project",
+      "kind": "font",
+      "version": "unknown",
+      "license": "unknown",
+      "origin": "unknown (there is no origin, because nothing is included)",
+      "use": "none",
+      "state": "not used (the project ships no web font, embeds no font file and loads nothing from a font service)",
+      "verification": "A search for @font-face, for font URLs and for font files in app/src, app/index.html and app/public finds nothing."
+    },
+    {
+      "id": "voice.device",
+      "name": "Voices of the operating system (Web Speech API, localService only)",
+      "kind": "voice",
+      "version": "unknown (the voices of a device are not versioned by this project)",
+      "license": "unknown (not distributed by this project)",
+      "origin": "the operating system of the device",
+      "use": "Speech output of the board (app/src/adapters/speech.ts, app/src/speech/voice-policy.ts); only voices that the device provides locally are used.",
+      "state": "not shipped (the profile ships no voice and no audio file)",
+      "verification": "app/src/adapters/speech.ts keeps only voices with localService; app/public holds no audio file and the repository holds no voice file."
+    },
+    {
+      "id": "voice.pilot-profile",
+      "name": "Pilot voice profile per device (de-AT / de-DE)",
+      "kind": "voice",
+      "version": "unknown",
+      "license": "unknown",
+      "origin": "the operating system of the device",
+      "use": "The named voice of the pilot with its language variant and its pronunciation region.",
+      "state": "planned (AUD-01 asks for a named voice profile per confirmed pilot device; no device is confirmed, so no voice is named here)",
+      "verification": "Can only be filled on a confirmed pilot device; see AUD-01 and D-009. NOT RUN."
+    },
+    {
+      "id": "dataset.starter-texts",
+      "name": "PhairCom starter text inventory (de-AT, 48 concepts)",
+      "kind": "dataset",
+      "version": "0.1.0",
+      "license": "CC BY 4.0",
+      "origin": "app/src/symbols/starter-pack.ts (synthetic texts of the project team)",
+      "use": "Pilot vocabulary of the board, of the editor and of the symbol search.",
+      "state": "included (synthetic; no names, no brands, no personal data)",
+      "verification": "app/src/symbols/starter-pack.ts (STARTER_PACK_VERSION, STARTER_CONTENT_LICENSE)."
+    },
+    {
+      "id": "dataset.third-party",
+      "name": "Third-party datasets (text corpora, word lists, speech corpora)",
+      "kind": "dataset",
+      "version": "unknown",
+      "license": "unknown (none is included, so no licence applies)",
+      "origin": "unknown (there is no origin, because nothing is included)",
+      "use": "none",
+      "state": "not used",
+      "verification": "The repository holds no third-party dataset; the only content data are the starter text inventory above and the synthetic fixtures under app/tests and tests/fixtures."
+    },
+    {
+      "id": "dataset.voice-cache",
+      "name": "Cache of the known local voices",
+      "kind": "dataset",
+      "version": "unknown",
+      "license": "unknown",
+      "origin": "the device",
+      "use": "The data inventory names the list of known local voices as an example of the reproducible resources of the cache.",
+      "state": "not shipped (the profile reads the voices of the device at runtime and caches the application shell only; no voice list is a file of the repository)",
+      "verification": "app/src/data/inventory.ts names the example; app/src/adapters/offline.ts caches the shell only."
+    },
+    {
+      "id": "symbol.artwork",
+      "name": "PhairCom original symbol artwork (48 motifs, two styles)",
+      "kind": "symbol-package",
+      "version": "2.0.0",
+      "license": "CC BY 4.0",
+      "origin": "Original work of the PhairCom project team, drawn in the line drawing language of D-034",
+      "use": "Every symbol of the board, of the editor, of the print preview and of the Word export; the picture is rasterised in the browser from the vector form.",
+      "state": "included (review status draft; the recognition with a person is NOT RUN)",
+      "verification": "app/src/symbols/artwork.ts (ARTWORK_ID_PREFIX, ARTWORK_VERSION, ARTWORK_LICENSE, ARTWORK_AUTHOR, ARTWORK_SOURCE, ARTWORK_REVIEW_STATUS); licence CC BY 4.0 per D-003.",
+      "code_id": "art.phaircom"
+    },
+    {
+      "id": "symbol.starter-pack",
+      "name": "Starter symbol pack of the pilot (de-AT)",
+      "kind": "symbol-package",
+      "version": "0.1.0",
+      "license": "CC BY 4.0",
+      "origin": "app/src/symbols/starter-pack.ts, texts of the project team",
+      "use": "Vocabulary of the pilot and the starter board.",
+      "state": "included (every concept carries the review status draft)",
+      "verification": "app/src/symbols/starter-pack.ts (STARTER_PACK_ID, STARTER_PACK_VERSION, STARTER_CONTENT_LICENSE).",
+      "code_id": "pack.phaircom.starter.de-at"
+    },
+    {
+      "id": "symbol.third-party",
+      "name": "Third-party symbol sets (licensed symbol collections)",
+      "kind": "symbol-package",
+      "version": "unknown",
+      "license": "unknown (none is included; D-003 forbids copying such a set without permission)",
+      "origin": "unknown (there is no origin, because nothing is included)",
+      "use": "none",
+      "state": "not used",
+      "verification": "No graphic of a third-party set is in the repository; the drawings are original work of this project (D-003, D-033, D-034, D-035)."
+    },
+    {
+      "id": "licence.code",
+      "name": "GNU Affero General Public License 3.0",
+      "kind": "licence",
+      "version": "3",
+      "license": "AGPL-3.0-or-later",
+      "origin": "LICENSE in the repository root",
+      "use": "Code of the application and the repository tools.",
+      "state": "included",
+      "verification": "LICENSE in the repository root; app/package.json names the same licence."
+    },
+    {
+      "id": "licence.docs",
+      "name": "Creative Commons Attribution 4.0 International",
+      "kind": "licence",
+      "version": "4.0",
+      "license": "CC BY 4.0",
+      "origin": "LICENSE-DOCS in the repository root",
+      "use": "Documentation of the project.",
+      "state": "included",
+      "verification": "LICENSE-DOCS in the repository root."
+    },
+    {
+      "id": "channel.github-private",
+      "name": "GitHub private vulnerability reporting",
+      "kind": "reporting-channel",
+      "version": "unknown (a service of the platform, not a version of this project)",
+      "license": "unknown (a channel, not a distributed work)",
+      "origin": "the private vulnerability reporting of this repository on GitHub",
+      "use": "Confidential report of a vulnerability.",
+      "state": "included (named in SECURITY.md as the first channel)",
+      "verification": "SECURITY.md names it verbatim. Whether the setting is enabled for this repository can only be seen in the repository settings by the owner; NOT RUN here, because the sandbox has no network.",
+      "security_md_quote": "GitHub's private vulnerability reporting"
+    },
+    {
+      "id": "channel.owner-private",
+      "name": "Private contact of the project owner",
+      "kind": "reporting-channel",
+      "version": "unknown",
+      "license": "unknown",
+      "origin": "the project owner",
+      "use": "Fallback channel if private vulnerability reporting is not enabled.",
+      "state": "included (named in SECURITY.md as the fallback)",
+      "verification": "SECURITY.md names it; the address itself is not part of the repository. NOT RUN: a person has to confirm the channel.",
+      "security_md_quote": "contact the project owner privately"
+    },
+    {
+      "id": "hosting.cloudflare-preview",
+      "name": "Cloudflare Workers preview (phaircom-preview)",
+      "kind": "hosting",
+      "version": "compatibility date 2026-12-04",
+      "license": "unknown (a hosting service; no code is distributed with it)",
+      "origin": "deploy/cloudflare-preview/wrangler.jsonc",
+      "use": "Preview deployment of the browser profile; it is not a release.",
+      "state": "not included in the artefact (hosting only; the bundle carries no third-party code)",
+      "verification": "deploy/cloudflare-preview/wrangler.jsonc and deploy/cloudflare-preview/dist/_headers."
+    }
+  ]
+}

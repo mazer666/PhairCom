@@ -1,2 +1,4 @@
 # License and Provenance Register
 There are currently no runtime dependencies or released graphics packages. Before adding any code library, font, voice, dataset, or symbol package, record the following: name, version, source, license, required notices, redistribution rights, rationale, alternative, and reviewer. Unclear rights block publication. Documentation is licensed under CC BY 4.0; repository tools under AGPL-3.0-or-later; project-specific graphics are intended to be published under CC BY 4.0.
+
+The register itself is the [provenance register](../07-project/PROVENANCE-REGISTER.md) with its machine-readable form (`docs/07-project/provenance-register.json`). The check `scripts/check_provenance.py` fails with a named reason when a dependency, an asset or a reporting channel is used without an entry (SEC-01).

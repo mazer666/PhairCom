@@ -23,6 +23,7 @@ The acceptance requirements above stay open until they are executed with a perso
 | Browser checks | `npm run test:browser` in `app/` | The main paths of the browser profile hold in a real browser; the suite runs on the machine of the project and is **NOT RUN** in the workflow, because the runner image has no Chromium |
 | Performance budgets of the browser profile | `npm run build` and `node scripts/measure-performance.mjs` in `app/` | The built bundle keeps the five budgets of the browser profile; the budgets of the named devices stay **NOT RUN** |
 | Manifest of the artefact | `python3 scripts/build_release_manifest.py` | The artefact carries the commit, the size, the SHA-256 of the bundle and the versions of the toolchain |
+| Provenance register | `python3 scripts/check_provenance.py` | Every dependency, symbol package and confidential reporting channel is registered with a licence (SEC-01, QG-04) |
 
 A check that is green is evidence for the browser profile only. It never closes a gate that needs a device, a print, a screen reader or a person.
 

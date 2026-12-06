@@ -439,6 +439,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The check of an invalid package read the notice without waiting for it, so the message sometimes came too late. The check now waits for the notice; the defect was found by the agent that built the preview and closed with it |
 | Evidence | `npm run test:unit` and `npm run test:browser` in `app/`, the rules `app/src/ui/change-preview.ts`, the view `app/src/ui/cell-preview-view.ts`, the checks `app/e2e/checks-preview.mjs` |
 
+### EV-36 · The provenance register and its check (wave 21)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 21 commit, not yet created (working tree of wave 21) |
+| System and device | Python 3 on Linux, no assistive technology, no device; the reference system of the project |
+| Test case | Every dependency of the application, the symbol packages, the fonts, the voices, the data sets and the confidential reporting channel against the provenance register, and the negative case of a missing entry |
+| Conditions | `python3 scripts/check_provenance.py` and `python3 -m unittest discover -s tests` in the repository root, the working tree of wave 21 |
+| Expected result | The register names every shipped or used library, font, voice, data set and symbol package with a licence, and the check fails with a named reason when an entry is missing, when a licence is missing, when a version does not match the lock file, when the symbol package is missing or when the confidential channel is not named in `SECURITY.md` |
+| Observed result | The check ends with `PROVENANCE CHECK: ok` and the exit code 0; the test suite runs 60 tests without a failure, of them 13 for the register; the negative cases of the check are verified against copies in a temporary directory and the real register stays unchanged |
+| Defects found | None; the check found nothing that had to be corrected in the repository, because the browser profile has no runtime dependency, ships no font and no voice and uses only the original artwork of the project |
+| Evidence | `python3 scripts/check_provenance.py`, the register `docs/07-project/PROVENANCE-REGISTER.md` and `docs/07-project/provenance-register.json`, the test `tests/test_provenance.py` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.
