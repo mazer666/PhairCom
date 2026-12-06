@@ -1,0 +1,51 @@
+name: Public demo
+
+# The public demo shows the state of the development: every commit on main is
+# built, checked and published to the existing free Worker. The job reads the
+# repository secret CLOUDFLARE_API_TOKEN and never writes its value into a
+# log, a file or a bundle. Only the synthetic demo bundle is published; no
+# data of the repository and no personal data reach the demo.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-demo-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, check and publish the public demo
+    if: github.repository == 'mazer666/PhairCom'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Typecheck and unit tests of the application
+        run: |
+          cd app
+          npm run typecheck
+          npm run test:unit
+      - name: Build the application, stage it and check the bundle
+        env:
+          WORKERS_CI_BRANCH: main
+          WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
+        run: sh deploy/cloudflare-preview/verified-demo-build.sh build
+      - name: Publish the checked bundle to the existing Worker
+        env:
+          WORKERS_CI_BRANCH: main
+          WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: sh deploy/cloudflare-preview/verified-demo-build.sh deploy

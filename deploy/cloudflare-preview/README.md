@@ -14,14 +14,28 @@ The bundle is reached without an account. It contains only the application, the 
 
 ## How the publication works
 
-The already authorized **Cloudflare Workers Git integration** publishes the demo. Its build command is the script of this folder, and its deploy command is the same script with the word `deploy`:
+The publication runs in **GitHub Actions** on every push to `main`. The workflow `.github/workflows/public-demo.yml` checks out the commit, runs the typecheck and the unit tests of the application, builds the application, stages it for the public route, checks the bundle and publishes it to the existing Worker `phaircom-preview`.
+
+The token of the owner is the repository secret `CLOUDFLARE_API_TOKEN`. The workflow names it in exactly one place, the environment of the deploy step, and never prints its value. The token has the role *Individual Workers Editor* for the Worker `phaircom-preview` alone and expires on 6 March 2027. Nothing of the account is touched beyond that Worker: no other Worker, no Access policy, no account setting and no paid option. Before the expiry the secret has to be renewed; without a valid token the publication stops and the page keeps the last published bundle.
+
+The build and the deploy use the script of this folder:
 
 ```sh
 sh deploy/cloudflare-preview/verified-demo-build.sh build
 sh deploy/cloudflare-preview/verified-demo-build.sh deploy
 ```
 
-The build compiles the application (`npm ci` and `npm run build` in `app/`), stages it for the public route, and checks the result. The bundler needs Node 20.19 or newer; the version of the build environment is pinned in `.node-version` (Node 22), and the build stops with a clear message if the environment is older. The check refuses a bundle that is not the state of the checked-out commit, a bundle with a foreign reference, a bundle whose headers do not match its content, and a bundle that carries a file it should not carry. The deploy step runs the same check again before anything is published, so a bundle that was changed after the build is never published.
+The build compiles the application (`npm ci` and `npm run build` in `app/`), stages it for the public route, and checks the result. The bundler needs Node 20.19 or newer; the workflow uses Node 22, a local checkout is pinned in `.node-version`, and the build stops with a clear message if the environment is older. The check refuses a bundle that is not the state of the checked-out commit, a bundle with a foreign reference, a bundle whose headers do not match its content, and a bundle that carries a file it should not carry. The deploy step runs the same check again before anything is published, so a bundle that was changed after the build is never published.
+
+The workflow starts for pushes to `main` and for a manual start. It never starts for a pull request, so a change that nobody reviewed never sees the token. The job may read the repository and nothing else.
+
+## Check the demo locally without publishing it
+
+```sh
+sh deploy/cloudflare-preview/check-local.sh
+```
+
+The script builds the application of the checked-out commit, stages it for the public route, checks the bundle with the read-only gate and shows what wrangler would upload. It never publishes and it needs no token: the token of the owner stays in the secret store of the repository.
 
 ## Verify a local public candidate without deploying
 
@@ -33,41 +47,17 @@ python3 deploy/cloudflare-preview/candidate_policy.py deploy/cloudflare-preview/
 cd app && node e2e/public-demo-smoke.mjs
 ```
 
-The check is read-only and refuses missing, extra or mismatched files; it never stages. The browser check serves the staged bundle on the loopback interface with the headers of the demo, and shows that the application starts under the strict policy, that the notices of the demo are visible, that the published commit is named, that the offline worker installs and stores the shell, and that no request leaves the origin. This does not inspect Cloudflare or publish the candidate. A later authorized publication still needs its own live anonymous verification.
-
-## Publish the public demo from a local checkout
-
-The owner needs a token of the Cloudflare account that owns the Worker `phaircom-preview`. Create it in the dashboard of the profile: **My Profile → API Tokens → Create Token → Edit Cloudflare Workers**, or a custom token with these permissions for the account of the Worker:
-
-| Permission | Why |
-| --- | --- |
-| Account → Workers Scripts → Edit | The Worker and its static assets are uploaded |
-| Account → Account Settings → Read | The account of the token is read |
-| User → User Details → Read | The identity behind the token is read |
-
-The permission *Zone → Workers Routes → Edit* is only needed for a custom domain or a route of a zone. The existing demo uses the default route of the account on workers.dev, so it is not needed. The token stays in the shell of the owner, in the secret store of the agent or in the local file `deploy/cloudflare-preview/.env`; it never enters the repository, a commit, a remote URL or a log. The file `.env` is ignored by git, and the script refuses to run when the file is tracked. The format is shown in `.env.example`:
-
-```sh
-cp deploy/cloudflare-preview/.env.example deploy/cloudflare-preview/.env
-# fill in the token in deploy/cloudflare-preview/.env
-sh deploy/cloudflare-preview/publish-local.sh
-```
-
-The script reads the token from the environment first and from that file second, so both ways work.
-
-The script builds the application of the checked-out commit, stages it for the public route, checks the bundle, shows the dry run and publishes only that bundle. It touches nothing else of the account: no other Worker, no Access policy, no account setting and no paid option. The same bundle can also be published by the Git integration, see above.
+The check is read-only and refuses missing, extra or mismatched files; it never stages. The browser check serves the staged bundle on the loopback interface with the headers of the demo, and shows that the application starts under the strict policy, that the notices of the demo are visible, that the published commit is named, that the offline worker installs and stores the shell, and that no request leaves the origin. This does not inspect Cloudflare or publish the candidate. The publication in GitHub Actions needs its own live anonymous verification.
 
 ## If the demo is not updated after a push
 
-The publication needs two things in the dashboard of the Worker `phaircom-preview`: the build command `sh deploy/cloudflare-preview/verified-demo-build.sh build` and the deploy command `sh deploy/cloudflare-preview/verified-demo-build.sh deploy`, and a build that runs on every push to `main`. The first promotion of the prototype was a single, reviewed deployment; the automatic build was switched off again afterwards. On 6 December 2026 the public URL answered with the prototype of the first spike (96 570 bytes, thirteen markers of the prototype) although the commits with the new build were already on `main`.
+The publication runs in GitHub Actions, so the run is in the *Actions* tab of the repository. When the page stays old, one of the following is the reason:
 
-So one of the following is the reason when the page stays old:
+- **No run started.** The push did not reach `main`, or the workflow was switched off.
+- **The job failed.** The log of the step names the reason: the typecheck or a unit test failed, the bundler refused the Node version, or the gate refused the bundle because it is not the state of the commit, because the headers do not match the content, or because it carries a foreign reference.
+- **The token does not fit.** The deploy step then names the reason of Cloudflare; a token with the wrong scope, a token of another account or an expired token stops here.
 
-- **No build ran.** The automatic build is off, or the branch of the build is not `main`. Enable it in the dashboard or start one build for the commit.
-- **The build failed.** The log of the build names the reason. The usual one is a Node version that the bundler refuses; the version of the build environment is pinned in `.node-version`.
-- **The check refused the bundle.** The build stops on purpose when the bundle is not the state of the checked-out commit, when the headers do not match the content, or when the bundle carries a foreign reference. The message names the reason.
-
-Until the build runs, the page keeps the last published bundle. That is the safe behaviour: a broken build never replaces a working demo.
+Until the run succeeds, the page keeps the last published bundle. That is the safe behaviour: a broken build never replaces a working demo.
 
 ## The older prototype bundle
 

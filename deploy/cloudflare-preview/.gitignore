@@ -1,4 +1,3 @@
 /dist/
 /wrangler.protected.local.jsonc
 /dist-dry-run/
-/.env
