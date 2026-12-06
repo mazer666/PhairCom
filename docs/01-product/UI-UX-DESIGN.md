@@ -12,6 +12,8 @@ PhairCom should remain easy to read and predictable even in a loud, hectic or un
 
 An inexperienced person can orient themselves; experienced users may configure things for themselves. A protected editor must never block communication. On narrow devices, the familiar spatial arrangement takes priority: do not turn speech fields into an automatically reordered responsive list. If a different grid size makes sense, configure it as a deliberate alternative board with a preview; do not silently truncate text or obscure buttons when large font settings are used.
 
+The way a person finds their way through the interface — the necessary text, the additional text that can be opened, the tooltips and the keyboard shortcuts — is planned in the [UX guidance plan](UX-GUIDANCE-PLAN.md) with a [clickable prototype](ux-guidance-prototype.html) (D-024).
+
 ## Visual Direction the Prototype Should Test
 As a starting point: warm neutral surfaces, dark high-contrast text, a restrained accent color (e.g. teal), generous spacing and consistent pictograms. Compare this with a more strongly contrast-oriented graphic direction. Colors are an aid to orientation, not a prerequisite for understanding. No childish decorative figures, no blinking focus and no time limits for input. Critical statements require a stable position and a clear label independent of color.
 
