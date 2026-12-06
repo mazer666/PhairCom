@@ -13,9 +13,9 @@ what the mapping loses, and which part of the mapping is the profile of this
 project rather than the published specification.
 
 The reader and writer that implement the mapping live outside the
-application, in `scripts/independent`. The application itself is not
-changed by this wave: the native format of M1 stays the format of the
-application.
+application, in `scripts/independent`. The native format of M1 stays the
+format of the application; the import of the OBF and OBZ files is a
+separate path, described in [OBF-OBZ-IMPORT.md](OBF-OBZ-IMPORT.md).
 
 ## The published format and the profile of this project
 
@@ -117,11 +117,20 @@ The test reads it with the independent program and compares the round trip
 field by field: board, grid, cells, captions, spoken texts, symbol ids and
 positions.
 
+## The reader inside the application
+
+The reader that takes an OBF file or an OBZ package into the application
+is described in [OBF-OBZ-IMPORT.md](OBF-OBZ-IMPORT.md). It uses the same
+profile and the same field names as this document, so that a round trip
+compares field by field.
+
 ## Evidence and open points
 
 * The mapping is implemented in `scripts/independent` and checked by
   `tests/test_obf_roundtrip.py`.
 * The browser check is `app/e2e/checks-exchange.mjs`.
+* The reader of the application is in `app/src/exchange/obf`, checked by
+  the unit tests of the application.
 * NOT RUN: the round trip with a second program on another system, and the
   acceptance of the common foundation.
 * OPEN: the choice of the independent program of M2, the licensing of OBF

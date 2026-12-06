@@ -52,6 +52,13 @@
       <ul id="status-details" class="status-details" hidden></ul>
     </div>
     <section id="help-panel" class="help-panel" aria-label="Hilfe" data-i18n-aria="help.title" hidden></section>
+    <div id="obz-decision" class="restore-decision" hidden>
+      <p id="obz-text" class="notice"></p>
+      <div class="editor-actions">
+        <button type="button" id="obz-accept" data-i18n="obz.import.accept">Tafel übernehmen</button>
+        <button type="button" id="obz-cancel" data-i18n="obz.import.cancel">Abbrechen</button>
+      </div>
+    </div>
     <div id="restore-decision" class="restore-decision" hidden>
       <p id="restore-text" class="notice"></p>
       <div class="editor-actions">
@@ -196,6 +203,10 @@
             <label class="control">
               <span data-i18n="label.importPackage">Tafel oder Routine importieren</span>
               <input id="import-package" type="file" accept=".phy,application/json" />
+            </label>
+            <label class="control">
+              <span data-i18n="obz.import.file">OBF- oder OBZ-Datei importieren</span>
+              <input id="import-obz" type="file" accept=".obf,.obz,application/zip" />
             </label>
           </div>
         </div>

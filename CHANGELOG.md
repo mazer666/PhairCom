@@ -13,4 +13,7 @@
 - The exchange with other programs takes its first step: an independent program outside the application reads and writes the native package, OBF and OBZ, and a round trip is compared field by field with a package the application has written itself. The container of the project is documented as a decision, because no normative published text for it was reachable.
 - The editor shows what changes before it changes: a planned change of a field is named in plain sentences, in German and in English, and a change that changes nothing stays empty.
 - The provenance register is published: every library, font, voice, data set and symbol package of the browser profile stands in it with a licence, and a check blocks an inclusion without an entry.
+- The application can read an OBF file and an OBZ package: the fields that the format cannot carry are named before anything is written, the import can always be cancelled, and a package that is not valid is refused with a reason.
+- The interoperability matrix and the version and provenance trails of the exchange are published, and the platform matrix names the evidence state of every target.
+- The routine library and the local storage are split into small modules; the behaviour is proven unchanged by a differential comparison of the code before and after.
 - No app release.

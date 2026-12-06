@@ -452,6 +452,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | None; the check found nothing that had to be corrected in the repository, because the browser profile has no runtime dependency, ships no font and no voice and uses only the original artwork of the project |
 | Evidence | `python3 scripts/check_provenance.py`, the register `docs/07-project/PROVENANCE-REGISTER.md` and `docs/07-project/provenance-register.json`, the test `tests/test_provenance.py` |
 
+### EV-37 · The import of an OBF file and an OBZ package (wave 21)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 21 commit, not yet created (working tree of wave 21) |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device |
+| Test case | The import path of the application: a package of the profile of this project is read, the fields that cannot be carried are named before anything is written, cancelling changes nothing, and a file that is not a package is refused with a reason |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build` and `npm run test:browser` in `app/`, the working tree of wave 21 |
+| Expected result | The reader accepts the package of the profile, the confirmation bar names the fields that cannot be taken over, the default cancels, a cancel leaves the board unchanged, and a file that is not a container is refused with a named reason while the board stays usable |
+| Observed result | 436 unit tests with 0 failures, of them 47 new for the reader, the ZIP container, the decoder of the format, the mapping, the report and the refusals; the typecheck without a finding; the build with 212 951 bytes; the browser suite runs 72 checks, 72 passed, among them `INT-02 · a package of the profile is read and the lost fields are named` and `INT-03 · a file that is not a package is refused and the board stays`; the budget of the bundle failed against the old limit of 200 KiB and was raised to 230 KiB (D-041) |
+| Defects found | The bundle of the application grew by 22 KiB through the reader and crossed the budget of 200 KiB. The budget gate caught it with the measurement of 211.96 KiB; the limit was raised with a decision (D-041) instead of being moved silently |
+| Evidence | `npm run test:unit` and `npm run test:browser` in `app/`, the reader `app/src/exchange/obf/`, the confirmation `app/src/ui/obz-import-preview.ts`, the wiring `app/src/ui/obz-import-view.ts`, the checks `app/e2e/checks-obz.mjs`, the matrix `docs/05-quality/INTEROPERABILITY-MATRIX.md` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

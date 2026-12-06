@@ -1,8 +1,8 @@
 # PhairCom · Interoperability Matrix for OBF and OBZ
 
 **Requirements:** INT-01, INT-02, INT-03, SEC-01.
-**Status:** draft of the M2 wave (issue #14), 6 December 2026. The container profile
-is the decision D-037; the field-by-field mapping is
+**Status:** draft of the M2 wave (issue #14), 6 December 2026, with the import path of
+the application added in wave 21. The container profile is the decision D-037; the field-by-field mapping is
 [OBF-OBZ-MAPPING.md](../02-architecture/OBF-OBZ-MAPPING.md). The exchange with a
 second, foreign application is **NOT RUN**.
 
@@ -48,14 +48,22 @@ matrix keeps them apart:
   package. It shares no code with the application, uses only the standard
   library and reaches no network (`tests/test_obf_roundtrip.py`, class
   `IndependenceTest`, three checks).
+* Since wave 21 the application itself reads a container: the reader under
+  `app/src/exchange/obf/` parses the ZIP container, the `metadata.json` and the
+  pictures, maps the documents into the model of the application and names the
+  fields that the profile cannot carry before anything is written
+  (`app/src/ui/obz-import-preview.ts`, the browser check `INT-02 · a package of the
+  profile is read and the lost fields are named`). The reader has no runtime
+  dependency, reaches no network and refuses a package that is not valid.
 * The program under `scripts/independent/` is independent of the application
   code, but it was written by this project. It is therefore **not** the
   independent application that INT-02 asks for. Section 6 names what a second,
   foreign application would still have to prove.
 
-A consequence runs through the whole matrix: **the application never opens an
-`.obf` or an `.obz` file.** Every container reaches the application only after
-the independent program has written a native package from it.
+A consequence runs through the whole matrix: the **independent program** is the way
+from a container into the application in the sections 2 to 5, because those sections
+describe the program under `scripts/independent/`. Since wave 21 the application can
+read a container itself; section 6 names that path and what it proves.
 
 ### 1.3 The field groups of this matrix
 
@@ -172,7 +180,31 @@ sit on different sides of the boundary.
 | A name that leaves the container is refused | **NOT RUN** — no automated check covers `_safe_name`; observed by hand | `scripts/independent/archive.py:32` |
 | The published dialect (`"format": "open-board-0.1"`, a JSON document) is not read by the program | **NOT RUN** — no automated check covers it; observed by hand (the file was refused as `not a valid container`) | `scripts/independent/README.md`, section "Limits" |
 
-## 6. What a second, foreign application would still have to prove
+## 6. Direction: a container into the application (the import path of wave 21)
+
+Since wave 21 the application reads an `.obf` file and an `.obz` package itself. The
+reader lives in `app/src/exchange/obf/`, the confirmation in
+`app/src/ui/obz-import-preview.ts` and the wiring in `app/src/ui/obz-import-view.ts`.
+The reader is a second implementation of the profile, next to the program under
+`scripts/independent/`; the two are compared by the round trip of the unit tests and
+by the browser checks of the import.
+
+| Field group | What the application takes over | What it cannot take over | State | Proof |
+| --- | --- | --- | --- | --- |
+| Board identity | the id and the name of the board of the document | the title of the native package as a separate field | green | `app/tests/exchange/obf.test.ts`; the browser check `INT-02 · a package of the profile is read and the lost fields are named` |
+| Grid and positions | the columns and the rows of the page and the position of every button | a button that lies outside the grid is refused (`CELL_OUTSIDE_GRID`), a cell that is used twice is refused (`DUPLICATE_CELL`) | green | `app/tests/exchange/obf.test.ts` |
+| Cell label | the label of the button | nothing | green | `app/tests/exchange/obf.test.ts` |
+| Speech text / vocalization | the `vocalization` of the button | an empty speech text is reported as a field that cannot be carried | green | `app/tests/exchange/obf.test.ts`, the report of the unsupported fields |
+| Navigation target | the `load_board` of the button, when the target board is part of the package | the target of a board that is not part of the package is reported (`NAVIGATION_TARGET`) | green | `app/tests/exchange/obf.test.ts` |
+| Symbol id and picture | the symbol reference of the profile; the picture is read from inside the package | a picture that is not part of the package is reported (`SYMBOL_PICTURE`), a picture with a script or an external address is refused (`ACTIVE_CONTENT`) | green | `app/tests/exchange/obf-picture.test.ts` |
+| Local assets | only the files inside the container | every asset outside the container; a name that leaves the container is refused (`UNSAFE_NAME`) | green | `app/tests/exchange/obf-zip.test.ts` |
+| Language and locale | the locale of the document | a locale that the application does not know is refused | green | `app/tests/exchange/obf.test.ts` |
+| Version | the version of the container (`format` 1) | the version of the native envelope does not travel into the container | green | `app/tests/exchange/obf.test.ts` |
+| Revision, status and the native fields | nothing | the revision, the status and the id of a native cell are reported as fields that cannot be carried | green | the report of the unsupported fields; the browser check names the fields before anything is written |
+| The decision of the person | the import happens only after the person has seen the report; cancelling is always possible and changes nothing | a package that is refused is not tried again on its own | green | `app/src/ui/obz-import-view.ts`; the browser check `INT-02 · a package of the profile is read and the lost fields are named` |
+| The exchange with a second, foreign application | nothing | the reader was written by this project, so it is no proof of the interoperability with another application | **NOT RUN** | section 7 names what a second, foreign application would still have to prove |
+
+## 7. What a second, foreign application would still have to prove
 
 The program under `scripts/independent/` is independent of the application
 code, and the checks in `tests/test_obf_roundtrip.py` prove that it shares no
@@ -196,7 +228,7 @@ application would still have to show:
 4. that the container of this project is acceptable to the owner of the project,
    as the acceptance package of the shared foundation requires. **NOT RUN.**
 
-## 7. Remaining scope for M3
+## 8. Remaining scope for M3
 
 The following points are open. They are named here so that the next wave does
 not have to rediscover them; none of them is solved in this wave.
@@ -240,15 +272,17 @@ not have to rediscover them; none of them is solved in this wave.
     ([OBF-OBZ-MAPPING.md](../02-architecture/OBF-OBZ-MAPPING.md), section
     "Evidence and open points").
 
-## 8. The checks that were run for this document
+## 9. The checks that were run for this document
 
 All commands were run in this working copy on 6 December 2026.
 
 | Command | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests` | 47 tests, 0 failures (`tests/test_obf_roundtrip.py` alone: 18 tests, 0 failures) |
-| `cd app && npm run test:unit` | 378 tests, 0 failures, 0 skipped |
-| `cd app && npm run build` | build succeeded, `dist-app/index.html` 183.76 kB |
-| `cd app && npm run test:browser` | 68 checks, 0 failures, exit code 0 |
+| `python3 -m unittest discover -s tests` | 61 tests, 0 failures (`tests/test_obf_roundtrip.py` alone: 18 tests, 0 failures) |
+| `cd app && npm run test:unit` | 436 tests, 0 failures, 0 skipped |
+| `cd app && npm run build` | build succeeded, `dist-app/index.html` 212.95 kB |
+| `cd app && npm run test:browser` | 72 checks, 0 failures, exit code 0 |
 | `python3 -m scripts.independent to-obf / to-native / to-obz / compare` | the round trips of sections 2 to 5, including the two differences that the comparison named for the empty speech text and for the losses `revision` and `status` |
 | `python3 -m scripts.independent inspect` | the content of the written containers, used for the counts of pages, buttons and symbols |
+| `cd app && npm run test:unit -- app/tests/exchange/obf.test.ts` | the reader of the application: the mapping, the report of the unsupported fields and every refusal reason |
+| the browser checks `INT-02` and `INT-03` of `app/e2e/checks-obz.mjs` | the import path of the application: the package is read, the lost fields are named, the cancel changes nothing, a file that is not a package is refused |

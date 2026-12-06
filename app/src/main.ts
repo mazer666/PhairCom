@@ -35,6 +35,7 @@ import type { HelpRole } from "./ui/help.js";
 import { OFFLINE_READY_CONFIRMATION } from "./ui/offline.js";
 import { createPrepareWorkspace } from "./ui/prepare-workspace.js";
 import { createSettingsView } from "./ui/settings-view.js";
+import { createObzImportView } from "./ui/obz-import-view.js";
 import { currentRoute, navigate, onRouteChange } from "./ui/router.js";
 import type { Route } from "./ui/router.js";
 import { saveSymbolPicture } from "./ui/symbol-download.js";
@@ -213,6 +214,9 @@ const board = createBoardWorkspace({
 
 const prepare = createPrepareWorkspace(deps);
 const files = createFileTransferView(deps);
+// The import of an OBF file or an OBZ package (INT-02, INT-03). The view
+// wires itself into the page: the file input and the confirmation bar.
+createObzImportView(deps);
 
 /** The keys that are set right now (D-024). */
 function currentShortcuts(): ShortcutBindings {

@@ -183,6 +183,8 @@ export const TEXT_KEYS = [
   "preview.field", "preview.change.text", "preview.change.symbol", "preview.change.hide",
   "preview.change.show", "preview.change.position", "preview.change.add", "preview.change.remove",
   "label.cellSymbol", "label.cellVisibility", "label.cellPosition", "value.visible", "value.hidden",
+  // The import of an OBF or OBZ package (INT-02, INT-03).
+  "obz.import.file", "obz.import.title", "obz.import.accept", "obz.import.cancel", "obz.import.report",
 ] as const;
 
 /** One key of the interface text catalogue. */

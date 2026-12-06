@@ -205,6 +205,11 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "label.cellPosition": "Position",
   "value.visible": "sichtbar",
   "value.hidden": "ausgeblendet",
+  "obz.import.file": "OBF- oder OBZ-Datei importieren",
+  "obz.import.title": "Import aus einer OBF- oder OBZ-Datei",
+  "obz.import.accept": "Tafel übernehmen",
+  "obz.import.cancel": "Abbrechen",
+  "obz.import.report": "Diese Felder der Datei können nicht übernommen werden:",
 };
 
 /** The interface texts in English; the second language end to end (F-03). */
@@ -399,4 +404,9 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "label.cellPosition": "Position",
   "value.visible": "visible",
   "value.hidden": "hidden",
+  "obz.import.file": "Import an OBF or OBZ file",
+  "obz.import.title": "Import from an OBF or OBZ file",
+  "obz.import.accept": "Take over the board",
+  "obz.import.cancel": "Cancel",
+  "obz.import.report": "These fields of the file cannot be taken over:",
 };

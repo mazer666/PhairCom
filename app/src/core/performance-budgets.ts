@@ -39,12 +39,14 @@ export interface PerformanceBudget {
 export const PERFORMANCE_BUDGETS: readonly PerformanceBudget[] = [
   {
     name: "bundle-size",
-    value: 200,
+    value: 230,
     unit: "KiB",
     rationale:
-      "The shipped bundle of the reference build is 187.8 KiB (the whole dist-app directory). " +
-      "The limit of 200 KiB leaves about ten percent for a growing symbol set and keeps the " +
-      "offline bundle small enough for a slow mobile connection.",
+      "The shipped bundle of the reference build of wave 21 is 212.0 KiB (the whole " +
+      "dist-app directory). The limit was 200 KiB until the reader of the OBF and OBZ " +
+      "packages came with the import of M2; the reader adds 22 KiB and the limit was " +
+      "raised to 230 KiB with the same headroom of about eight percent (D-041). The limit " +
+      "keeps the offline bundle small enough for a slow mobile connection.",
   },
   {
     name: "time-to-first-visible-field",

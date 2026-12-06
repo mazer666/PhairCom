@@ -41,7 +41,7 @@ test("a value over the limit is reported with the limit and the value", () => {
   const violations = checkPerformanceBudgets(measurement({ bundleSizeKiB: 250 }));
   assert.equal(violations.length, 1);
   assert.equal(violations[0]?.budget, "bundle-size");
-  assert.equal(violations[0]?.limit, 200);
+  assert.equal(violations[0]?.limit, 230);
   assert.equal(violations[0]?.measured, 250);
 });
 

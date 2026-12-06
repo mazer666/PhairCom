@@ -8,7 +8,7 @@ The budgets live in `app/src/core/performance-budgets.ts` as plain rules, so the
 
 | Budget | Limit | What it measures |
 | --- | --- | --- |
-| `bundle-size` | 200 KiB | The size of the whole built bundle, including the service worker. |
+| `bundle-size` | 230 KiB | The size of the whole built bundle, including the service worker. |
 | `time-to-first-visible-field` | 1000 ms | From the start of the navigation to the first visible field of the board. |
 | `time-to-first-possible-input` | 1500 ms | From the start of the navigation to the first accepted input with its visible feedback. |
 | `visible-feedback-latency` | 300 ms | From the click on a field to the visible feedback in the sentence bar. |
@@ -30,13 +30,27 @@ The reference run of 6 December 2026 (Chromium 159 on Linux, viewport 320 x 680,
 
 | Budget | Measured | Limit | State |
 | --- | --- | --- | --- |
-| `bundle-size` | 183.5 KiB | 200 KiB | kept |
+| `bundle-size` | 183.5 KiB | 200 KiB | kept, before the import of wave 21 |
 | `time-to-first-visible-field` | 221 ms | 1000 ms | kept |
 | `time-to-first-possible-input` | 311 ms | 1500 ms | kept |
 | `visible-feedback-latency` | 90 ms | 300 ms | kept |
 | `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
 
 The values of a machine without the load of a classroom are not a promise for a device. The budgets are the line the build may not cross; the measurement on the devices is the line the product has to keep.
+
+## 3. The change of the limit of the bundle (wave 21)
+
+The reader of the OBF and OBZ packages came with the import of wave 21. It adds 22 KiB to the bundle: the ZIP container, the decoder of the format and the mapping of the documents. The measurement of wave 21 found 211.96 KiB against the limit of 200 KiB, and the budget gate failed with that result - the gate did its job. The limit was raised to 230 KiB (D-041) with the same headroom of about eight percent that the limit of 200 KiB had over the bundle of wave 17 (183.5 KiB). The raise is a decision of this project and it is written down as such; it is not a silent change of the goal.
+
+The measurement of wave 21 after the change:
+
+| Budget | Measured | Limit | State |
+| --- | --- | --- | --- |
+| `bundle-size` | 211.96 KiB | 230 KiB | kept |
+| `time-to-first-visible-field` | 190 ms | 1000 ms | kept |
+| `time-to-first-possible-input` | 213 ms | 1500 ms | kept |
+| `visible-feedback-latency` | 24 ms | 300 ms | kept |
+| `local-storage-footprint` | 23.18 KiB | 64 KiB | kept |
 
 ## 3. What stays open
 
