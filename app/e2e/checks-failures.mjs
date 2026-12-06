@@ -93,6 +93,7 @@ export function failureChecks() {
         mimeType: "application/json",
         buffer: Buffer.from("{kein json", "utf-8"),
       });
+      await waitForNotice(page, /JSON/, "#app-notice");
       const notice = await page.locator("#app-notice").textContent();
       assert.match(notice, /JSON/, "the reason is named");
       assert.equal(

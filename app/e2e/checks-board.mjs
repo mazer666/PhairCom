@@ -194,6 +194,20 @@ export function boardChecks() {
       assert.equal(await page.locator("#sentence-text").innerText(), "");
     } },
 
+    { id: "COM-03", name: "the sentence bar is empty after a reload", fn: async (page) => {
+      await page.click("#open-communicate");
+      await page.getByRole("button", { name: "Ja", exact: true }).first().click();
+      assert.equal(await page.locator("#sentence-text").innerText(), "Ja");
+      await page.reload();
+      await page.click("#open-communicate");
+      await page.waitForSelector("#board-grid .tile");
+      assert.equal(
+        await page.locator("#sentence-text").innerText(),
+        "",
+        "the sentence of the session is gone after a reload",
+      );
+    }},
+
     { id: "COM-09", name: "the running output can be stopped without changing the board", fn: async (page) => {
       await page.click("#open-communicate");
       await page.getByRole("button", { name: "Hilfe", exact: true }).first().click();
