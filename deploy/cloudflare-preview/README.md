@@ -35,6 +35,25 @@ cd app && node e2e/public-demo-smoke.mjs
 
 The check is read-only and refuses missing, extra or mismatched files; it never stages. The browser check serves the staged bundle on the loopback interface with the headers of the demo, and shows that the application starts under the strict policy, that the notices of the demo are visible, that the published commit is named, that the offline worker installs and stores the shell, and that no request leaves the origin. This does not inspect Cloudflare or publish the candidate. A later authorized publication still needs its own live anonymous verification.
 
+## Publish the public demo from a local checkout
+
+The owner needs a token of the Cloudflare account that owns the Worker `phaircom-preview`. Create it in the dashboard of the profile: **My Profile → API Tokens → Create Token → Edit Cloudflare Workers**, or a custom token with these permissions for the account of the Worker:
+
+| Permission | Why |
+| --- | --- |
+| Account → Workers Scripts → Edit | The Worker and its static assets are uploaded |
+| Account → Account Settings → Read | The account of the token is read |
+| User → User Details → Read | The identity behind the token is read |
+
+The permission *Zone → Workers Routes → Edit* is only needed for a custom domain or a route of a zone. The existing demo uses the default route of the account on workers.dev, so it is not needed. The token stays in the shell of the owner or in the secret store of the agent; it never enters the repository, a commit, a remote URL or a log.
+
+```sh
+export CLOUDFLARE_API_TOKEN=…
+sh deploy/cloudflare-preview/publish-local.sh
+```
+
+The script builds the application of the checked-out commit, stages it for the public route, checks the bundle, shows the dry run and publishes only that bundle. It touches nothing else of the account: no other Worker, no Access policy, no account setting and no paid option. The same bundle can also be published by the Git integration, see above.
+
 ## If the demo is not updated after a push
 
 The publication needs two things in the dashboard of the Worker `phaircom-preview`: the build command `sh deploy/cloudflare-preview/verified-demo-build.sh build` and the deploy command `sh deploy/cloudflare-preview/verified-demo-build.sh deploy`, and a build that runs on every push to `main`. The first promotion of the prototype was a single, reviewed deployment; the automatic build was switched off again afterwards. On 6 December 2026 the public URL answered with the prototype of the first spike (96 570 bytes, thirteen markers of the prototype) although the commits with the new build were already on `main`.
