@@ -11,7 +11,8 @@
     "test:unit": "npm run build:types && node --test \"dist/tests/**/*.test.js\"",
     "build": "vite build",
     "dev": "vite",
-    "test:browser": "node e2e/run-smoke.mjs"
+    "test:browser": "node e2e/run-smoke.mjs",
+    "test:public-demo": "node e2e/public-demo-smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

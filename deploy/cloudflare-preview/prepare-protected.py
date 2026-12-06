@@ -1,4 +1,8 @@
-"""Stage the synthetic PhairCom preview and write a local-only override."""
+"""Stage the current application for the public demo and write a local-only override.
+
+The script never deploys. It stages the bundle of the checked-out commit and
+writes the override that enables only the existing default Worker route.
+"""
 import argparse
 import json
 from pathlib import Path
@@ -28,13 +32,11 @@ def main():
 
     here = Path(__file__).resolve().parent
     baseline = here / "wrangler.jsonc"
-    stage = here / "stage.py"
+    stage = here / "stage-app.py"
     dist = here / "dist"
     override = here / "wrangler.protected.local.jsonc"
     if baseline.is_symlink() or stage.is_symlink() or dist.is_symlink():
         raise ValueError("Refusing to stage through a symlink.")
-    if override.exists() or override.is_symlink():
-        raise ValueError("Local override already exists. Use a fresh checkout for a new build.")
 
     checked_in = json.loads(baseline.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     if checked_in != {
@@ -53,12 +55,12 @@ def main():
         stage_command.append("--public-demo")
     subprocess.run(stage_command, check=True)
     assets = list(dist.iterdir())
-    if dist.is_symlink() or {p.name for p in assets} != {"index.html", "_headers"} \
+    if dist.is_symlink() or {p.name for p in assets} != {"index.html", "_headers", "sw.js"} \
        or any(p.is_symlink() or not p.is_file() for p in assets):
-        raise ValueError("Staging output must contain only the two expected regular files.")
+        raise ValueError("Staging output must contain only the three expected regular files.")
 
     local = dict(checked_in, workers_dev=True, send_metrics=False)
-    with override.open("x", encoding="utf-8") as output:
+    with override.open("w", encoding="utf-8") as output:
         json.dump(local, output, indent=2)
         output.write("\n")
     print(f"Prepared {override.name}. No deployment performed.")

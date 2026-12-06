@@ -299,6 +299,18 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | 54 checks, 54 passed (50 before the wave; new: "LOC-03 · an interrupted write is named and the board stays usable", "GEN-04 · a cell that does not fit is refused and the board stays", "COM-05 · a template carries one utterance per intention", "COM-05 · a new word does not move the core cells"); build `dist-app/index.html`, 171.24 kB, 51.12 kB gzip |
 | Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 11 commit |
 
+### EV-25 · The public demo bundle of the current application
+
+| Field | Value |
+| --- | --- |
+| Commit | `37597c2` for the application of the bundle; the wave 12 commit changes only the way the demo is built and published |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | `deploy/cloudflare-preview/candidate_policy.py` and `app/e2e/public-demo-smoke.mjs` against the staged bundle of `app/dist-app` |
+| Conditions | Working tree of wave 12, `npm ci`, `npm run build`, local server on 127.0.0.1 with the exact response headers of the demo |
+| Expected result | The bundle carries the notices of the demo and names the published commit; the application starts under the strict policy; the offline worker installs and stores the shell; no request leaves the origin |
+| Observed result | 8 checks of the gate pass (`python3 -m unittest test_candidate_policy`); the browser check reports 8 ok and 0 fail: the application starts, the notice of the demo is visible, the commit is named, the caution against personal data is visible, the board is usable, the offline worker registers, the shell is stored, no request leaves the origin. The bundle is `index.html` (171.70 kB), `_headers` (437 bytes) and `sw.js` (3.38 kB). Two defects of the first attempt of the wave were found and closed: with `Cache-Control: no-store` the offline worker cannot store the shell, and with `connect-src 'none'` the worker cannot read it at all |
+| Evidence | `python3 deploy/cloudflare-preview/stage-app.py --public-demo`, `python3 deploy/cloudflare-preview/candidate_policy.py deploy/cloudflare-preview/dist`, `node e2e/public-demo-smoke.mjs` in `app/`, the wave 12 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

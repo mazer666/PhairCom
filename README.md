@@ -2,7 +2,7 @@
 
 PhairCom is an open augmentative and alternative communication (AAC) project for people of all ages. It brings familiar symbols, simple communication boards, and editable routines you can print together in a tool designed for offline use. It is not limited to one age, diagnosis, or setting.
 
-**[Try the public PhairCom browser demo](https://phaircom-preview.volker-kowarsch.workers.dev/)** · Early prototype hosted on Cloudflare. No sign-in. Please use sample data only and do not enter personal or sensitive information.
+**[Try the public PhairCom browser demo](https://phaircom-preview.volker-kowarsch.workers.dev/)** · The current state of the development: every commit on `main` is built and published there, and the page names the commit it was built from. No sign-in. Please use sample data only and do not enter personal or sensitive information.
 
 **Project status:** Early technology prototype, not a pilot-ready app. The Android test board can open, save as PDF, and speak offline in a first manual device check. This does not yet verify the full product or all accessibility and platform requirements. See the [current technical checks](https://github.com/mazer666/PhairCom/issues/7) and the [live acceptance checklist](https://github.com/mazer666/PhairCom/issues/3#live-acceptance-checklist).
 
