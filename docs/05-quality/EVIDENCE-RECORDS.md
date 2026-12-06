@@ -374,6 +374,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | None; the wave found no defect in the checks |
 | Evidence | `npm run test:unit`, `npm run test:browser` and `npm run build` in `app/`, the unit test `app/tests/ui/quiet.test.ts` and the browser checks `app/e2e/checks-quiet.mjs` |
 
+### EV-31 · The prototype of the line drawing language (wave 16)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 16 commit, not yet created (working tree of wave 16) |
+| System and device | Chromium 159 on Linux, no assistive technology, no device; the sheet is a document, not a device run |
+| Test case | The comparison sheet with the two styles of today and the prototype of the new language for fourteen motifs |
+| Conditions | Working tree of wave 16, `npm run build:types`, `python3 scripts/build-symbol-sheet.py --compare --png` |
+| Expected result | The prototype shows one visual language for all fourteen motifs: black line drawing, one stroke weight, round ends, organic curves, people as line figures |
+| Observed result | The sheet was written with fourteen motifs, each with the style A, the style B and the prototype next to each other; the simple motifs (Ja, Nein, Danke, Pause, Fertig, Noch einmal, Bewegen, Daumen hoch und runter) reach the language, the hands and the figures (Bitte, Stopp, Hilfe, Kann ich?, Ich will, Ich möchte) are visibly weaker and need another drawing pass |
+| Defects found | The first version of the prototype drew the pointing hand as an unreadable blob and the figure of "Ich möchte" as a robot; both were redrawn, and the two hands of "Ich will" were replaced by one open hand |
+| Evidence | `python3 scripts/build-symbol-sheet.py --compare --png --out <file>` in `app/`, the prototype `app/src/symbols/geometry/line-art.ts`, the sheet `docs/05-quality/symbol-style-comparison.png` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

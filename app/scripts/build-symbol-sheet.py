@@ -20,6 +20,7 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
 ARTWORK = APP / "build" / "symbol-artwork.json"
+LINE_ART = APP / "build" / "symbol-line-art.json"
 
 TAGS = {"path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
 ATTRS = set(
@@ -103,6 +104,57 @@ def geometry(shapes, style, gray):
     return markup
 
 
+def render_comparison(records, line_art, gray):
+    """The sheet with the current styles and the line drawing next to them."""
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" '
+        'viewBox="0 0 1400 990" role="img">',
+        "<title>PhairCom &#183; Bildzeichen im Vergleich</title>",
+        '<rect width="1400" height="990" fill="white"/>',
+        '<g font-family="DejaVu Sans, sans-serif" fill="#222222">',
+        '<text x="44" y="52" font-size="30" font-weight="700">PhairCom &#183; Bildzeichen im Vergleich</text>',
+        '<text x="45" y="84" font-size="17">'
+        + ("Graustufen" if gray else "Farbe")
+        + " &#183; links Stil A (ruhige Farbflaechen), Mitte Stil B (klare Konturen), "
+        "rechts die Strichzeichnung im Entwurf</text>",
+        '<text x="45" y="108" font-size="13">Eigenes Entwurf &#183; keine fremden Bildzeichen &#183; '
+        "noch von keiner Person best&#228;tigt</text>",
+    ]
+    by_id = {record["id"]: record for record in records}
+    for i, record in enumerate(line_art):
+        current = by_id.get(record["id"])
+        x = 40 + (i % 4) * 340
+        y = 135 + (i // 4) * 245
+        parts += [
+            f'<g transform="translate({x} {y})">',
+            '<rect width="310" height="210" rx="10" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>',
+        ]
+        for n, style in enumerate(("fill", "outline")):
+            sx = 22 + n * 92
+            parts += [
+                f'<svg x="{sx}" y="24" width="84" height="84" viewBox="0 0 64 64">',
+                geometry(current["shapes"], style, gray) if current else "",
+                "</svg>",
+            ]
+        parts += [
+            f'<svg x="206" y="24" width="84" height="84" viewBox="0 0 64 64">',
+            geometry(record["shapes"], "outline", gray),
+            "</svg>",
+            f'<text x="52" y="132" text-anchor="middle" font-size="13" fill="#222222">'
+            f'{html.escape(record["label"])}</text>',
+            f'<text x="247" y="132" text-anchor="middle" font-size="9" fill="#777777">'
+            f'{html.escape(record["id"])}</text>',
+            f'<text x="22" y="160" font-size="10" fill="#777777">Stil A</text>',
+            f'<text x="114" y="160" font-size="10" fill="#777777">Stil B</text>',
+            f'<text x="206" y="160" font-size="10" fill="#777777">Entwurf: Strichzeichnung</text>',
+            f'<text x="155" y="185" text-anchor="middle" font-size="10" fill="#555555">'
+            "Originalzeichnung dieses Projekts &#183; kein fremdes Bildzeichen</text>",
+            "</g>",
+        ]
+    parts += ["</g></svg>"]
+    return "\n".join(parts) + "\n"
+
+
 def render(records, gray):
     """The A4 sheet with every motif in both styles."""
     parts = [
@@ -148,10 +200,19 @@ def main():
     parser.add_argument("--out", type=Path, default=APP / "build" / "symbol-sheet.svg")
     parser.add_argument("--gray", action="store_true")
     parser.add_argument("--png", action="store_true", help="write a PNG instead of an SVG")
+    parser.add_argument(
+        "--compare",
+        action="store_true",
+        help="write the sheet with the current styles and the line drawing next to them",
+    )
     args = parser.parse_args()
 
     records = compile_art()
-    sheet = render(records, args.gray)
+    if args.compare:
+        line_art = json.loads(LINE_ART.read_text(encoding="utf-8"))
+        sheet = render_comparison(records, line_art, args.gray)
+    else:
+        sheet = render(records, args.gray)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.png:
         import cairosvg

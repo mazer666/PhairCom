@@ -7,4 +7,5 @@
 - The browser profile gets an update path and a repairable state: the local data carries its version, data of a newer version is named and never overwritten, and the settings offer the repair with the raw data and the reset.
 - The notices of the public demo are much shorter: one line each, as the owner asked.
 - The frame around the board can be hidden one part at a time: the header with a switch in the navigation, the help with its own button, and the settings with the new button "Speichern und zurück".
+- The symbols get a new visual language: black line drawing with one stroke weight and organic curves instead of flat areas and perfect circles. A prototype with fourteen motifs and a comparison sheet is ready; the direction and the pace are with the owner.
 - No app release.
