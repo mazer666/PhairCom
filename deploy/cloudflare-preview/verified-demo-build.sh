@@ -6,6 +6,8 @@
 # checks the bundle before anything is published.
 set -eu
 test "${WORKERS_CI_BRANCH:?Required branch}" = main
+# The build of the application needs a Node version that the bundler accepts.
+node -e 'const [major, minor] = process.versions.node.split(".").map(Number); const ok = (major === 20 && minor >= 19) || (major === 22 && minor >= 12) || major > 22; if (!ok) { console.error("Node " + process.versions.node + " is too old for the build of the application."); process.exit(1); }'
 test "$(git rev-parse HEAD)" = "${WORKERS_CI_COMMIT_SHA:?Required checked-out commit}"
 dir=deploy/cloudflare-preview
 

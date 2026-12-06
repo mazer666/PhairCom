@@ -21,7 +21,7 @@ sh deploy/cloudflare-preview/verified-demo-build.sh build
 sh deploy/cloudflare-preview/verified-demo-build.sh deploy
 ```
 
-The build compiles the application (`npm ci` and `npm run build` in `app/`), stages it for the public route, and checks the result. The check refuses a bundle that is not the state of the checked-out commit, a bundle with a foreign reference, a bundle whose headers do not match its content, and a bundle that carries a file it should not carry. The deploy step runs the same check again before anything is published, so a bundle that was changed after the build is never published.
+The build compiles the application (`npm ci` and `npm run build` in `app/`), stages it for the public route, and checks the result. The bundler needs Node 20.19 or newer; the version of the build environment is pinned in `.node-version` (Node 22), and the build stops with a clear message if the environment is older. The check refuses a bundle that is not the state of the checked-out commit, a bundle with a foreign reference, a bundle whose headers do not match its content, and a bundle that carries a file it should not carry. The deploy step runs the same check again before anything is published, so a bundle that was changed after the build is never published.
 
 ## Verify a local public candidate without deploying
 
