@@ -133,6 +133,8 @@ export interface Preferences {
   speechRate?: number;
   /** Whether the keyboard shortcuts are active. */
   keyboardShortcuts?: boolean;
+  /** The key of every action; the default is used for the ones that are not set (D-024). */
+  shortcuts?: Readonly<Record<string, string>>;
 }
 
 export interface AppState {

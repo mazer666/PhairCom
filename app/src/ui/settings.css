@@ -49,6 +49,7 @@
 
 .settings-tab {
   flex: 1 1 8rem;
+  max-width: 13rem;
   min-height: 2.75rem;
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--line);
@@ -159,4 +160,47 @@
   .settings-page {
     display: none;
   }
+}
+
+/* The list of the keys in the section "Bedienung" (D-024). */
+.shortcut-settings {
+  margin: var(--gap) 0;
+}
+
+.shortcut-list {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  max-width: 34rem;
+}
+
+.shortcut-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shortcut-name {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.shortcut-key {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-strong);
+  min-width: 3.5rem;
+  text-align: center;
+}
+
+.shortcut-change,
+.shortcut-reset {
+  min-height: 0;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.85rem;
 }

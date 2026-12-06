@@ -13,6 +13,8 @@ import { startOfflinePreparation } from "./adapters/offline.js";
 import { BrowserStore } from "./adapters/local-storage.js";
 import { BrowserSpeech } from "./adapters/speech.js";
 import { createHistory } from "./core/history.js";
+import { actionOf, shortcutsOf } from "./core/shortcuts.js";
+import type { KeyPress, ShortcutAction, ShortcutBindings } from "./core/shortcuts.js";
 import { createPilotBoards, createStarterRoutines } from "./core/seed.js";
 import type { AppState, Locale, ThemeId } from "./core/types.js";
 import { LOCALES, THEMES } from "./core/types.js";
@@ -30,6 +32,7 @@ import type { NavigationState } from "./ui/board-navigation.js";
 import { createBoardWorkspace } from "./ui/board-workspace.js";
 import { createFileTransferView } from "./ui/file-transfer-view.js";
 import { renderHelp, topicsForRole } from "./ui/help-view.js";
+import { isRecording } from "./ui/shortcut-settings.js";
 import type { HelpRole } from "./ui/help.js";
 import { showNotice } from "./ui/notices.js";
 import { OFFLINE_READY_CONFIRMATION } from "./ui/offline.js";
@@ -173,16 +176,68 @@ const board = createBoardWorkspace({
 const prepare = createPrepareWorkspace(deps);
 const files = createFileTransferView(deps);
 
+/** The keys that are set right now (D-024). */
+function currentShortcuts(): ShortcutBindings {
+  return shortcutsOf(state.preferences.shortcuts);
+}
+
+/** The press of a key, as the browser reports it. */
+function pressOf(event: KeyboardEvent): KeyPress {
+  return {
+    key: event.key,
+    altKey: event.altKey,
+    ctrlKey: event.ctrlKey,
+    shiftKey: event.shiftKey,
+    metaKey: event.metaKey,
+  };
+}
+
+/** Carries out the action of a key (ACC-01). */
+function runShortcut(action: ShortcutAction): void {
+  switch (action) {
+    case "speak":
+      if (board.text() !== "") {
+        board.speak();
+      }
+      return;
+    case "clear":
+      board.clear();
+      return;
+    case "back":
+      element<HTMLButtonElement>("back-one").click();
+      return;
+    case "home":
+      element<HTMLButtonElement>("return-home").click();
+      return;
+    case "communicate":
+      go("communicate");
+      return;
+    case "prepare":
+      go("prepare");
+      return;
+    case "help":
+      openHelp();
+      return;
+    case "settings":
+      go("settings");
+      return;
+  }
+}
+
 /**
- * Connects the keyboard shortcuts of the board (ACC-01).
+ * Connects the keyboard shortcuts of the application (ACC-01, D-024).
  *
- * The space bar speaks the sentence of the board and the escape key clears
- * it. A field that has the focus keeps its own keys, and a button keeps its
- * own space key, so nothing happens twice.
+ * The keys are the ones the person chose, at most eight, and none of them a
+ * key of the browser. A field that has the focus keeps its own keys, a
+ * button keeps its own space key, and while a key is recorded the
+ * application keeps its hands off, so nothing happens twice.
  */
 function wireShortcuts(): void {
   document.addEventListener("keydown", (event) => {
     if (state.preferences.keyboardShortcuts === false) {
+      return;
+    }
+    if (isRecording()) {
       return;
     }
     const target = event.target as HTMLElement | null;
@@ -190,14 +245,16 @@ function wireShortcuts(): void {
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
       return;
     }
-    if (event.key === "Escape") {
-      board.clear();
+    const press = pressOf(event);
+    const action = actionOf(press, currentShortcuts());
+    if (action === null) {
       return;
     }
-    if (event.key === " " && tag !== "BUTTON" && board.text() !== "") {
-      event.preventDefault();
-      board.speak();
+    if ((press.key === " " || press.key === "Enter") && tag === "BUTTON") {
+      return;
     }
+    event.preventDefault();
+    runShortcut(action);
   });
 }
 
@@ -284,6 +341,7 @@ function openHelp(): void {
 /** Draws the help of the role that is chosen (DOC-01). */
 function drawHelp(): void {
   renderHelp(helpPanel, topicsForRole(helpRole), {
+    shortcuts: currentShortcuts(),
     onClose: () => {
       helpPanel.hidden = true;
       focusFirst(element<HTMLElement>("workspace-communicate"), "button");

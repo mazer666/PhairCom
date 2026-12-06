@@ -17,6 +17,7 @@ import type { Locale, Preferences, ThemeId } from "../core/types.js";
 import type { SpeechVoiceInfo } from "../core/ports.js";
 import { offerableVoices } from "../speech/voice-policy.js";
 import { renderVoiceOptions } from "./voice-control.js";
+import { createShortcutSettings } from "./shortcut-settings.js";
 import { INTERFACE_LOCALES } from "./texts.js";
 import { resetSessionSettings, sessionSettings, setSessionFormat } from "./session-settings.js";
 import type { SymbolFileFormat } from "./session-settings.js";
@@ -90,6 +91,14 @@ export function createSettingsView(options: SettingsOptions): SettingsView {
     deps.update({ ...deps.state(), preferences: { ...deps.state().preferences, ...update } });
   }
 
+  /** The list of the keys, in the section "Bedienung" (D-024). */
+  const shortcuts = createShortcutSettings({
+    preferences: () => deps.state().preferences,
+    change,
+    notify: deps.notify,
+    locale: () => deps.state().preferences.locale,
+  });
+
   /** Fills the lists of the settings with the known values. */
   function fillLists(): void {
     if (localeSelect.options.length === 0) {
@@ -131,6 +140,7 @@ export function createSettingsView(options: SettingsOptions): SettingsView {
     rateInput.value = String(preferences.speechRate ?? 1);
     rateValue.textContent = rateInput.value;
     largeBox.checked = preferences.largeTargets ?? false;
+    shortcuts.draw();
   }
 
   /** Shows one section of the page and hides the others. */

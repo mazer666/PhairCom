@@ -6,8 +6,10 @@
  * (GEN-04).
  */
 
+import type { ShortcutBindings } from "../core/shortcuts.js";
 import type { HelpRole, HelpTopic } from "./help.js";
 import { helpForRole, helpRoleKey } from "./help.js";
+import { renderShortcutSheet } from "./shortcut-sheet.js";
 import { text } from "./texts.js";
 
 export interface HelpViewOptions {
@@ -17,6 +19,8 @@ export interface HelpViewOptions {
   onRole(role: HelpRole): void;
   /** The interface language of the chrome of the help (LAN-01). */
   locale: string;
+  /** The keys that are set right now; the list shows them (D-024). */
+  shortcuts?: ShortcutBindings;
 }
 
 /**
@@ -67,6 +71,13 @@ export function renderHelp(
     }
     section.append(list);
     container.append(section);
+  }
+
+  if (options.shortcuts !== undefined) {
+    const sheet = document.createElement("section");
+    sheet.className = "help-shortcuts";
+    renderShortcutSheet(sheet, options.shortcuts, options.locale);
+    container.append(sheet);
   }
 
   const close = document.createElement("button");

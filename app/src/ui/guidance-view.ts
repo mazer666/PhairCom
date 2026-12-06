@@ -26,18 +26,21 @@ export interface GuidanceOptions {
 }
 
 /** Builds the question mark and the explanation of one place. */
-function buildDisclosure(anchor: HTMLElement, key: TextKey, options: GuidanceOptions): void {
+function buildDisclosure(anchor: HTMLElement, id: string, key: TextKey, options: GuidanceOptions): void {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "guide-button";
   button.dataset["guideButton"] = "1";
+  button.dataset["guideId"] = id;
   button.textContent = "?";
   button.setAttribute("aria-label", text("tooltip.guide", options.locale));
 
   const panel = document.createElement("p");
   panel.className = "guidance-text";
+  panel.dataset["guideId"] = id;
   const body = document.createElement("span");
   body.className = "guidance-body";
+  body.dataset["guideId"] = id;
   body.textContent = text(key, options.locale);
   panel.append(body);
 
@@ -60,20 +63,25 @@ function buildDisclosure(anchor: HTMLElement, key: TextKey, options: GuidanceOpt
  */
 export function renderGuidance(root: ParentNode, options: GuidanceOptions): void {
   for (const anchor of root.querySelectorAll<HTMLElement>("[data-guidance]")) {
-    const key = guidanceKey(anchor.dataset["guidance"] ?? "");
-    if (key === null) {
-      continue;
+    const ids = (anchor.dataset["guidance"] ?? "").split(" ").filter((id) => id !== "");
+    for (const id of ids) {
+      const key = guidanceKey(id);
+      if (key === null) {
+        continue;
+      }
+      const button = anchor.querySelector<HTMLButtonElement>(
+        '[data-guide-button][data-guide-id="' + id + '"]',
+      );
+      if (button === null) {
+        buildDisclosure(anchor, id, key, options);
+        continue;
+      }
+      const body = anchor.querySelector<HTMLElement>('.guidance-body[data-guide-id="' + id + '"]');
+      if (body !== null) {
+        body.textContent = text(key, options.locale);
+      }
+      button.setAttribute("aria-label", text("tooltip.guide", options.locale));
     }
-    const button = anchor.querySelector<HTMLButtonElement>("[data-guide-button]");
-    if (button === null) {
-      buildDisclosure(anchor, key, options);
-      continue;
-    }
-    const body = anchor.querySelector<HTMLElement>(".guidance-body");
-    if (body !== null) {
-      body.textContent = text(key, options.locale);
-    }
-    button.setAttribute("aria-label", text("tooltip.guide", options.locale));
   }
 
   for (const trigger of root.querySelectorAll<HTMLElement>("[data-tooltip-key]")) {

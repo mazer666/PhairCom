@@ -12,29 +12,29 @@ export function guidanceChecks() {
   return [
     { id: "DOC-01", name: "the question mark opens one explanation at a time", fn: async (page) => {
       await page.click("#open-communicate");
-      await page.click("#sentence-actions .guide-button");
-      const sentence = page.locator("#sentence-actions .guidance-text");
+      await page.click('#sentence-actions .guide-button[data-guide-id="sentence"]');
+      const sentence = page.locator('#sentence-actions .guidance-text[data-guide-id="sentence"]');
       assert.ok(await sentence.isVisible(), "the explanation of the sentence bar is open");
       assert.match(await sentence.innerText(), /Satz sammelt/, "the explanation has its text");
       await page.click("#open-prepare");
-      await page.click("#cell-actions .guide-button");
+      await page.click('#cell-actions .guide-button[data-guide-id="cells"]');
       assert.ok(await sentence.isHidden(), "the other explanation is closed");
       assert.ok(
-        await page.locator("#cell-actions .guidance-text").isVisible(),
+        await page.locator('#cell-actions .guidance-text[data-guide-id="cells"]').isVisible(),
         "the new explanation is open",
       );
     }},
     { id: "ACC-01", name: "the question mark opens with the keyboard", fn: async (page) => {
       await page.click("#open-communicate");
-      await page.locator("#sentence-actions .guide-button").focus();
+      await page.locator('#sentence-actions .guide-button[data-guide-id="sentence"]').focus();
       await page.keyboard.press("Enter");
       assert.ok(
-        await page.locator("#sentence-actions .guidance-text").isVisible(),
+        await page.locator('#sentence-actions .guidance-text[data-guide-id="sentence"]').isVisible(),
         "the explanation is open",
       );
       await page.keyboard.press("Escape");
       assert.ok(
-        await page.locator("#sentence-actions .guidance-text").isHidden(),
+        await page.locator('#sentence-actions .guidance-text[data-guide-id="sentence"]').isHidden(),
         "the escape key closes the explanation",
       );
     }},

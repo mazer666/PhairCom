@@ -134,6 +134,43 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "guide.print":
     "Der Druck zeigt die Schritte der Routine mit dem Symbol jedes Schrittes. Eine Word-Datei und eine Sicherung sind Dateien auf diesem Gerät.",
   "guide.moreHelp": "Mehr in der Hilfe",
+  "action.speak": "Satz sprechen",
+  "action.clear": "Satz leeren",
+  "action.back": "Eine Tafel zurück",
+  "action.home": "Zur Haupttafel",
+  "action.communicate": "Zu „Kommunizieren“",
+  "action.prepare": "Zu „Vorbereiten“",
+  "action.help": "Hilfe öffnen",
+  "action.settings": "Einstellungen öffnen",
+  "shortcut.title": "Tastenkürzel",
+  "shortcut.list": "Die Tasten",
+  "shortcut.change": "Ändern",
+  "shortcut.record": "Taste drücken …",
+  "shortcut.reset": "Standardtasten wiederherstellen",
+  "shortcut.reserved": "Diese Taste gehört dem Browser. Bitte eine andere wählen.",
+  "shortcut.conflict": "Diese Taste ist schon vergeben für",
+  "shortcut.hint":
+    "Die Tasten gelten, solange „Tastaturkürzel“ aktiv ist. Jede Aktion bleibt auch ohne Taste mit Tab und Enter erreichbar. Esc bricht das Aufzeichnen ab.",
+  "guide.speech":
+    "Der Text wird gesprochen, solange die Ausgabe läuft. „Ausgabe abbrechen“ stoppt sie sofort.",
+  "guide.back":
+    "Eine Tafel zurück führt zur Tafel, von der du gekommen bist. Die Haupttafel bleibt immer erreichbar.",
+  "guide.home":
+    "Die Haupttafel ist die Tafel, die beim Start offen ist. Von dort kommst du überall hin.",
+  "guide.templates":
+    "Eine Vorlage ist der Anfang, nicht deine Tafel. Mit „Kopie anlegen“ entsteht eine Kopie, die Vorlage bleibt unverändert.",
+  "guide.settingPresentation":
+    "Sprache, Design und Stimme gelten sofort. Sie ändern die Inhalte der Tafeln nicht.",
+  "guide.settingSymbols":
+    "Stil und Größe der Symbole gelten sofort. Das Format der Bilddatei gehört nur zu dieser Sitzung.",
+  "guide.settingPrint":
+    "Die Schriftgröße gilt für den Druck und die Vorschau. Der Druck ist ein Modell, kein Messwert.",
+  "guide.settingData":
+    "Alle Daten bleiben auf diesem Gerät. Eine Sicherung schreibt die Daten in eine Datei.",
+  "guide.settingOperation":
+    "Die Tastenkürzel sind ein Hilfsmittel. Jede Aktion bleibt auch ohne Taste mit Tab und Enter erreichbar.",
+  "tooltip.help": "Die Hilfe öffnet ohne Netz und bleibt auf dem Gerät.",
+  "tooltip.protect": "Schützt den Editor vor versehentlichen Änderungen.",
 };
 
 /** The interface texts in English; the second language end to end (F-03). */
@@ -257,4 +294,41 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "guide.print":
     "The print shows the steps of the routine with the symbol of every step. A Word file and a backup are files on this device.",
   "guide.moreHelp": "More in the help",
+  "action.speak": "Speak the sentence",
+  "action.clear": "Clear the sentence",
+  "action.back": "One board back",
+  "action.home": "To the home board",
+  "action.communicate": "To \"Communicate\"",
+  "action.prepare": "To \"Prepare\"",
+  "action.help": "Open the help",
+  "action.settings": "Open the settings",
+  "shortcut.title": "Keyboard shortcuts",
+  "shortcut.list": "The keys",
+  "shortcut.change": "Change",
+  "shortcut.record": "Press a key …",
+  "shortcut.reset": "Restore the default keys",
+  "shortcut.reserved": "This key belongs to the browser. Please choose another one.",
+  "shortcut.conflict": "This key is already used by",
+  "shortcut.hint":
+    "The keys work while \"Keyboard shortcuts\" is on. Every action stays reachable with Tab and Enter without a key. Esc stops the recording.",
+  "guide.speech":
+    "The text is spoken while the output runs. \"Cancel output\" stops it at once.",
+  "guide.back":
+    "One board back leads to the board you came from. The home board stays reachable.",
+  "guide.home":
+    "The home board is the board that is open at the start. From there you reach everything.",
+  "guide.templates":
+    "A template is the beginning, not your board. \"Create a copy\" makes a copy, the template stays unchanged.",
+  "guide.settingPresentation":
+    "Language, design and voice apply at once. They do not change the content of the boards.",
+  "guide.settingSymbols":
+    "The style and the size of the symbols apply at once. The format of the picture file belongs to this session only.",
+  "guide.settingPrint":
+    "The font size applies to the print and the preview. The print is a model, not a measurement.",
+  "guide.settingData":
+    "All data stays on this device. A backup writes the data into a file.",
+  "guide.settingOperation":
+    "The keyboard shortcuts are an aid. Every action stays reachable with Tab and Enter without a key.",
+  "tooltip.help": "The help opens without a network and stays on the device.",
+  "tooltip.protect": "The editor is protected from accidental changes.",
 };

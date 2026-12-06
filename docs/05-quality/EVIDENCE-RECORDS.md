@@ -227,6 +227,30 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | 42 checks, 42 passed (39 before the wave; new: "DOC-01 · the question mark opens one explanation at a time", "ACC-01 · the question mark opens with the keyboard", "GEN-04 · the tooltip follows the focus of the control"); build `dist-app/index.html`, 158.64 kB, 47.52 kB gzip |
 | Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 9 commit |
 
+### EV-19 · The unit tests of the keys of wave 9
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 9 commit, not yet created (working tree of wave 9) |
+| System and device | Node 22.19.0 on Linux, no device |
+| Test case | The unit tests of the model of the keys (`app/tests/core/shortcuts.test.ts`) and of the rules of the guidance (`app/tests/ui/guidance.test.ts`) together with the other unit tests of the application |
+| Conditions | Working tree of wave 9, `npm ci` |
+| Expected result | Every test passes; a press becomes a binding with a fixed order of the modifiers; a key of the browser is refused; two actions with the same key are found; a stored key replaces the default of its action; every text of the catalogue obeys its rule in German and in English |
+| Observed result | 349 tests, 349 passed, 0 failed (342 before the second part of the wave; new: 7 tests in `app/tests/core/shortcuts.test.ts`); `npm run typecheck` exits 0 |
+| Evidence | `npm run typecheck` and `npm run test:unit` in `app/`, the wave 9 commit |
+
+### EV-20 · The browser checks and the build of wave 9
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 9 commit, not yet created (working tree of wave 9) |
+| System and device | Chrome for Testing 159.0.8154.6 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | `app/e2e/run-smoke.mjs` against the built single file, including the checks of `app/e2e/checks-guidance.mjs` and `app/e2e/checks-shortcuts.mjs` |
+| Conditions | Working tree of wave 9, `npm ci`, `npm run build`, local static server on 127.0.0.1, every request to another origin aborted |
+| Expected result | The question mark opens one explanation at a time, works with the keyboard and closes with the escape key; the tooltip follows the focus of the control; the help area lists the keys that are set; a changed key works in the application; a key of the browser is refused with a reason; the keys can be switched off as a whole |
+| Observed result | 46 checks, 46 passed (42 before the second part of the wave; new: "DOC-01 · the help area lists the keys that are set", "GEN-04 · a changed key works in the application", "DOC-02 · a key of the browser is refused", "ACC-01 · the keys can be switched off as a whole"); build `dist-app/index.html`, 169.51 kB, 50.79 kB gzip |
+| Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 9 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

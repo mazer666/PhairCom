@@ -19,7 +19,22 @@ export const MAX_TOOLTIP_WORDS = 12;
 export const MAX_GUIDANCE_SENTENCES = 3;
 
 /** The places of the interface that carry an explanation of their own. */
-export const GUIDANCE_IDS = ["sentence", "cells", "routine", "symbols", "print"] as const;
+export const GUIDANCE_IDS = [
+  "sentence",
+  "speech",
+  "back",
+  "home",
+  "cells",
+  "routine",
+  "templates",
+  "symbols",
+  "print",
+  "settingPresentation",
+  "settingSymbols",
+  "settingPrint",
+  "settingData",
+  "settingOperation",
+] as const;
 
 /** One place of the interface with an explanation. */
 export type GuidanceId = (typeof GUIDANCE_IDS)[number];
@@ -27,10 +42,19 @@ export type GuidanceId = (typeof GUIDANCE_IDS)[number];
 /** The catalogue key of the explanation of every place. */
 const GUIDANCE_KEYS: Record<GuidanceId, TextKey> = {
   sentence: "guide.sentence",
+  speech: "guide.speech",
+  back: "guide.back",
+  home: "guide.home",
   cells: "guide.cells",
   routine: "guide.routine",
+  templates: "guide.templates",
   symbols: "guide.symbols",
   print: "guide.print",
+  settingPresentation: "guide.settingPresentation",
+  settingSymbols: "guide.settingSymbols",
+  settingPrint: "guide.settingPrint",
+  settingData: "guide.settingData",
+  settingOperation: "guide.settingOperation",
 };
 
 /** The catalogue key of the explanation of a place, or null for an unknown one. */

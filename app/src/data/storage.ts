@@ -75,7 +75,16 @@ function isPreferences(value: unknown): value is Preferences {
   const locales: readonly string[] = LOCALES;
   const themes: readonly string[] = THEMES;
   const ok = locales.includes(String(value.locale)) && locales.includes(String(value.contentLocale));
-  return ok && themes.includes(String(value.theme)) && typeof value.protectedEditor === "boolean";
+  const shortcuts = value.shortcuts;
+  const keysOk =
+    shortcuts === undefined ||
+    (isRecord(shortcuts) && Object.values(shortcuts).every((entry) => typeof entry === "string"));
+  return (
+    ok &&
+    themes.includes(String(value.theme)) &&
+    typeof value.protectedEditor === "boolean" &&
+    keysOk
+  );
 }
 
 function isItemList(value: unknown): value is Array<Record<string, unknown>> {
