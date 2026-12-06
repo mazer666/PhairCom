@@ -55,6 +55,7 @@ function element<T extends HTMLElement>(id: string): T {
 }
 
 const notice = element<HTMLParagraphElement>("app-notice");
+const storageNotice = element<HTMLParagraphElement>("storage-notice");
 const offlineNotice = element<HTMLParagraphElement>("offline-notice");
 const helpPanel = element<HTMLElement>("help-panel");
 const localeSelect = element<HTMLSelectElement>("ui-locale");
@@ -66,7 +67,7 @@ const protectionToggle = element<HTMLButtonElement>("toggle-protection");
 const store = new BrowserStore(window.localStorage);
 const storage = new LocalStateStorage(store, {
   onNotice: (condition) =>
-    showNotice(notice, noticeText(condition.message, condition.nextStep)),
+    showNotice(storageNotice, noticeText(condition.message, condition.nextStep)),
 });
 const speech = new BrowserSpeech();
 const pack = starterPack();
@@ -111,7 +112,7 @@ function persist(): void {
   const result = storage.write(state);
   if (!result.ok) {
     const reason = result.reason ?? "Speichern nicht möglich. Die letzte gespeicherte Tafel bleibt verfügbar.";
-    showNotice(notice, noticeText(reason, result.nextStep));
+    showNotice(storageNotice, noticeText(reason, result.nextStep));
   }
 }
 

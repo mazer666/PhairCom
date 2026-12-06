@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { RoutineError, createRoutine } from "../../src/core/routine.js";
 import {
+  COMMUNICATION_INTENTS,
   TEMPLATES,
   prepareRoutine,
   starterRoutinesFor,
   switchTemplate,
   templateIds,
+  templateIntents,
 } from "../../src/routines/library.js";
 import type { Routine } from "../../src/core/types.js";
 
@@ -89,9 +91,9 @@ test("the starter content is age neutral, without school terms and without names
  * revision zero, and every deliberate change of the build raises it.
  */
 const EXPECTED_REVISIONS: Record<string, number[]> = {
-  communication: [0, 0],
-  "now-next": [4, 2],
-  "visual-daily-schedule": [0, 1, 0],
+  communication: [0, 0, 0],
+  "now-next": [4, 2, 5],
+  "visual-daily-schedule": [0, 1, 0, 0],
   "choice-board": [4],
 };
 
@@ -121,7 +123,7 @@ test("switching a template keeps the open routine and adds the new template sepa
   const before = structuredClone(open);
   const result = switchTemplate([open], open.id, "communication");
 
-  assert.equal(result.length, 3);
+  assert.equal(result.length, 4);
   const kept = result.find((routine) => routine.id === open.id);
   assert.ok(kept !== undefined);
   assert.deepEqual(kept, before);
@@ -130,7 +132,7 @@ test("switching a template keeps the open routine and adds the new template sepa
     open.steps.map((step) => step.id),
   );
   const added = result.filter((routine) => routine.id !== open.id);
-  assert.equal(added.length, 2);
+  assert.equal(added.length, 3);
   for (const routine of added) {
     assert.ok(routine.steps.length > 0);
   }
@@ -218,4 +220,21 @@ test("an unknown template or routine is rejected instead of ignored", () => {
   assert.throws(() => switchTemplate([open], "routine.gibt-es-nicht", "communication"), RoutineError);
   assert.throws(() => switchTemplate([open], open.id, "unknown-template"), RoutineError);
   assert.throws(() => prepareRoutine(open, "   "), RoutineError);
+});
+
+/**
+ * Every template carries one utterance per intention (COM-05).
+ *
+ * The check reads the intentions of the library itself, so a template that
+ * loses an intention is noticed before it reaches the interface.
+ */
+test("every template carries one utterance per intention (COM-05)", () => {
+  for (const templateId of templateIds()) {
+    const intents = templateIntents(templateId);
+    assert.deepEqual(
+      intents,
+      [...COMMUNICATION_INTENTS],
+      `${templateId} must cover every intention`,
+    );
+  }
 });

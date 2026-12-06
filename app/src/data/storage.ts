@@ -139,9 +139,9 @@ export class LocalStateStorage implements StoragePort {
 
   /** Reads the stored state. Side effect: none; a visible condition is reported through the notice callback. */
   read(): AppState | null {
+    this.reportInterruptedWrite();
     const raw = this.store.get(this.keys.state);
     if (raw === null) {
-      this.reportInterruptedWrite();
       return null;
     }
     const data = parseUserData(raw);

@@ -275,6 +275,30 @@ Every record names the commit, the app or system and device, the test case, the 
 | Observed result | 50 checks, 50 passed (46 before the wave; new: "LOC-03 · a full storage names the reason and keeps the board", "INT-03 · a package that is not valid is refused with a reason", "INT-03 · a package that is too large or reaches out is refused", "GEN-02 · the protected editor refuses with a reason"); build `dist-app/index.html`, 170.07 kB, 50.94 kB gzip |
 | Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 10 commit |
 
+### EV-23 · The unit tests of the templates and the storage of wave 11
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 11 commit, not yet created (working tree of wave 11) |
+| System and device | Node 22.19.0 on Linux, no device |
+| Test case | The unit tests of the library (`app/tests/routines/library.test.ts`), of the storage (`app/tests/data/storage.test.ts`) and of the guidance together with the other unit tests of the application |
+| Conditions | Working tree of wave 11, `npm ci` |
+| Expected result | Every test passes; every template covers all five intentions; the routines are still built with the domain functions; a write buffer that is left over is named even when the state is valid |
+| Observed result | 353 tests, 353 passed, 0 failed (351 before the wave; new: 1 test in `app/tests/routines/library.test.ts` and 1 test in `app/tests/data/storage.test.ts`); `npm run typecheck` exits 0 |
+| Evidence | `npm run typecheck` and `npm run test:unit` in `app/`, the wave 11 commit |
+
+### EV-24 · The browser checks and the build of wave 11
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 11 commit, not yet created (working tree of wave 11) |
+| System and device | Chrome for Testing 159.0.8154.6 on Linux, viewport 320 x 680 CSS pixels, no assistive technology |
+| Test case | `app/e2e/run-smoke.mjs` against the built single file, including the checks of `app/e2e/checks-templates.mjs` and the new checks of `app/e2e/checks-failures.mjs` |
+| Conditions | Working tree of wave 11, `npm ci`, `npm run build`, local static server on 127.0.0.1, every request to another origin aborted |
+| Expected result | An interrupted write is named and the board stays usable; a cell that does not fit is refused and the board keeps its cells; a template carries one utterance per intention; a new word does not move the core cells |
+| Observed result | 54 checks, 54 passed (50 before the wave; new: "LOC-03 · an interrupted write is named and the board stays usable", "GEN-04 · a cell that does not fit is refused and the board stays", "COM-05 · a template carries one utterance per intention", "COM-05 · a new word does not move the core cells"); build `dist-app/index.html`, 171.24 kB, 51.12 kB gzip |
+| Evidence | `npm run test:browser` and `npm run build` in `app/`, the wave 11 commit |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

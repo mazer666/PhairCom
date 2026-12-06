@@ -31,23 +31,50 @@ async function freeStorage(page) {
 }
 
 /** Waits until the visible notice shows the expected text. */
-async function waitForNotice(page, pattern) {
+async function waitForNotice(page, pattern, id = "#app-notice") {
   await page.waitForFunction(
-    (source) => new RegExp(source).test(document.getElementById("app-notice")?.textContent ?? ""),
-    pattern.source,
+    (args) => new RegExp(args.source).test(document.querySelector(args.id)?.textContent ?? ""),
+    { source: pattern.source, id },
     { timeout: 8000 },
   );
 }
 
 export function failureChecks() {
   return [
+    { id: "LOC-03", name: "an interrupted write is named and the board stays usable", fn: async (page) => {
+      await page.evaluate(() => {
+        window.localStorage.setItem("state.pending", "{}");
+      });
+      await page.reload();
+      await page.click("#open-communicate");
+      await page.waitForSelector("#board-grid .tile");
+      await waitForNotice(page, /unterbrochen/, "#storage-notice");
+      await page.locator("#board-grid .tile").first().click();
+      assert.notEqual(
+        await page.locator("#sentence-text").innerText(),
+        "",
+        "the board still works",
+      );
+    }},
+    { id: "GEN-04", name: "a cell that does not fit is refused and the board stays", fn: async (page) => {
+      const before = await page.locator("#board-grid .tile").count();
+      await page.click("#open-prepare");
+      await page.fill("#cell-label", "Ein neues Feld");
+      await page.click("#add-cell");
+      await waitForNotice(page, /keine freie Zelle/);
+      assert.equal(
+        await page.locator("#board-grid .tile").count(),
+        before,
+        "the board keeps its cells",
+      );
+    }},
     { id: "LOC-03", name: "a full storage names the reason and keeps the board", fn: async (page) => {
       await page.click("#open-settings");
       await page.click("[data-settings-tab=presentation]");
       await fillStorage(page);
       await page.selectOption("#settings-theme", "dunkel");
-      await waitForNotice(page, /Speichern nicht möglich/);
-      const notice = await page.locator("#app-notice").innerText();
+      await waitForNotice(page, /Speichern nicht möglich/, "#storage-notice");
+      const notice = await page.locator("#storage-notice").innerText();
       assert.match(notice, /Speicher freigeben/, "the next step is named");
       await page.click("#open-communicate");
       await page.locator("#board-grid .tile").first().click();

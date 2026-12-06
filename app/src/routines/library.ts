@@ -1,5 +1,5 @@
 /**
- * Template library of the M1 application (EDU-02).
+ * Template library of the M1 application (EDU-02, COM-05).
  *
  * The library offers the four templates of the requirement: everyday
  * communication, «Jetzt–Danach», the visual daily schedule and the choice
@@ -7,6 +7,9 @@
  * (de-AT), written age neutral, without school terms and without names, so
  * adults, children and families work with the same templates (EDU-02,
  * GEN-01).
+ *
+ * Every template carries at least one utterance per intention, so a person
+ * can reject, ask, comment, wish and correct with every template (COM-05).
  *
  * The module is pure: it builds routines with the routine domain and never
  * touches storage, the DOM or the network. The caller owns the state and
@@ -32,6 +35,7 @@ import {
   renameStep,
 } from "../core/routine.js";
 import { PILOT_LOCALE } from "../core/seed.js";
+import type { CommunicationIntent } from "../core/seed.js";
 import type { Locale, Routine } from "../core/types.js";
 
 /** Identifiers of the four templates of EDU-02. */
@@ -80,150 +84,266 @@ export const TEMPLATES: readonly TemplateDescriptor[] = [
   },
 ];
 
+/** One step of a template before it is built by the domain. */
+interface BlueprintStep {
+  /** The text of the step. */
+  text: string;
+  /** A prefix that tells the order on paper, for example "Jetzt". */
+  prefix?: string;
+}
+
 /** A routine of a template before it is built by the domain. */
 interface RoutineBlueprint {
   id: string;
   title: string;
-  steps: readonly string[];
+  steps: readonly BlueprintStep[];
+  /** A step that is appended deliberately, so the order reads from the first to the last one. */
+  appended?: { text: string };
+  /** True when the four core utterances lead the routine (COM-01). */
+  coreFirst?: boolean;
 }
+
+/**
+ * The intentions of the utterances of the templates (COM-05).
+ *
+ * The map is the single place that knows what an utterance expresses, so
+ * the check of the coverage cannot drift away from the content.
+ */
+const TEXT_INTENTS: Readonly<Record<string, CommunicationIntent>> = {
+  "Nein": "rejecting",
+  "Stopp": "rejecting",
+  "Danke": "commenting",
+  "Ich finde das gut": "commenting",
+  "Bitte": "asking",
+  "Bitte hilf mir": "asking",
+  "Bitte warte": "asking",
+  "Bitte sprich langsamer": "asking",
+  "Bitte wiederhole": "asking",
+  "Ich möchte": "wishing",
+  "Ich möchte das": "wishing",
+  "Ich möchte mehr": "wishing",
+  "Ich möchte weniger": "wishing",
+  "Ich möchte es anders": "wishing",
+  "Ich meine das anders": "correcting",
+};
+
+/** The five intentions, in the order the requirement names them (COM-05). */
+export const COMMUNICATION_INTENTS: readonly CommunicationIntent[] = [
+  "rejecting",
+  "asking",
+  "commenting",
+  "wishing",
+  "correcting",
+];
 
 /**
  * Builds a routine through the domain, so step ids and the revision follow
  * the domain rules instead of a hand written object.
  */
 function buildRoutine(blueprint: RoutineBlueprint): Routine {
-  return createRoutine({
+  const built = createRoutine({
     id: blueprint.id,
     title: blueprint.title,
     locale: PILOT_LOCALE,
-    steps: blueprint.steps.map((text) => ({ text })),
+    steps: blueprint.steps.map((step) => ({ text: step.text })),
   });
-}
-
-/**
- * Prefixes one step with "Jetzt" or "Danach". The prefix tells the order
- * on paper, where a step is read without its neighbours.
- */
-function prefixStep(routine: Routine, index: number, prefix: string): Routine {
-  const step = routine.steps[index];
-  if (step === undefined) {
-    return routine;
-  }
-  return renameStep(routine, step.id, `${prefix}: ${step.text}`);
-}
-
-/** Prefixes the steps of a now-next routine, alternating by position. */
-function withNowNextPrefixes(routine: Routine, prefixes: readonly string[]): Routine {
-  return prefixes.reduce(
-    (current, prefix, index) => prefixStep(current, index, prefix),
-    routine,
-  );
+  const withPrefix = blueprint.steps.reduce((current, step, index) => {
+    const target = current.steps[index];
+    if (step.prefix === undefined || target === undefined) {
+      return current;
+    }
+    return renameStep(current, target.id, step.prefix + ": " + target.text);
+  }, built);
+  return blueprint.appended === undefined
+    ? withPrefix
+    : addStep(withPrefix, { text: blueprint.appended.text });
 }
 
 /** Everyday communication: utterances that work at home and on the way. */
-function communicationTemplate(): Routine[] {
+function communicationBlueprints(): RoutineBlueprint[] {
   return [
-    buildRoutine({
+    {
       id: "template.communication.ich-moechte",
       title: "Ich möchte",
       steps: [
-        "Ich möchte das",
-        "Ich möchte mehr",
-        "Ich möchte weniger",
-        "Ich möchte es anders",
+        { text: "Ich möchte das" },
+        { text: "Ich möchte mehr" },
+        { text: "Ich möchte weniger" },
+        { text: "Ich möchte es anders" },
       ],
-    }),
-    buildRoutine({
+    },
+    {
       id: "template.communication.bitte",
       title: "Bitte",
       steps: [
-        "Bitte hilf mir",
-        "Bitte warte",
-        "Bitte sprich langsamer",
-        "Bitte wiederhole",
+        { text: "Bitte hilf mir" },
+        { text: "Bitte warte" },
+        { text: "Bitte sprich langsamer" },
+        { text: "Bitte wiederhole" },
       ],
-    }),
+    },
+    {
+      id: "template.communication.aussage",
+      title: "Meine Aussage",
+      steps: [
+        { text: "Nein" },
+        { text: "Danke" },
+        { text: "Ich finde das gut" },
+        { text: "Ich meine das anders" },
+      ],
+    },
   ];
 }
 
 /** Now-next: two steps at a time, always a "Jetzt" and a "Danach". */
-function nowNextTemplate(): Routine[] {
-  const long = withNowNextPrefixes(
-    buildRoutine({
+function nowNextBlueprints(): RoutineBlueprint[] {
+  return [
+    {
       id: "template.now-next.jetzt-danach",
       title: "Jetzt–Danach",
-      steps: ["Ich esse", "Ich räume auf", "Ich gehe raus", "Ich komme zurück"],
-    }),
-    ["Jetzt", "Danach", "Jetzt", "Danach"],
-  );
-  const short = withNowNextPrefixes(
-    buildRoutine({
+      steps: [
+        { text: "Ich esse", prefix: "Jetzt" },
+        { text: "Ich räume auf", prefix: "Danach" },
+        { text: "Ich gehe raus", prefix: "Jetzt" },
+        { text: "Ich komme zurück", prefix: "Danach" },
+      ],
+    },
+    {
       id: "template.now-next.jetzt-danach-kurz",
       title: "Jetzt–Danach kurz",
-      steps: ["Ich wasche mich", "Ich ziehe mich an"],
-    }),
-    ["Jetzt", "Danach"],
-  );
-  return [long, short];
+      steps: [
+        { text: "Ich wasche mich", prefix: "Jetzt" },
+        { text: "Ich ziehe mich an", prefix: "Danach" },
+      ],
+    },
+    {
+      id: "template.now-next.aussage",
+      title: "Jetzt–Danach Aussage",
+      steps: [
+        { text: "Nein", prefix: "Jetzt" },
+        { text: "Bitte hilf mir", prefix: "Danach" },
+        { text: "Ich finde das gut", prefix: "Jetzt" },
+        { text: "Ich möchte mehr", prefix: "Danach" },
+        { text: "Ich meine das anders", prefix: "Jetzt" },
+      ],
+    },
+  ];
 }
 
 /** The day as short steps, from morning to evening. */
-function dailyScheduleTemplate(): Routine[] {
-  const morning = buildRoutine({
-    id: "template.visual-daily-schedule.morgen",
-    title: "Morgen",
-    steps: ["Aufstehen", "Zähne putzen", "Anziehen", "Frühstück essen"],
-  });
-  // The last step of the evening is appended deliberately, so the order of
-  // the day reads from the first step to the last one.
-  const evening = addStep(
-    buildRoutine({
+function dailyScheduleBlueprints(): RoutineBlueprint[] {
+  return [
+    {
+      id: "template.visual-daily-schedule.morgen",
+      title: "Morgen",
+      steps: [
+        { text: "Aufstehen" },
+        { text: "Zähne putzen" },
+        { text: "Anziehen" },
+        { text: "Frühstück essen" },
+      ],
+    },
+    {
       id: "template.visual-daily-schedule.abend",
       title: "Abend",
-      steps: ["Aufräumen", "Zähneputzen", "Pyjama anziehen"],
-    }),
-    { text: "Ins Bett gehen" },
-  );
-  const hands = buildRoutine({
-    id: "template.visual-daily-schedule.haende-waschen",
-    title: "Hände waschen",
-    steps: [
-      "Hände nass machen",
-      "Seife nehmen",
-      "Hände einseifen",
-      "Abspülen",
-      "Abtrocknen",
-    ],
-  });
-  return [morning, evening, hands];
+      steps: [
+        { text: "Aufräumen" },
+        { text: "Zähneputzen" },
+        { text: "Pyjama anziehen" },
+      ],
+      appended: { text: "Ins Bett gehen" },
+    },
+    {
+      id: "template.visual-daily-schedule.haende-waschen",
+      title: "Hände waschen",
+      steps: [
+        { text: "Hände nass machen" },
+        { text: "Seife nehmen" },
+        { text: "Hände einseifen" },
+        { text: "Abspülen" },
+        { text: "Abtrocknen" },
+      ],
+    },
+    {
+      id: "template.visual-daily-schedule.aussage",
+      title: "Meine Aussage am Tag",
+      steps: [
+        { text: "Nein" },
+        { text: "Bitte hilf mir" },
+        { text: "Ich finde das gut" },
+        { text: "Ich möchte mehr" },
+        { text: "Ich meine das anders" },
+      ],
+    },
+  ];
 }
 
 /** The four core utterances lead the board, so help is always one step away (COM-01). */
 const CORE_UTTERANCE_STEPS = ["Nein", "Stopp", "Hilfe", "Pause"];
 
 /** A choice board with the most common answers of the everyday templates. */
-function choiceBoardTemplate(): Routine[] {
-  const board = buildRoutine({
-    id: "template.choice-board.auswahltafel",
-    title: "Auswahltafel",
-    steps: ["Ja", "Danke", "Ich möchte", "Bitte", "Fertig"],
-  });
-  const withCore = CORE_UTTERANCE_STEPS.reduce(
-    (current, text, index) => insertStep(current, { text }, index),
-    board,
-  );
-  return [withCore];
+function choiceBoardBlueprints(): RoutineBlueprint[] {
+  return [
+    {
+      id: "template.choice-board.auswahltafel",
+      title: "Auswahltafel",
+      coreFirst: true,
+      steps: [
+        { text: "Ja" },
+        { text: "Danke" },
+        { text: "Ich möchte" },
+        { text: "Bitte" },
+        { text: "Fertig" },
+        { text: "Ich meine das anders" },
+      ],
+    },
+  ];
 }
 
-/** Builder of each template. A missing builder means an unknown template. */
-const TEMPLATE_BUILDERS: Partial<Record<TemplateId, () => Routine[]>> = {
-  communication: communicationTemplate,
-  "now-next": nowNextTemplate,
-  "visual-daily-schedule": dailyScheduleTemplate,
-  "choice-board": choiceBoardTemplate,
-};
+/** The blueprints of a template. */
+function blueprintsFor(templateId: string): RoutineBlueprint[] {
+  switch (templateId as TemplateId) {
+    case "communication":
+      return communicationBlueprints();
+    case "now-next":
+      return nowNextBlueprints();
+    case "visual-daily-schedule":
+      return dailyScheduleBlueprints();
+    case "choice-board":
+      return choiceBoardBlueprints();
+    default:
+      throw new RoutineError(`template "${templateId}" is unknown`);
+  }
+}
 
-/** The identifiers of all templates, in the order of the interface. */
+/**
+ * The intentions a template covers (COM-05).
+ *
+ * The answer is read from the blueprints, so the check of the coverage
+ * cannot drift away from the content that is built.
+ */
+export function templateIntents(templateId: string): CommunicationIntent[] {
+  const covered = new Set<CommunicationIntent>();
+  for (const blueprint of blueprintsFor(templateId)) {
+    for (const step of blueprint.steps) {
+      const intent = TEXT_INTENTS[step.text];
+      if (intent !== undefined) {
+        covered.add(intent);
+      }
+    }
+    if (blueprint.coreFirst === true) {
+      for (const text of CORE_UTTERANCE_STEPS) {
+        const intent = TEXT_INTENTS[text];
+        if (intent !== undefined) {
+          covered.add(intent);
+        }
+      }
+    }
+  }
+  return COMMUNICATION_INTENTS.filter((intent) => covered.has(intent));
+}
+
+/** The identifiers of all templates, in the order the interface. */
 export function templateIds(): string[] {
   return TEMPLATES.map((template) => template.id);
 }
@@ -233,11 +353,17 @@ export function templateIds(): string[] {
  * the domain, so the caller may edit them without changing the library.
  */
 export function starterRoutinesFor(templateId: string): Routine[] {
-  const builder = TEMPLATE_BUILDERS[templateId as TemplateId];
-  if (builder === undefined) {
-    throw new RoutineError(`template "${templateId}" is unknown`);
-  }
-  return builder();
+  const blueprints = blueprintsFor(templateId);
+  return blueprints.map((blueprint) => {
+    const routine = buildRoutine(blueprint);
+    if (blueprint.coreFirst !== true) {
+      return routine;
+    }
+    return CORE_UTTERANCE_STEPS.reduce(
+      (current, text, index) => insertStep(current, { text }, index),
+      routine,
+    );
+  });
 }
 
 /**

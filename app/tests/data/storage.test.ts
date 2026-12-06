@@ -194,3 +194,17 @@ test("a leftover write buffer is reported and can be discarded", () => {
   storage.discardPendingWrite();
   assert.equal(store.get(keys.pending), null);
 });
+
+test("a leftover write buffer is named even when the state is valid", () => {
+  const store = new MemoryKeyValueStore();
+  const storage = new LocalStateStorage(store);
+  storage.write(stateWith([board("b1", "Tafel 1")]));
+  store.set(keys.pending, JSON.stringify({ boards: [] }));
+  const { notices, onNotice } = collector();
+  const reader = new LocalStateStorage(store, { onNotice });
+
+  const read = reader.read();
+
+  assert.equal(read?.boards.length, 1, "the last valid board is read");
+  assert.ok(notices.some((notice) => notice.code === "interrupted-write"));
+});
