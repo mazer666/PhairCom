@@ -27,7 +27,7 @@ The interface of the browser profile is functional and calm, but a person has to
 | **L1 · Label** | On every control | always visible | 1 to 4 words | read by the screen reader | tap |
 | **L2 · Tooltip** | Icon buttons, compact controls, unfamiliar terms | pointer hover after 300 ms, or keyboard focus | max. 12 words, one sentence | appears on focus, closes with Escape | **not shown** |
 | **L3 · Disclosure ("?")** | Next to every control and section that needs more than one sentence | tap or click on the question mark, one at a time | 1 to 3 sentences, plus a link to the help | the button is in the tab order, opens with Enter or Space | tap |
-| **L4 · Help and shortcut sheet** | Header, and the settings | one page, `#/help` | the full story | every entry reachable by keyboard | tap |
+| **L4 · Help area** | Header (question mark) and the settings | the existing help area, which also carries the list of the keys | the full story and the current keys | every entry reachable by keyboard | tap |
 
 **The layers do not compete.** L2 repeats nothing of L3, L3 repeats nothing of L4. If a sentence is needed in more than one layer, it belongs in the higher one.
 
@@ -93,10 +93,10 @@ Short means: at most eight, each with a single meaning, none of them a browser k
 
 ### 7.2 Where they are visible
 
-- The list of the keys is a page of its own, `#/help`, reachable with the question mark in the header and with F1.
+- The list of the keys is part of the **existing help area**, reachable with the question mark in the header and with F1. It does not become a page of its own, so the help keeps one place and nothing ever covers the board (D-024).
 - The page shows the **current** combination of every key, so it changes with the configuration.
 - The shortcuts are **not** printed on the buttons. The interface would be full of key chips, and the chips would be wrong as soon as somebody changes a key.
-- The question mark in the header is the only visible sign of the shortcut sheet. One sign, always in the same place.
+- The question mark in the header is the only visible sign of the key list. One sign, always in the same place.
 
 ### 7.3 Configurable without clutter
 
@@ -127,7 +127,7 @@ The configuration lives in **Settings → Bedienung**, in one list:
 - Everyday words, no school terms, no product jargon (GEN-01).
 - Every notice follows the same order: **what happened, what still works, how to continue.**
 - A hint that is not needed disappears from the interface; it does not become a tooltip.
-- The additional text is written once and reused: the tooltip, the disclosure and the help page use the same words for the same thing.
+- The additional text is written once and reused: the tooltip, the disclosure and the help area use the same words for the same thing.
 
 ## 9. Visual direction
 
@@ -138,7 +138,7 @@ The visual language stays "Leinen & Petrol" (D-01) and the five designs stay as 
 - **The tooltip** uses the strong surface of the theme, a thin border and a soft shadow; it is never brighter than the focus ring.
 - **The disclosure** is a short paragraph under the control, not a floating box, so the page does not jump.
 - **The focus** stays visible in every layer: the tooltip, the disclosure and the shortcut sheet all show the focus ring of the control that opened them.
-- **The shortcut sheet** is a page like the settings, with the same tabs and the same widths, not a modal box that covers the board.
+- **The help area** keeps the place it has today; the key list is added to it as a section, not as a floating box that covers the board.
 
 ## 10. Implementation in waves
 
@@ -149,15 +149,15 @@ Each wave is a separate commit on `main`, each with its own checks.
 | **W1** | the guidance core: the tooltip, the question-mark disclosure, the text rules | `app/src/ui/tooltip.ts`, `app/src/ui/disclosure.ts`, `app/src/ui/guidance.ts` (pure text rules), texts in the catalogue | unit tests for the rules, browser check: the tooltip appears on focus, the disclosure opens and closes |
 | **W2** | the shortcut model: the list, the parsing, the conflicts, the storage | `app/src/core/shortcuts.ts` (pure), `app/src/ui/shortcut-sheet.ts`, `app/src/ui/shortcut-settings.ts` | unit tests for the parsing and the conflicts, browser check: a changed key works |
 | **W3** | the integration: the header, the sentence bar, the editor, the settings | `app/src/ui/*.ts`, `app/index.html`, `app/src/ui/styles.css` | browser check: the question mark opens on every listed place |
-| **W4** | the help page with the shortcut list, the tooltip texts, the polish | `app/src/ui/help-page.ts`, the help texts | browser check: the help page lists the current keys |
+| **W4** | the help area with the list of the keys, the tooltip texts, the polish | `app/src/ui/help-view.ts`, the help texts | browser check: the help area lists the current keys |
 
 The rules of the project stay valid: at most 300 lines per file, at most 40 lines per function, no runtime dependency, no cloud, no telemetry, English comments, German texts in the catalogue.
 
 ## 11. What is checked and what is not
 
-**Checked by the program:** the tooltip appears on focus and closes with Escape; the disclosure opens one at a time; the shortcut sheet lists the current keys; a changed key works; a conflicting key is refused; a reserved browser key is refused; the interface works without a pointer.
+**Checked by the program:** the tooltip appears on focus and closes with Escape; the disclosure opens one at a time; the help area lists the current keys; a changed key works; a conflicting key is refused; a reserved browser key is refused; the interface works without a pointer.
 
-**NOT RUN, needs a person:** whether the question mark is found in time by a person who uses the board for the first time; whether the texts are understood in a loud situation; whether a person with a screen reader finds the additional text without losing the place; whether the shortcut sheet is read at all. These checks belong to the manual acceptance of the pilot (#13) and to the device path (D-009).
+**NOT RUN, needs a person:** whether the question mark is found in time by a person who uses the board for the first time; whether the texts are understood in a loud situation; whether a person with a screen reader finds the additional text without losing the place; whether the list of the keys is read at all. These checks belong to the manual acceptance of the pilot (#13) and to the device path (D-009).
 
 ## 12. Requirement connection
 
@@ -175,7 +175,8 @@ The rules of the project stay valid: at most 300 lines per file, at most 40 line
 
 ## 13. Open decisions
 
-- Should the question mark be the only sign, or should a first visit show one tip that points at it? The tip is a one-time hint and would need its own state; the owner decides.
-- Should the shortcut sheet be a page (`#/help`) or part of the help panel that exists today? A page can be linked and does not cover the board.
+- **Decided on 6 December 2026:** the question mark is the only sign. No one-time hint appears on the first visit, so the board keeps only the necessary text and the application needs no extra state for a tip.
+- **Decided on 6 December 2026:** the list of the keys stays in the existing help area and does not become a page of its own. The help keeps one place, nothing covers the board, and the help stays inside the application file (DOC-01).
 - Should the shortcuts be configurable for the protected editor only, or for everybody? The editor is protected for a reason; the communication board should stay simple.
 - How many question marks are too many on one screen? The plan lists them; the pilot decides.
+- The browsers of the two reference devices are named in the [device test plan](../05-quality/DEVICE-TEST-PLAN.md): Chrome and Safari on the MacBook Air, Chrome on the Galaxy S23. The versions and the rest of the profile are confirmed on the devices themselves.

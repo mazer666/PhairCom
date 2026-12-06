@@ -10,7 +10,7 @@
 | Desktop reference | MacBook Air (Apple Silicon, "M5") | Device named. Operating system version, browser, German voice and print route are **not yet confirmed**. |
 | Mobile reference | Samsung Galaxy S23 (Android) | Device named. Android version, browser, German voice and print route are **not yet confirmed**. |
 
-Only the two device names are facts so far. Everything else in the tables below is a field to fill in during the run. Until a field is filled from an observed run, the corresponding check stays NOT RUN and the profile is not described as supported.
+Only the device names and the browsers are facts so far: Chrome and Safari on the MacBook Air, Chrome on the Galaxy S23. Every other field is filled in on the device itself. Everything else in the tables below is a field to fill in during the run. Until a field is filled from an observed run, the corresponding check stays NOT RUN and the profile is not described as supported.
 
 ## 2. Profile sheet to complete before the first run
 
@@ -20,7 +20,7 @@ Record the values on the device itself; do not guess them from a marketing page 
 | --- | --- | --- |
 | Operating system and version | | |
 | Architecture | | |
-| Browser and full version | | |
+| Browser and full version | Google Chrome and Safari (version open) | Google Chrome (version open) |
 | Rendering engine | | |
 | Local German voice (exact name) | | |
 | Voice works offline (yes/no, how verified) | | |

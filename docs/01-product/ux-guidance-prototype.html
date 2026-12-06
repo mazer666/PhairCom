@@ -143,7 +143,7 @@
         <div class="proto-tools">
           <button class="mock-btn" data-view="board" aria-pressed="true">Kommunizieren</button>
           <button class="mock-btn" data-view="prepare" aria-pressed="false">Vorbereiten</button>
-          <button class="mock-btn" data-view="sheet" aria-pressed="false">Hilfe &amp; Tasten</button>
+          <button class="mock-btn" data-view="sheet" aria-pressed="false">Hilfe</button>
           <span class="qwrap">
             <button class="mock-btn icon" id="gear" aria-describedby="tip-gear">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
@@ -194,8 +194,15 @@
 
         <!-- Shortcut sheet -->
         <div class="view" id="view-sheet">
+          <h3 style="margin:0 0 10px;font-size:18px">Hilfe</h3>
+          <div class="card" style="padding:16px 18px;margin:0 0 16px;background:#fcfbf8">
+            <h4 style="margin:0 0 6px;font-size:15px">Ich kommuniziere selbst</h4>
+            <p class="note" style="margin:0 0 12px">Tippe oder klicke auf ein Feld. Das Feld wird gesprochen. Der Satz steht unten, bis du ihn löschst. Mit „Rückgängig“ nimmst du das letzte Feld zurück.</p>
+            <h4 style="margin:0 0 6px;font-size:15px">Ich begleite jemanden</h4>
+            <p class="note" style="margin:0">Öffne „Vorbereiten“ und wähle eine Vorlage. Mit „Kopie anlegen“ entsteht eine Kopie; die Vorlage bleibt unverändert. Mit „Editor schützen“ kann niemand versehentlich etwas ändern.</p>
+          </div>
           <h3 style="margin:0 0 4px;font-size:18px">Tastaturkurzel</h3>
-          <p class="note" style="margin:0 0 14px">Diese Liste zeigt immer die aktuell eingestellten Tasten. Auf der Oberfläche stehen keine Tasten-Chips.</p>
+          <p class="note" style="margin:0 0 14px">Die Liste steht im Hilfebereich und zeigt immer die aktuell eingestellten Tasten. Auf den Schaltflächen der Oberfläche stehen keine Tasten-Chips.</p>
           <table class="sheet-table">
             <thead><tr><th>Taste</th><th>Wirkung</th><th>Wo</th><th>Änderbar</th></tr></thead>
             <tbody>
@@ -236,8 +243,8 @@
     <div class="two">
       <div class="card" style="padding:20px 22px">
         <h3 style="margin:0 0 10px;font-size:16px">Entscheidungen des Eigentümers</h3>
-        <div class="rule"><span>•</span><span>Ein einmaliger Hinweis beim ersten Besuch, der auf das Fragezeichen zeigt – oder nur das Fragezeichen?</span></div>
-        <div class="rule"><span>•</span><span>Die Tastenliste als eigene Seite <code>#/help</code> oder im vorhandenen Hilfebereich?</span></div>
+        <div class="rule"><span>✓</span><span><b>Entschieden:</b> nur das Fragezeichen. Kein einmaliger Hinweis beim ersten Besuch – die Tafel bleibt frei von Zusatztext.</span></div>
+        <div class="rule"><span>✓</span><span><b>Entschieden:</b> die Tastenliste steht im vorhandenen Hilfebereich, nicht auf einer eigenen Seite.</span></div>
         <div class="rule"><span>•</span><span>Shortcuts für alle oder nur für den geschützten Editor?</span></div>
         <div class="rule"><span>•</span><span>Wie viele Fragezeichen verträgt ein Bildschirm, ohne dass es unruhig wird?</span></div>
       </div>
