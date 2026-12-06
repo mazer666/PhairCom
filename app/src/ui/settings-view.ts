@@ -46,6 +46,8 @@ export interface SettingsOptions {
   exportBackup(): void;
   /** Empties the installation. */
   reset(): void;
+  /** Saves the settings and returns to the board (D-032). */
+  saveAndBack(): void;
 }
 
 function element<T extends HTMLElement>(id: string): T {
@@ -218,6 +220,9 @@ export function createSettingsView(options: SettingsOptions): SettingsView {
     });
     element<HTMLButtonElement>("settings-reset").addEventListener("click", () => {
       options.reset();
+    });
+    element<HTMLButtonElement>("settings-save-back").addEventListener("click", () => {
+      options.saveAndBack();
     });
     element<HTMLButtonElement>("settings-reset-all").addEventListener("click", () => {
       resetSessionSettings();

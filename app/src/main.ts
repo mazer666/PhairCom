@@ -39,8 +39,10 @@ import { currentRoute, navigate, onRouteChange } from "./ui/router.js";
 import type { Route } from "./ui/router.js";
 import { saveSymbolPicture } from "./ui/symbol-download.js";
 import { createStatusLine } from "./ui/status-line.js";
+import { createQuietView } from "./ui/quiet-view.js";
 import { createUpdateWiring } from "./ui/update-wiring.js";
 import { symbolStyleOf } from "./ui/symbol-settings.js";
+import { sessionSettings, setQuietHeader } from "./ui/session-settings.js";
 import type { SymbolFileFormat } from "./ui/session-settings.js";
 import type { WorkspaceDeps } from "./ui/workspace-deps.js";
 
@@ -56,6 +58,18 @@ const helpPanel = element<HTMLElement>("help-panel");
 // The line reads the language of the page, so it can be written before the
 // state of the application exists.
 const statusLine = createStatusLine({ locale: () => document.documentElement.lang });
+
+/**
+ * The quiet mode of the page (D-032).
+ *
+ * The header can be hidden, so the board stands alone. The switch stays in
+ * the navigation and is always visible.
+ */
+const quiet = createQuietView({
+  session: () => sessionSettings(),
+  locale: () => document.documentElement.lang,
+  onChange: (hidden) => setQuietHeader(hidden),
+});
 
 const store = new BrowserStore(window.localStorage);
 const storage = new LocalStateStorage(store, {
@@ -240,7 +254,7 @@ function runShortcut(action: ShortcutAction): void {
       go("prepare");
       return;
     case "help":
-      openHelp();
+      toggleHelp();
       return;
     case "settings":
       go("settings");
@@ -308,6 +322,11 @@ const settings = createSettingsView({
   },
   exportBackup: () => files.actions.exportBackup(),
   reset: () => files.actions.resetApp(),
+  saveAndBack: () => {
+    persist();
+    go("communicate");
+    notify("Die Einstellungen sind gespeichert.");
+  },
 });
 
 /**
@@ -338,10 +357,11 @@ function render(): void {
   document.documentElement.lang = state.preferences.locale;
   document.documentElement.dataset["theme"] = state.preferences.theme;
   applyInterfaceLanguage(document, state.preferences.locale);
+  quiet.draw();
   statusLine.refresh();
   renderGuidance(document, {
     locale: state.preferences.locale,
-    onMoreHelp: () => openHelp(),
+    onMoreHelp: () => toggleHelp(),
   });
   const status = protectionStatus(state.preferences, state.preferences.locale);
   element<HTMLElement>("settings-protection-state").textContent = status.label;
@@ -358,9 +378,23 @@ function render(): void {
   updatePath.view.draw();
 }
 
-/** Opens the help area of the application (DOC-01). */
-function openHelp(): void {
-  helpPanel.hidden = false;
+/** True while the help area is open. */
+let helpOpen = false;
+
+/**
+ * Opens the help area or closes it again (DOC-01, D-032).
+ *
+ * The button in the header names the state with `aria-expanded`, so the
+ * help can be hidden again without leaving the page.
+ */
+function toggleHelp(): void {
+  helpOpen = !helpOpen;
+  helpPanel.hidden = !helpOpen;
+  element<HTMLButtonElement>("open-help").setAttribute("aria-expanded", String(helpOpen));
+  if (!helpOpen) {
+    focusFirst(element<HTMLElement>("workspace-communicate"), "button");
+    return;
+  }
   drawHelp();
   focusFirst(helpPanel, "button");
 }
@@ -370,7 +404,9 @@ function drawHelp(): void {
   renderHelp(helpPanel, topicsForRole(helpRole), {
     shortcuts: currentShortcuts(),
     onClose: () => {
+      helpOpen = false;
       helpPanel.hidden = true;
+      element<HTMLButtonElement>("open-help").setAttribute("aria-expanded", "false");
       focusFirst(element<HTMLElement>("workspace-communicate"), "button");
     },
     onRole: (role) => {
@@ -439,7 +475,7 @@ function wireControls(): void {
     go("communicate");
   });
   element<HTMLButtonElement>("open-help").addEventListener("click", () => {
-    openHelp();
+    toggleHelp();
   });
 }
 

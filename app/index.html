@@ -13,11 +13,11 @@
   <body>
     <a class="skip-link" href="#workspace-communicate" data-i18n="skipLink">Zum Inhalt springen</a>
 
-    <header class="app-header">
+    <header class="app-header" id="app-header">
       <div class="app-bar">
       <h1 class="app-title" data-i18n="app.title">PhairCom</h1>
       <div class="app-controls">
-        <button type="button" id="open-help" class="quiet-button" data-i18n="button.help" data-tooltip-key="tooltip.help">Hilfe öffnen</button>
+        <button type="button" id="open-help" class="quiet-button" aria-expanded="false" aria-controls="help-panel" data-i18n="button.help" data-tooltip-key="tooltip.help">Hilfe öffnen</button>
         <button type="button" id="open-settings" class="icon-button" data-i18n-aria="button.settings" data-tooltip-key="tooltip.settings">
           <svg viewBox="0 0 24 24" class="gear-icon" aria-hidden="true" focusable="false">
             <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"></path>
@@ -35,6 +35,13 @@
       <div class="app-bar">
         <button type="button" id="open-communicate" aria-current="page" data-i18n="nav.communicate">Kommunizieren</button>
         <button type="button" id="open-prepare" data-i18n="nav.prepare">Vorbereiten</button>
+        <button type="button" id="toggle-header" class="icon-button" aria-pressed="false" data-i18n-aria="button.hideHeader" data-tooltip-key="tooltip.header">
+          <svg viewBox="0 0 24 24" class="frame-icon" aria-hidden="true" focusable="false">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <path d="M3 9h18"></path>
+          </svg>
+          <span class="visually-hidden" data-i18n="button.hideHeader">Kopfzeile ausblenden</span>
+        </button>
       </div>
     </nav>
 
@@ -285,9 +292,9 @@
           <p id="update-state" class="settings-hint"></p>
           <p id="update-next-step" class="notice" hidden></p>
           <div class="editor-actions">
-            <button type="button" id="update-apply" hidden>Neue Version übernehmen</button>
-            <button type="button" id="update-export" hidden>Rohdaten sichern</button>
-            <button type="button" id="update-reset" hidden>Zurücksetzen und neu laden</button>
+            <button type="button" id="update-apply" data-i18n="update.apply" hidden>Neue Version übernehmen</button>
+            <button type="button" id="update-export" data-i18n="update.export" hidden>Rohdaten sichern</button>
+            <button type="button" id="update-reset" data-i18n="update.reset" hidden>Zurücksetzen und neu laden</button>
           </div>
         </div>
       </section>
@@ -313,6 +320,7 @@
       </section>
 
       <div class="editor-actions settings-actions">
+        <button type="button" id="settings-save-back" data-i18n="button.saveAndBack">Speichern und zurück</button>
         <button type="button" id="settings-reset-all" data-i18n="settings.resetAll">Alle Einstellungen zurücksetzen</button>
         <button type="button" id="settings-back" data-i18n="settings.back">Zurück</button>
       </div>

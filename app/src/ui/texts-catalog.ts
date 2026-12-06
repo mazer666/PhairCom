@@ -179,6 +179,13 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "guide.settingOperation":
     "Die Tastenkürzel sind ein Hilfsmittel. Jede Aktion bleibt auch ohne Taste mit Tab und Enter erreichbar.",
   "tooltip.help": "Die Hilfe öffnet ohne Netz und bleibt auf dem Gerät.",
+  "button.hideHeader": "Kopfzeile ausblenden",
+  "button.showHeader": "Kopfzeile zeigen",
+  "button.saveAndBack": "Speichern und zurück",
+  "tooltip.header": "Kopfzeile aus- und einblenden",
+  "update.apply": "Neue Version übernehmen",
+  "update.export": "Rohdaten sichern",
+  "update.reset": "Zurücksetzen und neu laden",
   "tooltip.protect": "Schützt den Editor vor versehentlichen Änderungen.",
 };
 
@@ -348,5 +355,12 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "guide.settingOperation":
     "The keyboard shortcuts are an aid. Every action stays reachable with Tab and Enter without a key.",
   "tooltip.help": "The help opens without a network and stays on the device.",
+  "button.hideHeader": "Hide the header",
+  "button.showHeader": "Show the header",
+  "button.saveAndBack": "Save and go back",
+  "tooltip.header": "Hide and show the header",
+  "update.apply": "Take the new version",
+  "update.export": "Secure the raw data",
+  "update.reset": "Reset and load again",
   "tooltip.protect": "The editor is protected from accidental changes.",
 };

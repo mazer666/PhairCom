@@ -361,6 +361,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The first version of the browser check left the page in the settings route after the reload, so the board was hidden and the check could not find the tiles; the check returns to the board before it reloads, and the earlier checks of the suite failed with it, which was the visible sign of the same route |
 | Evidence | `npm run test:unit`, `npm run test:browser` and `npm run build` in `app/`, the unit tests `app/tests/data/schema.test.ts`, `app/tests/data/state-payload.test.ts`, `app/tests/ui/update-rules.test.ts` and the browser check `app/e2e/checks-update.mjs` |
 
+### EV-30 · The quiet page and the way back (wave 15)
+
+| Field | Value |
+| --- | --- |
+| Commit | the wave 15 commit, not yet created (working tree of wave 15) |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device |
+| Test case | The three places of the frame that can be hidden and the button that saves and returns |
+| Conditions | Working tree of wave 15, `npm ci`, `npm run build`, local static server on 127.0.0.1 |
+| Expected result | The header can be hidden with the switch in the navigation and shown again; the help opens and closes again with the same button; the settings close with "Speichern und zurück" and the board is shown again |
+| Observed result | 373 unit tests with 0 failures (3 new for the session value of the quiet mode); 62 browser checks, 62 passed (59 before the wave; new: "GEN-04 · the header can be hidden and shown again", "DOC-01 · the help opens and closes again", "GEN-04 · the settings close with save and return"); the typecheck without a finding; the build with 187 330 bytes |
+| Defects found | None; the wave found no defect in the checks |
+| Evidence | `npm run test:unit`, `npm run test:browser` and `npm run build` in `app/`, the unit test `app/tests/ui/quiet.test.ts` and the browser checks `app/e2e/checks-quiet.mjs` |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

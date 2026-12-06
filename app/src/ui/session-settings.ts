@@ -14,10 +14,12 @@ export type SymbolFileFormat = "svg" | "png";
 export interface SessionSettings {
   /** The file format a symbol picture is saved in. */
   symbolFormat: SymbolFileFormat;
+  /** True when the header of the page is hidden (D-032). */
+  quietHeader: boolean;
 }
 
 /** The values a session starts with. */
-export const DEFAULT_SESSION_SETTINGS: SessionSettings = { symbolFormat: "svg" };
+export const DEFAULT_SESSION_SETTINGS: SessionSettings = { symbolFormat: "svg", quietHeader: false };
 
 let current: SessionSettings = { ...DEFAULT_SESSION_SETTINGS };
 
@@ -29,6 +31,16 @@ export function sessionSettings(): SessionSettings {
 /** Changes the file format of the session; nothing is written to the storage. */
 export function setSessionFormat(format: SymbolFileFormat): void {
   current = { ...current, symbolFormat: format };
+}
+
+/**
+ * Hides or shows the header of the page (D-032).
+ *
+ * The value belongs to the session and is never written, so a shared device
+ * does not stay in the quiet mode after the session is over (LOC-03).
+ */
+export function setQuietHeader(hidden: boolean): void {
+  current = { ...current, quietHeader: hidden };
 }
 
 /** Puts the session back to its start values. */

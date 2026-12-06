@@ -171,6 +171,13 @@ export const TEXT_KEYS = [
   "guide.settingOperation",
   "tooltip.help",
   "tooltip.protect",
+  "button.hideHeader",
+  "button.showHeader",
+  "button.saveAndBack",
+  "tooltip.header",
+  "update.apply",
+  "update.export",
+  "update.reset",
 ] as const;
 
 /** One key of the interface text catalogue. */
