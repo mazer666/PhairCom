@@ -1,10 +1,20 @@
 name: Public demo
 
 # The public demo shows the state of the development: every commit on main is
-# built, checked and published to the existing free Worker. The job reads the
-# repository secret CLOUDFLARE_API_TOKEN and never writes its value into a
-# log, a file or a bundle. Only the synthetic demo bundle is published; no
-# data of the repository and no personal data reach the demo.
+# built, checked and published to the existing free Worker. The work is split
+# into two jobs:
+#
+# 1. "build" does every check without any credential: the typecheck, the unit
+#    tests, the browser checks, the documentation and provenance checks, the
+#    build, the read-only check of the bundle and the manifest of the artefact.
+#    It keeps the checked bundle and the manifest as artefacts of the run.
+# 2. "publish" takes the checked bundle from the artefact, verifies that it is
+#    the bundle of the commit of the run (commit, checksum, marker) and only
+#    then publishes it. The credential is read in the deploy step alone, after
+#    the tool was installed in a step without any credential.
+#
+# Only the synthetic demo bundle is published; no data of the repository and no
+# personal data reach the demo.
 
 on:
   push:
@@ -19,11 +29,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build, check and publish the public demo
+  build:
+    name: Build and check the bundle of the commit
     if: github.repository == 'mazer666/PhairCom'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
+    outputs:
+      commit: ${{ steps.identity.outputs.commit }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -33,29 +45,97 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - name: Install the dependencies, typecheck and run the unit tests
+      - name: Name the commit of the run
+        id: identity
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Install the dependencies
+        run: cd app && npm ci --no-audit --no-fund
+      - name: Typecheck and unit tests
         run: |
           cd app
-          npm ci --no-audit --no-fund
           npm run typecheck
           npm run test:unit
+      - name: Install the browser of the browser checks
+        run: cd app && npx playwright install --with-deps chromium
+      - name: Browser checks of the built application
+        run: cd app && npm run build && npm run test:browser
+      - name: Documentation, provenance and requirement checks
+        run: |
+          python3 scripts/generate_requirement_views.py --check
+          python3 scripts/check_requirement_coverage.py --check
+          python3 scripts/check_provenance.py
+          python3 -m unittest discover -s tests
       - name: Build the application, stage it and check the bundle
         env:
           WORKERS_CI_BRANCH: main
           WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
         run: sh deploy/cloudflare-preview/verified-demo-build.sh build
-      - name: Write the manifest of the built artefact
+      - name: Write the manifest of the artefact
         run: python3 scripts/build_release_manifest.py
-      - name: Keep the manifest with the run
+      - name: Keep the checked bundle and the manifest as artefacts of the run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: demo-bundle
+          path: deploy/cloudflare-preview/dist
+          if-no-files-found: error
+          retention-days: 90
+      - name: Keep the manifest of the artefact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-manifest
           path: app/build/release-manifest.json
           if-no-files-found: error
           retention-days: 90
+
+  publish:
+    name: Publish the checked bundle
+    needs: build
+    if: github.repository == 'mazer666/PhairCom' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The environment carries the protection of the repository: a reviewer of
+    # the owner may be required before the credential is handed to the job.
+    environment: public-demo
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Take the checked bundle of the build job
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: demo-bundle
+          path: deploy/cloudflare-preview/dist
+      - name: Take the manifest of the artefact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-manifest
+          path: app/build
+      - name: Verify that the bundle is the bundle of the commit of the run
+        env:
+          EXPECTED_COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          test "$EXPECTED_COMMIT" = "$(git rev-parse HEAD)"
+          python3 deploy/cloudflare-preview/verify-publication.py \
+            --dist deploy/cloudflare-preview/dist \
+            --manifest app/build/release-manifest.json \
+            --commit "$EXPECTED_COMMIT"
+      - name: Install the publishing tool without a credential
+        run: npm install --global --no-audit --no-fund wrangler@4.171.0
       - name: Publish the checked bundle to the existing Worker
         env:
           WORKERS_CI_BRANCH: main
           WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
+          WRANGLER_COMMAND: wrangler
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: sh deploy/cloudflare-preview/verified-demo-build.sh deploy
+      - name: Check the published page anonymously
+        env:
+          DEMO_COMMIT: ${{ github.sha }}
+        run: cd app && node e2e/public-live-smoke.mjs
+      - name: Keep the record of the publication
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: publication-record
+          path: app/build/release-manifest.json
+          if-no-files-found: error
+          retention-days: 365

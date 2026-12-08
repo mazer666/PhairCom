@@ -40,7 +40,14 @@ import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
 
-/** Chromium of the machine, or the one named by the environment. */
+/**
+ * Chromium of the machine, the one named by the environment, or the one
+ * that Playwright installed.
+ *
+ * The workflow installs the browser of Playwright, so that the checks of
+ * the workflow and the checks of the machine of the project are the
+ * same checks in the same browser family.
+ */
 function findBrowser() {
   const candidates = [
     process.env.BROWSER_EXECUTABLE,
@@ -57,7 +64,9 @@ function findBrowser() {
   return undefined;
 }
 
-const executablePath = findBrowser();
+// Without a system browser the browser of Playwright is used; the
+// workflow installs it before the checks.
+const executablePath = findBrowser() ?? chromium.executablePath();
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",

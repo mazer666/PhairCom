@@ -33,7 +33,9 @@ case "${1:-}" in
     ;;
   deploy)
     verify
-    WRANGLER_SEND_METRICS=false npx --yes wrangler@4.171.0 deploy --config "$dir/wrangler.protected.local.jsonc"
+    # The publishing tool is installed in a step without a credential; the
+  # command may be named by the caller (WRANGLER_COMMAND).
+  WRANGLER_SEND_METRICS=false ${WRANGLER_COMMAND:-npx --yes wrangler@4.171.0} deploy --config "$dir/wrangler.protected.local.jsonc"
     ;;
   *) exit 2 ;;
 esac
