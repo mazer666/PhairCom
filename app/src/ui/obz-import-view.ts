@@ -16,6 +16,7 @@
 import type { Board } from "../core/types.js";
 import { applyObzPlan } from "../exchange/obf/index.js";
 import { obzImportPreview } from "./obz-import-preview.js";
+import { focusOpener } from "./route-focus.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 /** The notice while the file is read; the reason follows a moment later. */
@@ -53,8 +54,10 @@ export function createObzImportView(deps: WorkspaceDeps): ObzImportView {
     pending = null;
     decisionBar.hidden = true;
     // The focus goes back to the control that opened the import, so that it
-    // is not lost when the bar disappears (ACC-01).
-    input.focus();
+    // is not lost when the bar disappears (ACC-01). When that control is
+    // folded away, the summary of the disclosure takes the focus, because a
+    // closed control cannot take it (ACC-01).
+    focusOpener(input);
   }
 
   /** Takes the boards of the plan over into the state. */

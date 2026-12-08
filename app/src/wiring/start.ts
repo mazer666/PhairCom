@@ -10,6 +10,7 @@ import { startOfflinePreparation } from "../adapters/offline.js";
 import { startNavigation } from "../ui/board-navigation.js";
 import { OFFLINE_READY_CONFIRMATION } from "../ui/offline.js";
 import { currentRoute, onRouteChange } from "../ui/router.js";
+import { wireSkipLink } from "../ui/route-focus.js";
 import { voiceStatus } from "../speech/voice-policy.js";
 import { createAppContext } from "./app-context.js";
 import type { AppContext } from "./app-context.js";
@@ -38,6 +39,7 @@ export function startApplication(): void {
 
   wireControls(links, views);
   wireShortcuts(context, links, views);
+  wireSkipLink();
   showFirstPage(context, links, views);
   prepareOffline(context, views);
 }
@@ -63,7 +65,9 @@ function showFirstPage(context: AppContext, links: AppLinks, views: AppViews): v
     links.render();
   });
 
-  showWorkspace(context, currentPage());
+  // The first page keeps the focus where the browser put it: a page that
+  // loads does not take the focus away from the person (ACC-01).
+  showWorkspace(context, currentPage(), { moveFocus: false });
   links.render();
 
   window.speechSynthesis.addEventListener("voiceschanged", () => {

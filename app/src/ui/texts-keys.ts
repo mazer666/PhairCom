@@ -183,6 +183,8 @@ export const TEXT_KEYS = [
   "conflict.keepDescription", "conflict.takeoverDescription", "conflict.cancelDescription",
   "conflict.kept", "conflict.taken", "conflict.cancelled", "conflict.notice", "conflict.resetRefused",
   "conflict.kind.board", "conflict.kind.routine", "conflict.kind.pack", "conflict.kind.settings",
+  // The description of a cell that speaks another text than it shows (ACC-01).
+  "cell.spokenLabel",
 ] as const;
 
 /** One key of the interface text catalogue. */

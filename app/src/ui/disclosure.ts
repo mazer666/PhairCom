@@ -14,17 +14,27 @@ let openButton: HTMLButtonElement | null = null;
 /** A counter that keeps the ids of the panels apart. */
 let counter = 0;
 
-/** Closes the explanation that is open, if there is one. */
+/**
+ * Closes the explanation that is open, if there is one.
+ *
+ * When the focus was inside the explanation, it goes back to the question
+ * mark, because a hidden panel cannot hold the focus (ACC-01).
+ */
 export function closeDisclosure(): void {
   if (openButton === null) {
     return;
   }
-  openButton.setAttribute("aria-expanded", "false");
-  const panel = document.getElementById(openButton.getAttribute("aria-controls") ?? "");
+  const button = openButton;
+  const panel = document.getElementById(button.getAttribute("aria-controls") ?? "");
+  const focusInside = panel !== null && panel.contains(document.activeElement);
+  button.setAttribute("aria-expanded", "false");
   if (panel !== null) {
     panel.hidden = true;
   }
   openButton = null;
+  if (focusInside) {
+    button.focus();
+  }
 }
 
 /**

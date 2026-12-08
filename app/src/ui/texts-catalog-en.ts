@@ -230,4 +230,6 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "conflict.kind.routine": "Routine",
   "conflict.kind.pack": "Symbol pack",
   "conflict.kind.settings": "Settings",
+  // The description of a cell that speaks another text than it shows (ACC-01).
+  "cell.spokenLabel": "Spoken text",
 };

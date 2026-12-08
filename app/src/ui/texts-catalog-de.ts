@@ -233,4 +233,6 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "conflict.kind.routine": "Routine",
   "conflict.kind.pack": "Symbolpaket",
   "conflict.kind.settings": "Einstellungen",
+  // The description of a cell that speaks another text than it shows (ACC-01).
+  "cell.spokenLabel": "Gesprochener Text",
 };

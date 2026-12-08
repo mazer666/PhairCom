@@ -5,6 +5,9 @@
  * the person can read it and go back to the communication without closing
  * anything. The button in the header names the state with the attribute
  * aria-expanded, so the help can be hidden again without leaving the page.
+ *
+ * The focus goes back to the button of the header when the help closes, so
+ * a keyboard user is never left in a panel that is now hidden (ACC-01).
  */
 
 import { focusFirst } from "../ui/accessibility.js";
@@ -27,6 +30,12 @@ export interface HelpPanel {
  */
 export function createHelp(context: AppContext): HelpPanel {
   const helpPanel = element<HTMLElement>("help-panel");
+  const helpButton = element<HTMLButtonElement>("open-help");
+
+  /** Gives the focus back to the button that opens the help (ACC-01). */
+  function restoreFocus(): void {
+    helpButton.focus();
+  }
 
   /** Draws the help of the role that is chosen (DOC-01). */
   function drawHelp(): void {
@@ -35,8 +44,8 @@ export function createHelp(context: AppContext): HelpPanel {
       onClose: () => {
         context.helpOpen = false;
         helpPanel.hidden = true;
-        element<HTMLButtonElement>("open-help").setAttribute("aria-expanded", "false");
-        focusFirst(element<HTMLElement>("workspace-communicate"), "button");
+        helpButton.setAttribute("aria-expanded", "false");
+        restoreFocus();
       },
       onRole: (role) => {
         context.helpRole = role;
@@ -50,9 +59,9 @@ export function createHelp(context: AppContext): HelpPanel {
   function toggleHelp(): void {
     context.helpOpen = !context.helpOpen;
     helpPanel.hidden = !context.helpOpen;
-    element<HTMLButtonElement>("open-help").setAttribute("aria-expanded", String(context.helpOpen));
+    helpButton.setAttribute("aria-expanded", String(context.helpOpen));
     if (!context.helpOpen) {
-      focusFirst(element<HTMLElement>("workspace-communicate"), "button");
+      restoreFocus();
       return;
     }
     drawHelp();

@@ -14,6 +14,7 @@
 
 import { createBackup, inspectBackup, parseBackup, restoreBackup } from "../data/backup.js";
 import { exportNotice } from "./export-notice.js";
+import { focusOpener } from "./route-focus.js";
 import { restorePreview } from "./restore-preview.js";
 import type { RestoreDecision } from "./restore-preview.js";
 import { downloadFile } from "./package-transfer.js";
@@ -118,8 +119,9 @@ function decide(context: BackupContext, decision: RestoreDecision): void {
   context.pending = null;
   context.elements.decisionBar.hidden = true;
   // The focus goes back to the control that opened the bar, so that it is
-  // not lost when the bar disappears (ACC-01).
-  context.elements.importInput.focus();
+  // not lost when the bar disappears (ACC-01). A folded away control
+  // cannot take the focus, so the summary of its disclosure takes it (ACC-01).
+  focusOpener(context.elements.importInput);
   if (backup === null || decision === "cancel") {
     context.report("Import abgebrochen. Es wurde nichts verändert.");
     return;

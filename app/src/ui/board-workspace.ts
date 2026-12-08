@@ -168,6 +168,7 @@ export function createBoardWorkspace(deps: BoardWorkspaceDeps): BoardWorkspace {
         applyNavigation(openBoardById(deps.state(), deps.navigation(), destinationBoardId)),
       symbolStyle: symbolStyleOf(deps.state().preferences),
       symbolSize: symbolSizeOf(deps.state().preferences),
+      locale: deps.state().preferences.locale,
     });
     // The name of the board names the visible cells, so a screen reader learns
     // the same content that the board shows (ACC-01).

@@ -16,11 +16,35 @@ export type Route = "communicate" | "prepare" | "settings";
 /** All routes, in the order of the navigation. */
 export const ROUTES: readonly Route[] = ["communicate", "prepare", "settings"];
 
-/** The route of an address; an unknown address shows the communication board. */
+/**
+ * The main element of every route (GEN-04).
+ *
+ * The address of a page names the route, and the main element is the
+ * content of that route. The skip link uses this map, so it always leads to
+ * the content of the page that is shown (ACC-01).
+ */
+export const ROUTE_MAIN_IDS: Readonly<Record<Route, string>> = {
+  communicate: "workspace-communicate",
+  prepare: "workspace-prepare",
+  settings: "workspace-settings",
+};
+
+/**
+ * The route of an address; an unknown address shows the communication board.
+ *
+ * The address of a page may also name the main element of a route, because
+ * the skip link points at it. Such an address keeps the route of that
+ * element, so the skip link never carries the person to another page
+ * (GEN-04, ACC-01).
+ */
 export function routeOfHash(hash: string): Route {
   const name = hash.replace(/^#\/?/, "").split(/[/?#]/)[0] ?? "";
   const found = ROUTES.find((route) => route === name);
-  return found ?? "communicate";
+  if (found !== undefined) {
+    return found;
+  }
+  const byMain = ROUTES.find((route) => ROUTE_MAIN_IDS[route] === name);
+  return byMain ?? "communicate";
 }
 
 /** The route that is shown right now. */
