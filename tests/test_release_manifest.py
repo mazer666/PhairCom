@@ -29,12 +29,25 @@ class ReleaseManifestTest(unittest.TestCase):
 
     def test_the_manifest_carries_the_checksum_of_the_bundle(self):
         manifest = manifest_module.build_manifest()
-        bundle = manifest_module.BUNDLE
+        bundle = ROOT / manifest["bundle"]["path"]
         if not bundle.is_file():
             self.skipTest("the bundle is not built in this checkout")
         digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
         self.assertEqual(manifest["bundle"]["sha256"], digest)
         self.assertEqual(manifest["bundle"]["bytes"], bundle.stat().st_size)
+
+    def test_the_manifest_describes_the_published_bundle(self):
+        published = manifest_module.PUBLISHED_BUNDLE
+        if not published.is_file():
+            self.skipTest("the staged bundle is not in this checkout")
+        manifest = manifest_module.build_manifest()
+        self.assertEqual(manifest["bundle"]["path"], "deploy/cloudflare-preview/dist/index.html")
+        digest = hashlib.sha256(published.read_bytes()).hexdigest()
+        self.assertEqual(manifest["bundle"]["sha256"], digest)
+
+    def test_a_named_bundle_is_described(self):
+        manifest = manifest_module.build_manifest(manifest_module.BUNDLE)
+        self.assertEqual(manifest["bundle"]["path"], "app/dist-app/index.html")
 
     def test_the_commit_of_the_manifest_is_the_commit_of_the_repository(self):
         head = subprocess.run(
