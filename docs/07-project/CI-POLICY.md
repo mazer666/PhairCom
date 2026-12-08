@@ -13,7 +13,7 @@ The publication runs in two jobs, so that the credential and the tools never mee
 | Job | What it does | Credential |
 | --- | --- | --- |
 | **build** | Installs the dependencies, runs the typecheck, the unit tests, the browser checks (with the browser of Playwright) and the documentation, provenance and requirement checks, builds the application, stages it, runs the read-only check of the bundle and writes the manifest of the artefact. It keeps the checked bundle and the manifest as artefacts of the run (90 days). | none |
-| **publish** | Takes the checked bundle from the artefact of the build job, verifies that it is the bundle of the commit of the run, installs the publishing tool **without** a credential, publishes it with the credential in the deploy step alone and checks the published page anonymously. | `CLOUDFLARE_API_TOKEN`, only in the deploy step |
+| **publish** | Takes the checked bundle from the artefact of the build job, verifies that it is the bundle of the commit of the run, writes the Worker configuration from the committed baseline, installs the publishing tool **without** a credential, publishes it with the credential in the deploy step alone and checks the published page anonymously with a browser. | `CLOUDFLARE_API_TOKEN`, only in the deploy step |
 
 ### What protects the credentialed step
 
@@ -21,6 +21,7 @@ The publication runs in two jobs, so that the credential and the tools never mee
 - The job runs in the environment `public-demo`. The protection of the environment (a reviewer of the owner) is configured in the settings of the repository; until it is set, the run itself is the protection.
 - The credential is read in one step only - the deploy step - and is never written into a log, a file or a bundle. The token may only edit the Worker `phaircom-preview` of the free plan and expires on 6 March 2027.
 - The publishing tool is installed in the step before, without any credential in the environment. The deploy step uses the installed tool and no installation.
+- The configuration of the Worker is written by `deploy/cloudflare-preview/demo_override.py` from the committed baseline `wrangler.jsonc`; it enables only the route that already exists, no preview route and no metric. The file is never written by hand and never carries a credential.
 - Every action is pinned to a commit of its repository, so the workflow cannot pull a new version of a tool by itself.
 
 ### What is published and how it is proven
@@ -29,7 +30,7 @@ The published bundle is the bundle that passed the checks: the `publish` job tak
 
 - the directory holds exactly the three files of the demo (`index.html`, `_headers`, `sw.js`),
 - the manifest names the commit of the run,
-- the SHA-256 and the size of the bundle are the ones of the manifest,
+- the SHA-256 and the size of the bundle are the ones of the manifest; the manifest describes the published bundle `deploy/cloudflare-preview/dist/index.html` and not the build result, because only the published bundle carries the marker of the commit,
 - the page carries the marker of the commit.
 
 A mismatch ends the run with the exit code 1 and a named reason, before anything is published. The check is covered by `tests/test_publication_gate.py`, which proves that a bundle of another commit, a bundle with a wrong checksum, a bundle with an extra file and a missing manifest are all refused.

@@ -491,6 +491,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The escape key did not close the bar of the import: the key reached the shortcut of the application, which cleared the sentence bar and left the bar open. The bar now closes with the escape key like the button of cancelling does, the shortcut does not run at the same time, and the focus goes back to the file input, because the bar took it away. Before the fix the three checks of the new file failed with the message "the escape key closes the bar of the import". The bar of the restore had the same two gaps and was closed in the same way: the escape key closed it and the focus went back to the file input of the backup |
 | Evidence | `npm run test:unit` and `npm run test:browser` in `app/`, the fix `app/src/ui/obz-import-view.ts` and `app/src/ui/file-transfer-backup.ts`, the checks `app/e2e/checks-keyboard.mjs` |
 
+### EV-41 · The publication of the public demo as a reviewed gate (#23)
+
+| Field | Value |
+| --- | --- |
+| Commit | `d8e0130` (the workflow and its gates), the run `48013212274` |
+| System and device | GitHub Actions on ubuntu-24.04, Node 22, Cloudflare Worker `phaircom-preview` on the free plan, Chromium 159 of Playwright for the anonymous live check; no person and no device |
+| Test case | The publication of the public demo of the commit `d8e0130`: the build job without a credential, the digest and commit check before the deploy, the deploy with the credential in the deploy step alone and the anonymous check of the published page |
+| Conditions | The workflow `.github/workflows/public-demo.yml` on a push to `main`, the run `48013212274` |
+| Expected result | Only a push to `main` reaches the credentialed job; every check runs without a credential; the bundle that is published is the one that passed the checks, proven by its SHA-256 and its commit marker; the published page answers with 200, the strict response policy, the notice of the pre-release and a working core communication |
+| Observed result | The build job ends with `success`; the publish job names the bundle `272e5294…` with 224 842 bytes and the commit `d8e0130…` before the deploy; the deploy ends with `Current Version ID: c8e396b6-08ff-4d76-adca-8b9978f45792`; the anonymous live check writes `ok the live page answers with 200, the strict policy and the commit d8e0130…` and `ok the core communication of the published bundle works`; the live page names the commit `d8e0130e71655de76eaee8a8f8181669c8fbae23` |
+| Defects found | Three defects of the gate itself were found and closed: the manifest hashed the build result `app/dist-app/index.html` and not the published bundle `deploy/cloudflare-preview/dist/index.html`, so the digest check refused every publication (run `48010930384`); the publish job had no Worker configuration, because the file was only written in the build job (run `48012393410`); the anonymous live check needs the browser of Playwright, which the publish job did not have (run `48012745791`). Each defect was fixed in the repository and the next run published the bundle |
+| Evidence | The workflow `.github/workflows/public-demo.yml`, the check `deploy/cloudflare-preview/verify-publication.py`, the tests `tests/test_publication_gate.py` and `tests/test_demo_override.py`, the manifest `scripts/build_release_manifest.py`, the anonymous check `app/e2e/public-live-smoke.mjs`, the policy `docs/07-project/CI-POLICY.md`, the run `https://github.com/mazer666/PhairCom/actions/runs/48013212274` |
+
 
 ## Moderated usage tasks
 
