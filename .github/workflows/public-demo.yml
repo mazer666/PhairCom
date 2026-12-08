@@ -120,7 +120,7 @@ jobs:
             --manifest app/build/release-manifest.json \
             --commit "$EXPECTED_COMMIT"
       - name: Write the configuration of the Worker without a credential
-        run: python3 deploy/cloudflare-preview/demo-override.py
+        run: python3 deploy/cloudflare-preview/demo_override.py
       - name: Install the publishing tool without a credential
         run: npm install --global --no-audit --no-fund wrangler@4.171.0
       - name: Publish the checked bundle to the existing Worker
