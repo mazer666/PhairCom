@@ -4,17 +4,12 @@ The script never deploys. It stages the bundle of the checked-out commit and
 writes the override that enables only the existing default Worker route.
 """
 import argparse
-import json
 from pathlib import Path
 import subprocess
 import sys
 
-
-def unique_keys(pairs):
-    result = dict(pairs)
-    if len(result) != len(pairs):
-        raise ValueError("Duplicate Wrangler configuration key.")
-    return result
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from demo_override import write_override  # noqa: E402
 
 
 def main():
@@ -38,17 +33,8 @@ def main():
     if baseline.is_symlink() or stage.is_symlink() or dist.is_symlink():
         raise ValueError("Refusing to stage through a symlink.")
 
-    checked_in = json.loads(baseline.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
-    if checked_in != {
-        "name": "phaircom-preview",
-        "compatibility_date": "2026-12-04",
-        "workers_dev": False,
-        "preview_urls": False,
-        "observability": {"enabled": False},
-        "assets": {"directory": "./dist", "not_found_handling": "404-page"},
-    } or any(checked_in[key] is not False for key in ("workers_dev", "preview_urls")) \
-       or checked_in["observability"]["enabled"] is not False:
-        raise ValueError("Baseline changed. Review the Worker and asset scope before preparing an override.")
+    # The baseline of the Worker is checked before anything is staged.
+    write_override(here)
 
     stage_command = [sys.executable, str(stage)]
     if args.public_demo:
@@ -59,10 +45,6 @@ def main():
        or any(p.is_symlink() or not p.is_file() for p in assets):
         raise ValueError("Staging output must contain only the three expected regular files.")
 
-    local = dict(checked_in, workers_dev=True, send_metrics=False)
-    with override.open("w", encoding="utf-8") as output:
-        json.dump(local, output, indent=2)
-        output.write("\n")
     print(f"Prepared {override.name}. No deployment performed.")
 
 
