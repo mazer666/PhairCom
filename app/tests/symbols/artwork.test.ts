@@ -30,6 +30,7 @@ const ALLOWED_ELEMENTS = ["path", "circle", "ellipse", "rect", "line"];
 
 /** The attributes the renderer is allowed to write. */
 const ALLOWED_ATTRIBUTES = [
+  "class",
   "fill",
   "stroke",
   "stroke-width",

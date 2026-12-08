@@ -39,7 +39,7 @@ test("a valid OBF file is read into a board", () => {
   assert.deepEqual(board?.tiles[0]?.position, { row: 0, column: 0 });
   assert.deepEqual(board?.tiles[0]?.artwork, {
     id: "art.phaircom.cross.nein.fill",
-    version: "2.0.0",
+    version: "2.1.0",
   });
 });
 

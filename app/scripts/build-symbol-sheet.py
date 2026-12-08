@@ -27,11 +27,11 @@ ATTRS = set(
     "d cx cy r rx ry x y x1 y1 x2 y2 w h width height points fill stroke "
     "stroke-width stroke-linecap stroke-linejoin transform".split()
 )
-GRAY = {"#145A53": "#3A3A3A", "#F6F1E8": "#F1F1F1", "#182B2A": "#222222", "#C48C4B": "#767676"}
+GRAY = {"#145A53": "#3A3A3A", "#F6F1E8": "#F1F1F1", "#182B2A": "#222222", "#AD7626": "#818181"}
 
 FILL_ROLE = {
     "body": {"fill": "#145A53", "stroke": "#182B2A", "width": "2.5"},
-    "accent": {"fill": "#C48C4B", "stroke": "#182B2A", "width": "2.5"},
+    "accent": {"fill": "#AD7626", "stroke": "#182B2A", "width": "2.5"},
     "solid": {"fill": "#182B2A", "stroke": "#182B2A", "width": "2.5"},
     "ground": {"fill": "#F6F1E8", "stroke": "#182B2A", "width": "2.5"},
     "line": {"fill": "none", "stroke": "#182B2A", "width": "3"},

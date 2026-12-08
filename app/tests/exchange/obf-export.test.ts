@@ -26,7 +26,7 @@ const DAY = new Date("2024-05-04T10:00:00.000Z");
 
 /** The artwork reference of a concept of the pilot. */
 function artwork(concept: string): { id: string; version: string } {
-  return { id: variantId(concept, "fill"), version: "2.0.0" };
+  return { id: variantId(concept, "fill"), version: "2.1.0" };
 }
 
 /** The board of the test: four cells, one symbol, one target, one hidden cell. */
@@ -118,7 +118,7 @@ test("the metadata document uses the field names of the profile", () => {
   const extension = first.ext_phaircom as Record<string, unknown>;
   const symbol = extension.artwork as Record<string, unknown>;
   assert.equal(symbol.id, variantId("cross.ja", "fill"), "the button names the symbol");
-  assert.equal(symbol.version, "2.0.0", "the button names the version of the symbol");
+  assert.equal(symbol.version, "2.1.0", "the button names the version of the symbol");
 });
 
 test("the round trip through an OBF file keeps the board", () => {
@@ -139,7 +139,7 @@ test("the round trip through an OBF file keeps the board", () => {
   assert.equal(first?.speechText, "Ja, bitte", "the cell keeps its spoken text");
   assert.deepEqual(first?.position, { row: 0, column: 0 }, "the cell keeps its position");
   assert.equal(first?.artwork?.id, variantId("cross.ja", "fill"), "the cell keeps its symbol");
-  assert.equal(first?.artwork?.version, "2.0.0", "the cell keeps the version of its symbol");
+  assert.equal(first?.artwork?.version, "2.1.0", "the cell keeps the version of its symbol");
   const hidden = read.tiles[1];
   assert.equal(hidden?.hidden, true, "the hidden cell stays hidden");
   assert.equal(hidden?.label, "Nein", "the hidden cell keeps its caption");

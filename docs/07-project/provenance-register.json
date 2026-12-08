@@ -61,7 +61,7 @@
       "origin": "https://registry.npmjs.org/@types/node/-/node-22.20.7.tgz",
       "use": "Type declarations of Node for the scripts of the repository.",
       "state": "included (build-time only; not part of the shipped bundle)",
-      "verification": "Version, licence and tarball URL read from app/package-lock.json (node_modules/@types/node); the declared range ^22.0.0 stands in app/package.json."
+      "verification": "Version, licence and tarball URL read from app/package-lock.json (node_modules/@types/node); the declared range ^22.1.0 stands in app/package.json."
     },
     {
       "id": "dep.npm-tree",
@@ -166,7 +166,7 @@
       "id": "symbol.artwork",
       "name": "PhairCom original symbol artwork (48 motifs, two styles)",
       "kind": "symbol-package",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "license": "CC BY 4.0",
       "origin": "Original work of the PhairCom project team, drawn in the line drawing language of D-034",
       "use": "Every symbol of the board, of the editor, of the print preview and of the Word export; the picture is rasterised in the browser from the vector form.",

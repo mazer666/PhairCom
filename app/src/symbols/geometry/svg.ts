@@ -24,11 +24,24 @@ export type ArtworkStyle = (typeof ARTWORK_STYLES)[number];
 
 /** The house colour of the body in style A. */
 export const BODY_COLOR = "#145A53";
-/** The second house colour, for the part that carries the meaning. */
-export const ACCENT_COLOR = "#C48C4B";
+/**
+ * The second house colour, for the part that carries the meaning.
+ *
+ * The colour was deepened in December 2026 (issue #34): on the paper of
+ * the drawing the old sand reached only 2.9:1, which is less than the 3:1
+ * that a meaningful part of a pictogram has to reach. The deeper sand
+ * reaches 3.5:1 on the paper and 3.9:1 on white paper.
+ */
+export const ACCENT_COLOR = "#AD7626";
 /** The dark contour of every style. */
 export const INK_COLOR = "#182B2A";
-/** The light ground of the motif. */
+/**
+ * The light ground of the motif.
+ *
+ * The ground is the paper of the drawing: the pictogram stands on it in
+ * every design of the interface, so that the drawing keeps the same
+ * contrast and the same meaning in every design (issue #34).
+ */
 export const GROUND_COLOR = "#F6F1E8";
 
 /** The contour width of style A. */
@@ -78,6 +91,7 @@ function strokeWidthOf(shape: Shape, role: RoleStyle): string {
 function attributesOf(shape: Shape, style: ArtworkStyle): string {
   const role = rolesOf(style)[shape.role];
   const parts = [
+    `class="sym-${shape.role}"`,
     `fill="${role.fill}"`,
     `stroke="${role.stroke}"`,
     `stroke-width="${strokeWidthOf(shape, role)}"`,

@@ -23,6 +23,7 @@ import { editorChecks } from "./checks-editor.mjs";
 import { previewChecks } from "./checks-preview.mjs";
 import { languageChecks } from "./checks-language.mjs";
 import { symbolChecks } from "./checks-symbols.mjs";
+import { symbolContrastChecks } from "./checks-symbol-contrast.mjs";
 import { settingsChecks } from "./checks-settings.mjs";
 import { lifecycleChecks } from "./checks-lifecycle.mjs";
 import { guidanceChecks } from "./checks-guidance.mjs";
@@ -133,6 +134,9 @@ async function main() {
       // The conflict checks drive two tabs and change the state of the
       // installation, so they run after every other check.
       ...conflictChecks(),
+      // The contrast checks come after them: they change the design and the
+      // style of the drawings and put the state back before they end.
+      ...symbolContrastChecks(),
     ]) {
       try {
         // The details of the editor wait until they are asked for; a check

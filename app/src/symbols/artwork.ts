@@ -24,7 +24,7 @@ import type { ArtworkStyle } from "./geometry/svg.js";
 export const ARTWORK_ID_PREFIX = "art.phaircom";
 
 /** The version of the artwork of the pilot. */
-export const ARTWORK_VERSION = "2.0.0";
+export const ARTWORK_VERSION = "2.1.0";
 
 /** The author of the original artwork. */
 export const ARTWORK_AUTHOR = "PhairCom project team";

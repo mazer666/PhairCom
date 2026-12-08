@@ -40,6 +40,10 @@
   /* The edge of the drawing on the board; the setting of the person
      chooses one of the three steps (SYM-01, ACC-01). */
   --symbol-size: 3.75rem;
+  /* The paper of the drawings. The pictogram stands on this paper in every
+     design, so that the line drawing keeps its contrast in the dark design
+     as well (issue #34). */
+  --symbol-paper: #f6f1e8;
   --gap: var(--space-4);
   --measure: 44rem;
 
@@ -402,6 +406,10 @@ button:hover {
   display: block;
   max-width: 100%;
   height: auto;
+  /* The paper of the drawing under the motif. Without this ground the
+     line drawing of the dark design stands on a tile of nearly the same
+     colour and becomes invisible (issue #34). */
+  background: var(--symbol-paper);
 }
 
 .board-grid .tile-with-symbol .symbol-image {
@@ -616,6 +624,12 @@ button:hover {
     display: none !important;
   }
 
+  /* On paper the drawing stands on the sheet of the paper, not on the
+     paper of the drawing (issue #34). */
+  .symbol-image {
+    background: transparent;
+  }
+
   .workspace {
     padding: 0;
   }
@@ -628,5 +642,15 @@ button:hover {
   @page {
     size: A4 portrait;
     margin: 12mm;
+  }
+}
+
+/* In the forced colours mode the drawing keeps its own paper and its own
+   colours, so that the contrast of the pictogram does not depend on the
+   colours of the system (issue #34). */
+@media (forced-colors: active) {
+  .symbol-image {
+    forced-color-adjust: none;
+    background: #ffffff;
   }
 }

@@ -19,7 +19,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.nein.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -32,7 +32,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.stopp.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -45,7 +45,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.hilfe.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -58,7 +58,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.pause.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -71,7 +71,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.ja.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -84,7 +84,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.danke.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -97,7 +97,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.bitte.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -110,7 +110,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.ich-will.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -123,7 +123,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.ich-moechte.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -136,7 +136,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.kann-ich.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -149,7 +149,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.gut.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -162,7 +162,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.nicht-gut.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -194,7 +194,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.noch-einmal.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       },
       {
@@ -207,7 +207,7 @@
         },
         "artwork": {
           "id": "art.phaircom.cross.fertig.fill",
-          "version": "2.0.0"
+          "version": "2.1.0"
         }
       }
     ],

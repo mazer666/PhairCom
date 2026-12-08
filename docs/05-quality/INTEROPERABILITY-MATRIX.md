@@ -79,7 +79,7 @@ read a container itself; section 6 names that path and what it proves.
 | Local assets | the symbol drawings, drawn at run time from the vector source (`app/src/ui/symbol-image.ts`) | files under `symbols/` inside the container |
 | Provenance | `Concept.license`, `Concept.provenance`, `Concept.reviewStatus` (`app/src/core/types.ts:90`) | only `generator` and `created` at the top level |
 | Language and locale | `payload.locale`, restricted to `de-AT`, `en`, `fr`, `it`, `es` (`app/src/core/types.ts:18`) | `locale` |
-| Version | `phaircom.native` version 1, artwork version `2.0.0`, pack version `0.1.0`, local data version 1 | `"format": 1` and `"generator": "phaircom-independent 0.1.0"` |
+| Version | `phaircom.native` version 1, artwork version `2.1.0`, pack version `0.1.0`, local data version 1 | `"format": 1` and `"generator": "phaircom-independent 0.1.0"` |
 
 ## 2. Direction: PhairCom → OBF
 
