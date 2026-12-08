@@ -56,6 +56,28 @@ async function readStored(page) {
   return page.evaluate((key) => window.localStorage.getItem(key) ?? "", STATE_KEY);
 }
 
+
+/** Makes the local storage of the tab refuse every write, as a full device does. */
+async function fillStorage(page) {
+  await page.evaluate(() => {
+    window.__phaircomFull = true;
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (window.__phaircomFull === true) {
+        throw new DOMException("quota", "QuotaExceededError");
+      }
+      return original.call(this, key, value);
+    };
+  });
+}
+
+/** Lets the local storage of the tab write again. */
+async function freeStorage(page) {
+  await page.evaluate(() => {
+    window.__phaircomFull = false;
+  });
+}
+
 /** The labels of the tiles of the board. */
 async function tileLabels(page) {
   return page.locator("#board-grid .tile").allTextContents();
@@ -167,6 +189,42 @@ export function conflictChecks() {
   }
     }},
 
+    { id: "LOC-03", name: "a full storage in a second tab is named and the board stays usable", fn: async (page, context) => {
+  const other = await openSecondTab(page, context);
+  try {
+    await openCellEditor(other);
+    await fillStorage(other);
+    await changeCell(other, "K-09", "Text bei vollem Speicher");
+    await other.waitForFunction(
+      () => /Speicher freigeben|Speichern nicht möglich/.test(
+        document.querySelector("#storage-notice")?.textContent ?? ""
+      ),
+      undefined,
+      { timeout: 8000 },
+    );
+    assert.match(
+      await other.locator("#storage-notice").innerText(),
+      /Speicher freigeben/,
+      "the reason and the next step are named",
+    );
+    await other.click("#open-communicate");
+    await other.getByRole("button", { name: "Hilfe", exact: true }).first().click();
+    assert.notEqual(
+      await other.locator("#sentence-text").innerText(),
+      "",
+      "the board still works while the storage is full",
+    );
+    const stored = await readStored(page);
+    assert.doesNotMatch(
+      stored,
+      /Routine bei vollem Speicher/,
+      "nothing was written while the storage refused it",
+    );
+  } finally {
+    await freeStorage(other);
+    await other.close();
+  }
+    }},
     { id: "LOC-03", name: "an interrupted write in a second tab is named and the board stays usable", fn: async (page, context) => {
   const other = await openSecondTab(page, context);
   try {
