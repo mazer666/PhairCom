@@ -177,6 +177,12 @@ export const TEXT_KEYS = [
   "button.exportObz",
   "obf.export.done",
   "obf.export.lost",
+  // The write conflict of two tabs (LOC-03).
+  "conflict.title", "conflict.intro", "conflict.records", "conflict.record",
+  "conflict.keep", "conflict.takeover", "conflict.cancel",
+  "conflict.keepDescription", "conflict.takeoverDescription", "conflict.cancelDescription",
+  "conflict.kept", "conflict.taken", "conflict.cancelled", "conflict.notice", "conflict.resetRefused",
+  "conflict.kind.board", "conflict.kind.routine", "conflict.kind.pack", "conflict.kind.settings",
 ] as const;
 
 /** One key of the interface text catalogue. */

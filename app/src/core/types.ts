@@ -142,6 +142,48 @@ export interface AppState {
   routines: Routine[];
   packs: SymbolPack[];
   preferences: Preferences;
+  /**
+   * The revision of the stored state, as the application knows it.
+   *
+   * The revision increases with every write of the installation. It is the
+   * number the storage compares with the revision on the device, so that a
+   * second tab cannot overwrite newer data without a decision of the person
+   * (LOC-03). A state without a revision comes from an older format and
+   * counts as the first one.
+   */
+  revision?: number;
+}
+
+/**
+ * The kinds of records the local state is made of.
+ *
+ * A record is the smallest part that two tabs can change on their own.
+ */
+export type RecordKind = "board" | "routine" | "pack" | "settings";
+
+/** One record that two tabs changed differently (LOC-03). */
+export interface ConflictingRecord {
+  /** The kind of the record. */
+  kind: RecordKind;
+  /** The id of the record; the settings use "preferences". */
+  id: string;
+  /** The name a person sees, for example the title of a board. */
+  title: string;
+}
+
+/**
+ * The condition that stops a write, because the device holds newer data.
+ *
+ * The write is never silently overwritten: the application reports the
+ * condition and the person decides what happens (LOC-03).
+ */
+export interface WriteConflict {
+  /** The revision the application believes it is writing. */
+  ownRevision: number;
+  /** The revision that is stored on the device. */
+  storedRevision: number;
+  /** The records that both sides changed differently. */
+  records: ConflictingRecord[];
 }
 
 /** The four core utterances every pilot board keeps reachable (COM-01, BIC-AC-01). */

@@ -22,6 +22,14 @@ import { STATE_SCHEMA_VERSION } from "./schema.js";
 export interface StatePayload {
   /** The version of the data format. */
   version: number;
+  /**
+   * The revision of the state, as the installation counts it.
+   *
+   * It increases with every write. The storage compares it with the revision
+   * the application read, so that a second tab cannot overwrite newer data
+   * without a decision of the person (LOC-03).
+   */
+  revision: number;
   boards: Board[];
   routines: Routine[];
   packs: SymbolPack[];
@@ -55,10 +63,17 @@ export function hasStateShape(state: AppState): boolean {
   );
 }
 
-/** Builds the payload of a state. The version belongs to the data format. */
-export function buildStatePayload(state: AppState): string {
+/**
+ * Builds the payload of a state.
+ *
+ * The version belongs to the data format, the revision to the installation.
+ * A state without a revision is written with the first one, so that data of
+ * an older format is migrated with the next write (REL-07).
+ */
+export function buildStatePayload(state: AppState, revision: number = 0): string {
   const payload: StatePayload = {
     version: STATE_SCHEMA_VERSION,
+    revision: Math.max(0, Math.floor(revision)),
     boards: state.boards,
     routines: state.routines,
     packs: state.packs,
@@ -95,11 +110,25 @@ export function parseStatePayload(raw: string): PayloadOutcome {
     kind: "ok",
     payload: {
       version: STATE_SCHEMA_VERSION,
+      revision: revisionOf(parsed["revision"]),
       boards: boards as unknown as Board[],
       routines: routines as unknown as Routine[],
       packs: packs as unknown as SymbolPack[],
     },
   };
+}
+
+/**
+ * The revision of a stored payload.
+ *
+ * Data of an older format carries no revision and counts as the first one,
+ * so that it is migrated with the next write (REL-07).
+ */
+export function revisionOf(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    return 0;
+  }
+  return Math.floor(value);
 }
 
 /**

@@ -18,7 +18,7 @@ import { BrowserSpeech } from "../adapters/speech.js";
 import { createHistory } from "../core/history.js";
 import type { History } from "../core/history.js";
 import { createPilotBoards, createStarterRoutines } from "../core/seed.js";
-import type { AppState, SymbolPack } from "../core/types.js";
+import type { AppState, SymbolPack, WriteConflict } from "../core/types.js";
 import { LocalStateStorage } from "../data/storage.js";
 import { starterPack } from "../symbols/starter-pack.js";
 import type { NavigationState } from "../ui/board-navigation.js";
@@ -59,6 +59,13 @@ export interface AppContext {
   shownRoute: Route;
   /** True while the help area is open. */
   helpOpen: boolean;
+  /**
+   * The write conflict that waits for the decision of the person (LOC-03).
+   *
+   * The state of the application is not changed while the conflict waits, so
+   * that the open draft of the editor stays as it is.
+   */
+  conflict: WriteConflict | null;
 }
 
 /** The state that a fresh installation starts with. */
@@ -137,7 +144,14 @@ export function createAppContext(): AppContext {
   const speech = new BrowserSpeech();
   const pack = starterPack();
   const history = createHistory();
-  const state = storage.read() ?? seedState(pack);
+  const stored = storage.read();
+  const state = stored ?? seedState(pack);
+  if (stored === null && storage.isEmpty()) {
+    // The store was empty: the pilot boards are the content that both tabs
+    // share, so they are the base of the merge. Without it a change of one
+    // tab would overwrite the change of the other one (LOC-03).
+    storage.setBase(state);
+  }
 
   return {
     storage,
@@ -153,5 +167,6 @@ export function createAppContext(): AppContext {
     helpRole: "self",
     shownRoute: "communicate",
     helpOpen: false,
+    conflict: null,
   };
 }

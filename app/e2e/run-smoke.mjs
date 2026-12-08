@@ -36,6 +36,7 @@ import { exchangeChecks } from "./checks-exchange.mjs";
 import { obzChecks } from "./checks-obz.mjs";
 import { obfExportChecks } from "./checks-obf-export.mjs";
 import { keyboardChecks } from "./checks-keyboard.mjs";
+import { conflictChecks } from "./checks-conflict.mjs";
 import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
@@ -127,6 +128,9 @@ async function main() {
       // The preview checks come last: they change the editor and must not
       // disturb the order of the other checks.
       ...previewChecks(),
+      // The conflict checks drive two tabs and change the state of the
+      // installation, so they run after every other check.
+      ...conflictChecks(),
     ]) {
       try {
         // The details of the editor wait until they are asked for; a check

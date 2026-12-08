@@ -4,7 +4,7 @@
  * replaced without touching the domain (ADR M1-STACK, PLT-03).
  */
 
-import type { AppState } from "./types.js";
+import type { AppState, WriteConflict } from "./types.js";
 
 /** Minimal key-value store, implemented by localStorage and by test doubles. */
 export interface KeyValueStore {
@@ -22,13 +22,40 @@ export interface StorageResult {
   storagePressure?: boolean;
   /** The next step, shown with the reason so the person can continue (LOC-03). */
   nextStep?: string;
+  /** The revision that was written (LOC-03). */
+  revision?: number;
+  /**
+   * The state that was written.
+   *
+   * It can differ from the state the application handed over: independent
+   * records of another tab are merged into it, so that both saves survive
+   * (LOC-03).
+   */
+  state?: AppState;
+  /**
+   * The condition that stopped the write, because the device holds newer
+   * data and both sides changed the same record (LOC-03).
+   */
+  conflict?: WriteConflict;
+}
+
+/** The options of a write (LOC-03). */
+export interface WriteOptions {
+  /**
+   * Writes over newer data of the device.
+   *
+   * Only the decision of the person uses it; a normal write never
+   * overwrites newer data without it.
+   */
+  force?: boolean;
 }
 
 /** Local persistence port. The domain never touches localStorage directly (LOC-01, PRV-02). */
 export interface StoragePort {
   read(): AppState | null;
-  write(state: AppState): StorageResult;
-  clear(): void;
+  write(state: AppState, options?: WriteOptions): StorageResult;
+  /** Empties the installation; the result names a refusal (LOC-03). */
+  clear(): StorageResult;
   /** Data inventory of the local storage: key, data class, purpose (PRV-01). */
   inventory(): StorageEntry[];
   /** Bytes currently used by the app data. */

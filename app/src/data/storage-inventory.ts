@@ -24,6 +24,20 @@ export function inventoryEntries(store: KeyValueStore, keys: StorageKeyNames): S
   return entries.sort((left, right) => left.key.localeCompare(right.key));
 }
 
+/** Removes one key of the store. */
+export function removeKey(store: KeyValueStore, key: string): void {
+  store.remove(key);
+}
+
+/** Removes every key of the store that starts with the prefix. */
+export function removeByPrefix(store: KeyValueStore, prefix: string): void {
+  for (const key of store.keys()) {
+    if (key.startsWith(prefix)) {
+      store.remove(key);
+    }
+  }
+}
+
 /** Bytes currently used by the values the app owns. */
 export function estimateUsageBytes(store: KeyValueStore, keys: StorageKeyNames): number {
   const encoder = new TextEncoder();

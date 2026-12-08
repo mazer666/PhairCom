@@ -32,8 +32,12 @@ export interface WorkspaceDeps {
   selectRoutine(routineId: string | null): void;
   /** The board that is shown; the cell editor works on it. */
   currentBoard(): Board | undefined;
-  /** Empties the local store of the installation, for the reset (PRV-02). */
-  clearStorage(): void;
+  /**
+   * Empties the local store of the installation, for the reset (PRV-02).
+   *
+   * False when the reset was refused, because the device holds newer data.
+   */
+  clearStorage(): boolean;
   /** The state a fresh installation starts with, for the reset (PRV-02). */
   seedState(): AppState;
 }

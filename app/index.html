@@ -67,6 +67,15 @@
         <button type="button" id="restore-cancel" data-i18n="restore.cancel">Abbrechen</button>
       </div>
     </div>
+    <div id="conflict-decision" class="restore-decision" hidden>
+      <p id="conflict-text" class="notice" role="alert"></p>
+      <ul id="conflict-records" class="status-details"></ul>
+      <div class="editor-actions">
+        <button type="button" id="conflict-keep" data-i18n="conflict.keep">Daten auf dem Gerät behalten</button>
+        <button type="button" id="conflict-takeover" data-i18n="conflict.takeover">Mit diesem Stand überschreiben</button>
+        <button type="button" id="conflict-cancel" data-i18n="conflict.cancel">Abbrechen</button>
+      </div>
+    </div>
 
     <main id="workspace-communicate" class="workspace" aria-label="Kommunikationstafel">
       <h2 class="visually-hidden" data-i18n="board.title">Aktive Tafel</h2>

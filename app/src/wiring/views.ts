@@ -17,10 +17,12 @@ import { createSettingsView } from "../ui/settings-view.js";
 import type { SettingsView } from "../ui/settings-view.js";
 import { createUpdateWiring } from "../ui/update-wiring.js";
 import type { UpdateWiring } from "../ui/update-wiring.js";
+import { createWriteConflictView } from "../ui/write-conflict.js";
+import type { WriteConflictView } from "../ui/write-conflict.js";
 import type { WorkspaceDeps } from "../ui/workspace-deps.js";
 import type { AppContext } from "./app-context.js";
 import type { AppLinks } from "./app-links.js";
-import { notify, persist, workspaceDeps } from "./app-actions.js";
+import { decideConflict, notify, persist, workspaceDeps } from "./app-actions.js";
 import { noticeText } from "./notices.js";
 import { createHelp } from "./help.js";
 import type { HelpPanel } from "./help.js";
@@ -38,6 +40,8 @@ export interface AppViews {
   settings: SettingsView;
   /** The update path of the profile. */
   updatePath: UpdateWiring;
+  /** The decision bar of a write conflict (LOC-03). */
+  conflict: WriteConflictView;
   /** The help area of the page. */
   help: HelpPanel;
 }
@@ -58,6 +62,11 @@ export function createViews(context: AppContext, links: AppLinks): AppViews {
   createObzImportView(deps);
   const settings = createSettings(context, links, deps, prepare, files);
   const updatePath = createUpdatePath(context);
+  const conflict = createWriteConflictView({
+    conflict: () => context.conflict,
+    locale: () => context.state.preferences.locale,
+    decide: (decision) => decideConflict(context, links, decision),
+  });
 
   return {
     board,
@@ -65,6 +74,7 @@ export function createViews(context: AppContext, links: AppLinks): AppViews {
     files,
     settings,
     updatePath,
+    conflict,
     help: createHelp(context),
   };
 }
@@ -120,6 +130,7 @@ function createUpdatePath(context: AppContext): UpdateWiring {
     notify: (message) => notify(context, message),
     confirm: (question) => window.confirm(question),
     reload: () => window.location.reload(),
+    locale: () => context.state.preferences.locale,
     onStatus: (status) => {
       if (status.state === "current") {
         context.statusLine.remove("update-notice");

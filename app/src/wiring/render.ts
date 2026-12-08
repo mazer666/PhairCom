@@ -43,4 +43,5 @@ export function render(context: AppContext, views: AppViews): void {
   views.files.draw();
   views.settings.draw();
   views.updatePath.view.draw();
+  views.conflict.draw();
 }

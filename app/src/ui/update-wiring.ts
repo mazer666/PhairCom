@@ -29,6 +29,8 @@ export interface UpdateWiringOptions {
   reload(): void;
   /** Reports the state of the update path, so the status line can show it. */
   onStatus(status: UpdateStatus): void;
+  /** The language of the interface (LAN-01). */
+  locale(): string;
 }
 
 /** The wiring of the update path. */
@@ -46,6 +48,7 @@ export function createUpdateWiring(options: UpdateWiringOptions): UpdateWiring {
     notify: options.notify,
     confirm: options.confirm,
     reload: options.reload,
+    locale: options.locale,
   });
   const view = createUpdateView({
     facts: () => updateFacts(options.storage.storedVersion()),

@@ -23,6 +23,9 @@
 export { DEFAULT_PREFERENCES } from "./storage-preferences.js";
 export { isQuotaError } from "./storage-quota.js";
 export { LocalStateStorage } from "./storage-adapter.js";
+export { mergeStates } from "./storage-merge.js";
+export type { MergeInput, MergeOutcome } from "./storage-merge.js";
+export { compareRevisions, isNewerRevision, nextRevision } from "./storage-revision.js";
 export type {
   ClearOptions,
   LocalStateStorageOptions,

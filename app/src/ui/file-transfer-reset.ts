@@ -9,6 +9,7 @@
 
 import { planReset } from "./reset.js";
 import { createReporter } from "./file-transfer-notice.js";
+import { text } from "./texts.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 /** What the application can call about the reset. */
@@ -37,7 +38,11 @@ export function createResetActions(deps: WorkspaceDeps): ResetActions {
       report("Es wurde nichts verändert.");
       return;
     }
-    deps.clearStorage();
+    if (!deps.clearStorage()) {
+      // The device holds newer data: a reset would throw it away (LOC-03).
+      report(text("conflict.resetRefused", deps.state().preferences.locale));
+      return;
+    }
     deps.update({ ...deps.seedState(), preferences: plan.defaults });
     report("Die Installation wurde zurückgesetzt. Exportierte Dateien bleiben erhalten.");
   }

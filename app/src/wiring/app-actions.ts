@@ -6,18 +6,41 @@
  * show a notice, protect the editor) stay in one place (LOC-03, GEN-02).
  */
 
+import type { StorageResult } from "../core/ports.js";
 import type { AppState, Board } from "../core/types.js";
 import { canEdit } from "../ui/access-policy.js";
 import type { EditorAction } from "../ui/access-policy.js";
 import { currentBoard } from "../ui/board-navigation.js";
+import { conflictOutcomeText } from "../ui/conflict-preview.js";
+import type { ConflictDecision } from "../ui/conflict-preview.js";
+import { text } from "../ui/texts.js";
 import type { WorkspaceDeps } from "../ui/workspace-deps.js";
 import type { AppContext } from "./app-context.js";
 import type { AppLinks } from "./app-links.js";
 import { noticeText } from "./notices.js";
 
-/** Writes the state and shows a visible notice when the write failed (LOC-03). */
-export function persist(context: AppContext): void {
+/**
+ * Writes the state and shows a visible notice when the write failed (LOC-03).
+ *
+ * A write over newer data of the device is refused. The state of the
+ * application stays as it is, so that the open draft of the editor is not
+ * lost, and the conflict waits for the decision of the person.
+ */
+export function persist(context: AppContext): StorageResult {
   const result = context.storage.write(context.state);
+  if (result.state !== undefined) {
+    // Independent records of another tab were merged into the state.
+    context.state = result.state;
+  }
+  if (result.conflict !== undefined) {
+    context.conflict = result.conflict;
+    context.statusLine.update({
+      id: "storage-notice",
+      text: text("conflict.notice", context.state.preferences.locale),
+      level: "warn",
+    });
+    return result;
+  }
   if (!result.ok) {
     const reason = result.reason ?? "Speichern nicht möglich. Die letzte gespeicherte Tafel bleibt verfügbar.";
     context.statusLine.update({
@@ -26,6 +49,40 @@ export function persist(context: AppContext): void {
       level: "warn",
     });
   }
+  return result;
+}
+
+/**
+ * Carries out the decision of the person about a write conflict (LOC-03).
+ *
+ * "keep-device" and "cancel" change nothing: the open draft stays in the
+ * editor. "take-over" writes the state of this tab over the newer data of
+ * the device, which the person asked for explicitly.
+ */
+export function decideConflict(context: AppContext, links: AppLinks, decision: ConflictDecision): void {
+  context.conflict = null;
+  const locale = context.state.preferences.locale;
+  if (decision === "take-over") {
+    const result = context.storage.write(context.state, { force: true });
+    if (result.state !== undefined) {
+      context.state = result.state;
+    }
+    if (!result.ok) {
+      context.statusLine.update({
+        id: "storage-notice",
+        text: noticeText(result.reason ?? "Es wurde nichts gespeichert.", result.nextStep),
+        level: "warn",
+      });
+      links.render();
+      return;
+    }
+  }
+  context.statusLine.update({
+    id: "storage-notice",
+    text: conflictOutcomeText(decision, locale),
+    level: "info",
+  });
+  links.render();
 }
 
 /** Takes over a new state, writes it and draws the page again (COM-02). */
@@ -75,7 +132,7 @@ export function workspaceDeps(context: AppContext, links: AppLinks): WorkspaceDe
       context.selectedRoutineId = routineId;
     },
     currentBoard: () => boardOfNavigation(context),
-    clearStorage: () => context.storage.clear(),
+    clearStorage: () => context.storage.clear().ok,
     seedState: () => context.seedState(),
   };
 }

@@ -7,6 +7,7 @@
  * never reaches the interface.
  */
 
+import type { KeyValueStore } from "../core/ports.js";
 import { LOCALES, THEMES } from "../core/types.js";
 import type { Preferences } from "../core/types.js";
 
@@ -21,6 +22,32 @@ export const DEFAULT_PREFERENCES: Preferences = {
 /** True when the value is a plain object with named fields. */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Reads the settings of the store.
+ *
+ * Broken values fall back to the defaults and are reported, so that the
+ * interface can name the condition (LOC-03).
+ */
+export function readPreferences(
+  store: KeyValueStore,
+  settingsKey: string,
+): { preferences: Preferences; invalid: boolean } {
+  const raw = store.get(settingsKey);
+  if (raw === null) {
+    return { preferences: DEFAULT_PREFERENCES, invalid: false };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    parsed = null;
+  }
+  if (!isPreferences(parsed)) {
+    return { preferences: DEFAULT_PREFERENCES, invalid: true };
+  }
+  return { preferences: parsed, invalid: false };
 }
 
 /** True when the value is a complete set of settings. */

@@ -3,8 +3,7 @@
  *
  * The envelope carries boards, routines, packs and settings. It never carries
  * a live utterance (the sentence bar) and never a speech history: both are
- * session data and do not belong to the file format. A file with such fields
- * is rejected instead of being silently accepted.
+ * session data and do not belong to the file format. Such a file is refused.
  *
  * Every function of this module is pure. The caller decides when a result is
  * written to the local store or to a file. User visible text is German.
@@ -18,11 +17,7 @@ export const BACKUP_SCOPES: readonly BackupScope[] = ["board", "routine", "full"
 /** Fields that never belong into a backup file. */
 const FORBIDDEN_FIELDS = ["utterance", "utterances", "liveUtterance", "history", "speechHistory"];
 /** Minimum an item needs to take part in a restore. */
-interface Restorable {
-  id: string;
-  title?: string;
-  revision?: number;
-}
+interface Restorable { id: string; title?: string; revision?: number; }
 
 export interface BackupItems {
   boards: Board[];
@@ -239,6 +234,9 @@ export function restoreBackup(
     routines: applyItems(currentState.routines, candidate.items.routines, options, report, "routine"),
     packs: applyItems(currentState.packs, candidate.items.packs, options, report, "pack"),
     preferences: applySettings(currentState.preferences, candidate.items.settings, options, report),
+    // The revision travels with the state, so that the write of a restore is
+    // checked against the device like every other write (LOC-03).
+    revision: currentState.revision,
   };
   return { ok: true, state, report };
 }

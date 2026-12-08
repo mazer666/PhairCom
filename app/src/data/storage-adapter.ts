@@ -10,24 +10,26 @@
  * main key is replaced. An interruption leaves the previous valid board
  * startable and never stores a partial state as valid.
  *
+ * Revision check (LOC-03): the write carries the revision the application
+ * believes it is writing. Before the write the revision of the device is
+ * compared with it. Independent records are merged, so that both saves
+ * survive; a record that both sides changed differently is never overwritten
+ * silently, the write is refused and the person decides.
+ *
  * The payload carries the version of the data. A payload of a newer version
- * is never read and never overwritten; the condition is named and the person
- * decides (REL-07).
+ * is never read and never overwritten (REL-07).
  *
  * User visible messages are German (default locale de-AT).
  */
 
-import type { KeyValueStore, StorageEntry, StoragePort, StorageResult } from "../core/ports.js";
+import type { KeyValueStore, StorageEntry, StoragePort, StorageResult, WriteOptions } from "../core/ports.js";
 import type { AppState, Preferences } from "../core/types.js";
 import { storageKeyNames, type StorageKeyNames } from "./inventory.js";
-import { estimateUsageBytes, inventoryEntries } from "./storage-inventory.js";
+import { estimateUsageBytes, inventoryEntries, removeByPrefix, removeKey } from "./storage-inventory.js";
 import {
   NEXT_STEP_NEWER_STATE,
-  NEXT_STEP_STORAGE,
   REASON_INVALID_STATE,
   REASON_NEWER_STATE,
-  REASON_STORAGE_FULL,
-  REASON_WRITE_FAILED,
 } from "./storage-messages.js";
 import type {
   ClearOptions,
@@ -36,15 +38,18 @@ import type {
   StorageNotice,
   StorageNoticeCode,
 } from "./storage-notices.js";
-import { DEFAULT_PREFERENCES, isPreferences } from "./storage-preferences.js";
-import { isQuotaError } from "./storage-quota.js";
+import { isPreferences, readPreferences } from "./storage-preferences.js";
 import {
   failureNotice,
+  failureResult,
+  noticeSink,
   readRecoveredState,
   reportInterruptedWrite,
-  type NoticeSink,
 } from "./storage-recovery.js";
 import { buildStatePayload, hasStateShape, parseStatePayload, payloadVersion } from "./state-payload.js";
+import type { StatePayload } from "./state-payload.js";
+import { decideWrite } from "./storage-decision.js";
+import { guardNewerSchema, readStoredState, staleWriteResult } from "./storage-guard.js";
 import { writeStatePhases } from "./storage-write.js";
 
 /**
@@ -55,6 +60,17 @@ export class LocalStateStorage implements StoragePort {
   private readonly store: KeyValueStore;
   private readonly keys: StorageKeyNames;
   private readonly onNotice: (notice: StorageNotice) => void;
+  /** The state the application read; the base of a merge (LOC-03). */
+  private base: AppState | null = null;
+  /** The revision the application believes it is writing (LOC-03). */
+  private revision = 0;
+  /**
+   * True when the adapter has read the store.
+   *
+   * Only an installation that has read the state knows which revision it is
+   * writing; only then can a newer revision of the device be recognised.
+   */
+  private known = false;
 
   constructor(store: KeyValueStore, options: LocalStateStorageOptions = {}) {
     this.store = store;
@@ -64,94 +80,135 @@ export class LocalStateStorage implements StoragePort {
 
   /** Reads the stored state. Side effect: none; a visible condition is reported through the notice callback. */
   read(): AppState | null {
-    reportInterruptedWrite(this.store, this.keys, this.sink());
+    reportInterruptedWrite(this.store, this.keys, noticeSink(this.onNotice));
+    this.known = true;
     const raw = this.store.get(this.keys.state);
     if (raw === null) {
+      this.remember(null);
       return null;
     }
     const outcome = parseStatePayload(raw);
     if (outcome.kind === "ok") {
-      return this.stateFromPayload(outcome.payload.boards, outcome.payload.routines, outcome.payload.packs);
+      return this.remember(outcome.payload);
     }
     if (outcome.kind === "newer") {
       this.notify("newer-state", REASON_NEWER_STATE, NEXT_STEP_NEWER_STATE);
+      this.remember(null);
       return null;
     }
-    return readRecoveredState(this.store, this.keys, () => this.readSettings(), this.sink());
+    const recovered = readRecoveredState(
+      this.store,
+      this.keys,
+      () => this.readSettings(),
+      noticeSink(this.onNotice),
+    );
+    this.base = recovered;
+    this.revision = recovered?.revision ?? 0;
+    return recovered;
   }
 
-  /** Stores the state. Side effect: writes to the local store, see the write protocol above. */
-  write(state: AppState): StorageResult {
-    if (!hasStateShape(state)) {
+  /**
+   * Stores the state. Side effect: writes to the local store, see the write
+   * protocol above.
+   *
+   * A write over data of a newer version is refused, and a write over newer
+   * data of the same version is merged or refused with a conflict
+   * (LOC-03, REL-07).
+   */
+  write(state: AppState, options: WriteOptions = {}): StorageResult {
+    if (!hasStateShape(state) || !isPreferences(state.preferences)) {
       return { ok: false, reason: REASON_INVALID_STATE };
     }
-    if (!isPreferences(state.preferences)) {
-      return { ok: false, reason: REASON_INVALID_STATE };
+    const guard = guardNewerSchema(this.store, this.keys);
+    if (guard !== null) {
+      return guard;
+    }
+    const stored = readStoredState(this.store, this.keys, () => this.readSettings());
+    const decision = decideWrite({
+      base: this.base,
+      own: state,
+      ownRevision: this.ownRevision(state),
+      stored,
+      check: this.known,
+      force: options.force === true,
+    });
+    if (decision.kind === "refuse") {
+      return decision.result;
     }
     try {
-      writeStatePhases(this.store, this.keys, buildStatePayload(state), state.preferences);
-      return { ok: true };
+      return this.writeState(decision.state, decision.revision);
     } catch (error) {
       this.discardPendingWrite();
       return this.failureResult(error);
     }
   }
 
-  /** Removes the user data and keeps the settings. Side effect: deletes keys. A
-   * local backup copy holds user data too and goes unless keepBackups is set. */
-  clear(options: ClearOptions = {}): void {
-    this.remove(this.keys.state);
-    this.remove(this.keys.snapshot);
-    this.remove(this.keys.pending);
-    this.removeByPrefix(this.keys.sessionPrefix);
-    this.removeByPrefix(this.keys.cachePrefix);
-    if (options.keepBackups !== true) {
-      this.removeByPrefix(this.keys.backupPrefix);
+  /**
+   * The revision the application believes it is writing (LOC-03).
+   *
+   * The state carries the revision it was read with, and the adapter keeps
+   * the revision of its last write. The larger of the two is the truth, so
+   * that a state without a revision does not look older than it is.
+   */
+  private ownRevision(state: AppState): number {
+    return Math.max(this.revision, state.revision ?? 0);
+  }
+
+  /**
+   * Removes the user data and keeps the settings. Side effect: deletes keys. A
+   * local backup copy holds user data too and goes unless keepBackups is set.
+   *
+   * The removal is refused when the device holds newer data of the same
+   * version, so that a second tab does not lose its work (LOC-03).
+   */
+  clear(options: ClearOptions = {}): StorageResult {
+    const stored = readStoredState(this.store, this.keys, () => this.readSettings());
+    if (stored !== null && stored.revision > this.revision) {
+      return staleWriteResult(this.revision, stored.revision, []);
     }
+    removeKey(this.store, this.keys.state);
+    removeKey(this.store, this.keys.snapshot);
+    removeKey(this.store, this.keys.pending);
+    removeByPrefix(this.store, this.keys.sessionPrefix);
+    removeByPrefix(this.store, this.keys.cachePrefix);
+    if (options.keepBackups !== true) {
+      removeByPrefix(this.store, this.keys.backupPrefix);
+    }
+    this.remember(null);
+    this.known = true;
+    return { ok: true };
   }
 
   /** Removes user data and settings (PRV-02). Side effect: deletes keys; nothing is re-created. */
-  reset(options: ResetOptions = {}): void {
-    this.clear();
-    if (options.keepSettings !== true) {
-      this.remove(this.keys.settings);
+  reset(options: ResetOptions = {}): StorageResult {
+    const result = this.clear();
+    if (!result.ok) {
+      return result;
     }
+    if (options.keepSettings !== true) {
+      removeKey(this.store, this.keys.settings);
+    }
+    return { ok: true };
   }
 
   /** Lists the stored keys of the app with data class, purpose and retention. */
-  inventory(): StorageEntry[] {
-    return inventoryEntries(this.store, this.keys);
-  }
+  inventory(): StorageEntry[] { return inventoryEntries(this.store, this.keys); }
 
   /** Bytes currently used by the values the app owns. */
-  estimateUsage(): number {
-    return estimateUsageBytes(this.store, this.keys);
-  }
+  estimateUsage(): number { return estimateUsageBytes(this.store, this.keys); }
 
   /** Reads the settings, falling back to the safe defaults. */
   readSettings(): Preferences {
-    const raw = this.store.get(this.keys.settings);
-    if (raw === null) {
-      return DEFAULT_PREFERENCES;
-    }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      parsed = null;
-    }
-    if (!isPreferences(parsed)) {
+    const found = readPreferences(this.store, this.keys.settings);
+    if (found.invalid) {
       this.notify("invalid-settings", "Die gespeicherten Einstellungen sind unlesbar. Es gelten die Standardwerte.");
-      return DEFAULT_PREFERENCES;
     }
-    return parsed;
+    return found.preferences;
   }
 
   /**
    * The version of the stored data, or null when nothing is stored.
-   *
-   * A payload of a newer version reports its own version, so the interface
-   * can name it (REL-07).
+   * A payload of a newer version reports its own version (REL-07).
    */
   storedVersion(): number | null {
     return payloadVersion(this.store.get(this.keys.state));
@@ -160,8 +217,7 @@ export class LocalStateStorage implements StoragePort {
   /**
    * The stored payload as it is, without reading it.
    *
-   * The raw data is the way out of a repair: a payload of a newer version
-   * can be written to a file, although this version cannot read it (REL-07).
+   * The raw data is the way out of a repair (REL-07).
    */
   rawState(): string | null {
     return this.store.get(this.keys.state);
@@ -169,50 +225,75 @@ export class LocalStateStorage implements StoragePort {
 
   /** Removes the write buffer of an interrupted write. Side effect: deletes one key. */
   discardPendingWrite(): void {
-    this.remove(this.keys.pending);
+    removeKey(this.store, this.keys.pending);
   }
 
-  /** The state of the app with the settings that are stored beside it. */
-  private stateFromPayload(
-    boards: AppState["boards"],
-    routines: AppState["routines"],
-    packs: AppState["packs"],
-  ): AppState {
-    return { boards, routines, packs, preferences: this.readSettings() };
+  /**
+   * True when the installation has nothing stored yet.
+   *
+   * The application starts with the pilot boards in that case, and both
+   * tabs start from the same content (LOC-03).
+   */
+  isEmpty(): boolean {
+    return this.store.get(this.keys.state) === null;
+  }
+
+  /**
+   * Takes the state as the base of the merge.
+   *
+   * The application uses it when the store was empty: the pilot boards it
+   * starts with are then the content both tabs share, so that a change of
+   * one tab does not overwrite the change of the other one (LOC-03).
+   */
+  setBase(state: AppState): void {
+    this.base = state;
+    this.revision = state.revision ?? 0;
+    this.known = true;
+  }
+
+  /**
+   * Writes the state and remembers the revision that was written.
+   *
+   * The base of the next merge is the state that was written, so that a
+   * second tab is compared with the truth of the device (LOC-03).
+   */
+  private writeState(state: AppState, revision: number): StorageResult {
+    const payload = buildStatePayload(state, revision);
+    writeStatePhases(this.store, this.keys, payload, state.preferences);
+    const written: AppState = { ...state, revision };
+    this.base = written;
+    this.revision = revision;
+    this.known = true;
+    return { ok: true, revision, state: written };
+  }
+
+  /** Keeps the state that was read as the base of the next merge. */
+  private remember(payload: StatePayload | null): AppState | null {
+    if (payload === null) {
+      this.base = null;
+      this.revision = 0;
+      return null;
+    }
+    const state: AppState = {
+      boards: payload.boards,
+      routines: payload.routines,
+      packs: payload.packs,
+      preferences: this.readSettings(),
+      revision: payload.revision,
+    };
+    this.base = state;
+    this.revision = payload.revision;
+    return state;
   }
 
   private failureResult(error: unknown): StorageResult {
-    const quota = isQuotaError(error);
-    const reason = quota ? REASON_STORAGE_FULL : REASON_WRITE_FAILED;
-    this.onNotice(failureNotice(quota, reason, NEXT_STEP_STORAGE));
-    return {
-      ok: false,
-      reason,
-      nextStep: NEXT_STEP_STORAGE,
-      storagePressure: quota ? true : undefined,
-    };
-  }
-
-  /** The sink that names a condition without the next step of the adapter. */
-  private sink(): NoticeSink {
-    return (code: StorageNoticeCode, message: string, nextStep?: string): void => {
-      this.notify(code, message, nextStep);
-    };
+    const result = failureResult(error);
+    this.onNotice(failureNotice(result.storagePressure === true, result.reason ?? "", result.nextStep ?? ""));
+    return result;
   }
 
   private notify(code: StorageNoticeCode, message: string, nextStep?: string): void {
     this.onNotice({ code, message, nextStep });
   }
 
-  private remove(key: string): void {
-    this.store.remove(key);
-  }
-
-  private removeByPrefix(prefix: string): void {
-    for (const key of this.store.keys()) {
-      if (key.startsWith(prefix)) {
-        this.store.remove(key);
-      }
-    }
-  }
 }
