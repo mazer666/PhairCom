@@ -130,6 +130,10 @@ jobs:
           WRANGLER_COMMAND: wrangler
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: sh deploy/cloudflare-preview/verified-demo-build.sh deploy
+      - name: Install the dependencies of the browser check
+        run: cd app && npm ci --no-audit --no-fund
+      - name: Install the browser of the browser check
+        run: cd app && npx playwright install --with-deps chromium
       - name: Check the published page anonymously
         env:
           DEMO_COMMIT: ${{ github.sha }}
