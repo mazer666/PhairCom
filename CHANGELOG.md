@@ -20,4 +20,11 @@
 - The decisions that belong to the owner are collected in one list with what they block and where the preparation lies.
 - The application writes a board as an OBF file and as an OBZ package: the notice names the file and every field that the format cannot carry.
 - Every module of the application is below 300 lines and every function below 40 lines; the public API stayed the same.
+- The publication of the public demo is a reviewed gate: every check runs without a credential, the bundle that passed the checks is published and proven by its checksum and its commit, and the published page is checked anonymously afterwards.
+- Two tabs of the same profile no longer lose changes silently: every write checks the revision of the device, independent records of two tabs are merged, and a conflict offers a clear choice while the open draft stays.
+- The offline update knows its version: the service worker asks the server first, keeps the last usable release when a release is incomplete, and the settings name the release in use.
+- Every file that comes in is checked against the budget of its path before it is read, a read can be stopped, and the board stays usable while it runs.
+- The skip link keeps the route and moves the focus into the main content of that route, a closed panel gives the focus back, and the accessible name of a cell always carries the visible text.
+- The speech is only spoken with a voice that was explicitly chosen, that is local and that speaks the language of the utterance; without one the text stays and the reason is named.
+- The core pictograms reach at least 3:1 against the surface they stand on in every design, in the active and the focused tile and in the forced colours mode.
 - No app release.
