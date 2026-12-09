@@ -16,6 +16,8 @@ export interface UpdateFacts {
   storedVersion: number | null;
   /** True when a newer shell waits in the service worker. */
   waitingWorker: boolean;
+  /** The revision of the shell that is running, or null when it names none. */
+  runningRevision: string | null;
 }
 
 /** The state of the update path, with its visible texts. */
@@ -28,4 +30,6 @@ export interface UpdateStatus {
   notice: string | null;
   /** The next step of the condition, or null when there is none. */
   nextStep: string | null;
+  /** The revision of the shell in use, or null when it names none. */
+  revision: string | null;
 }

@@ -9,8 +9,13 @@
 import { offlineState, registerOfflineSupport } from "../ui/offline.js";
 import type { OfflineStatus, RegistrationLike, ServiceWorkerLike, ShellEntry } from "../ui/offline.js";
 
-/** Name of the shell cache of the service worker (public/sw.js). */
-export const SHELL_CACHE_NAME = "phaircom-shell-v1";
+/**
+ * Name of the shell cache of the service worker (public/sw.js).
+ *
+ * The name carries the version of the cache layout, not the revision of a
+ * build: the revision of the shell in the cache is an entry of the cache.
+ */
+export const SHELL_CACHE_NAME = "phaircom-shell-v2";
 
 /** The part of the browser the preparation needs. */
 interface ServiceWorkerContainerLike {

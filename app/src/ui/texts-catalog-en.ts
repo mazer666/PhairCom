@@ -185,6 +185,8 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "update.apply": "Take the new version",
   "update.export": "Secure the raw data",
   "update.reset": "Reset and load again",
+  "update.revision": "Version in use: {revision}",
+  "update.revisionUnknown": "The version of this page is not known.",
   "tooltip.protect": "The editor is protected from accidental changes.",
   "preview.title": "Preview of the change",
   "preview.none": "No change is planned.",

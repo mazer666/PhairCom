@@ -188,6 +188,8 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "update.apply": "Neue Version übernehmen",
   "update.export": "Rohdaten sichern",
   "update.reset": "Zurücksetzen und neu laden",
+  "update.revision": "Verwendete Version: {revision}",
+  "update.revisionUnknown": "Die Version dieser Seite ist nicht bekannt.",
   "tooltip.protect": "Schützt den Editor vor versehentlichen Änderungen.",
   "preview.title": "Vorschau der Änderung",
   "preview.none": "Es ist keine Änderung vorgesehen.",

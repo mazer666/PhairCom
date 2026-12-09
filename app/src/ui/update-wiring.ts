@@ -8,7 +8,7 @@
  * Plain DOM work: no network, no runtime dependency.
  */
 
-import { updateFacts } from "../adapters/update.js";
+import { runningRevision, updateFacts } from "../adapters/update.js";
 import { STATE_SCHEMA_VERSION } from "../data/schema.js";
 import type { LocalStateStorage } from "../data/storage.js";
 import { createUpdateActions } from "./update-actions.js";
@@ -57,8 +57,10 @@ export function createUpdateWiring(options: UpdateWiringOptions): UpdateWiring {
         shellVersion: STATE_SCHEMA_VERSION,
         storedVersion: options.storage.storedVersion(),
         waitingWorker: false,
+        runningRevision: runningRevision(),
       }),
     onStatus: options.onStatus,
+    locale: options.locale,
     applyUpdate: actions.applyUpdate,
     exportRawData: actions.exportRawData,
     repair: actions.repair,

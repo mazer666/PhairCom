@@ -5,10 +5,12 @@
  * service worker, and the way to take it over. The rules live in
  * `ui/update-rules.ts`, so the decision is testable without a browser.
  *
- * No network, no storage, no runtime dependency.
+ * No network, no storage, no runtime dependency. The facts come from the
+ * browser, the rules live in "ui/update-rules.ts".
  */
 
 import { STATE_SCHEMA_VERSION } from "../data/schema.js";
+import { REVISION_META_NAME } from "../ui/shell-revision.js";
 import type { UpdateFacts } from "../ui/update-types.js";
 
 /** The part of the browser API the adapter needs. */
@@ -56,11 +58,25 @@ export async function applyWaitingWorker(): Promise<boolean> {
   return true;
 }
 
+/**
+ * The revision of the shell that is running (REL-07).
+ *
+ * The revision is read from the document that is running, so the page names
+ * the release that is really in use and never the one that was requested.
+ * A document without the marker names no release.
+ */
+export function runningRevision(): string | null {
+  const marker = document.querySelector('meta[name="' + REVISION_META_NAME + '"]');
+  const value = (marker?.getAttribute("content") ?? "").trim();
+  return value.length > 0 ? value : null;
+}
+
 /** The facts of the update path, as the browser reports them. */
 export async function updateFacts(storedVersion: number | null): Promise<UpdateFacts> {
   return {
     shellVersion: STATE_SCHEMA_VERSION,
     storedVersion,
     waitingWorker: await waitingWorkerAvailable(),
+    runningRevision: runningRevision(),
   };
 }

@@ -166,6 +166,8 @@ export const TEXT_KEYS = [
   "update.apply",
   "update.export",
   "update.reset",
+  "update.revision",
+  "update.revisionUnknown",
   // The change preview (EDU-01): what changes, what stays and the next step.
   "preview.title", "preview.none", "preview.unchanged", "preview.next", "preview.undo",
   "preview.field", "preview.change.text", "preview.change.symbol", "preview.change.hide",

@@ -51,6 +51,7 @@ export function updateStatus(facts: UpdateFacts): UpdateStatus {
       level: "warn",
       notice: UPDATE_TEXTS["repair-needed"],
       nextStep: UPDATE_NEXT_STEPS["repair-needed"],
+      revision: facts.runningRevision,
     };
   }
   if (facts.waitingWorker) {
@@ -59,7 +60,14 @@ export function updateStatus(facts: UpdateFacts): UpdateStatus {
       level: "info",
       notice: UPDATE_TEXTS["update-available"],
       nextStep: UPDATE_NEXT_STEPS["update-available"],
+      revision: facts.runningRevision,
     };
   }
-  return { state: "current", level: null, notice: null, nextStep: null };
+  return {
+    state: "current",
+    level: null,
+    notice: null,
+    nextStep: null,
+    revision: facts.runningRevision,
+  };
 }

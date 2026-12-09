@@ -32,6 +32,7 @@ import { failureChecks } from "./checks-failures.mjs";
 import { templateChecks } from "./checks-templates.mjs";
 import { layoutChecks } from "./checks-layout.mjs";
 import { updateChecks } from "./checks-update.mjs";
+import { releaseChecks } from "./checks-release-update.mjs";
 import { quietChecks } from "./checks-quiet.mjs";
 import { exchangeChecks } from "./checks-exchange.mjs";
 import { obzChecks } from "./checks-obz.mjs";
@@ -122,6 +123,7 @@ async function main() {
       ...templateChecks(),
       ...layoutChecks(),
       ...updateChecks(),
+      ...releaseChecks(),
       ...quietChecks(),
       ...exchangeChecks(),
       ...obzChecks(),
