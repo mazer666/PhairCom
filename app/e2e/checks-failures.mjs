@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { setChecked } from "./checks-support.mjs";
 
 /** Makes the local storage refuse every write, as a full device does. */
-async function fillStorage(page) {
+export async function fillStorage(page) {
   await page.evaluate(() => {
     window.__phaircomFull = true;
     const original = Storage.prototype.setItem;
@@ -25,7 +25,7 @@ async function fillStorage(page) {
 }
 
 /** Lets the local storage write again. */
-async function freeStorage(page) {
+export async function freeStorage(page) {
   await page.evaluate(() => {
     window.__phaircomFull = false;
   });

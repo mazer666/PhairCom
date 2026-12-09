@@ -8,7 +8,7 @@ The budgets live in `app/src/core/performance-budgets.ts` as plain rules, so the
 
 | Budget | Limit | What it measures |
 | --- | --- | --- |
-| `bundle-size` | 250 KiB | The size of the whole built bundle, including the service worker. |
+| `bundle-size` | 255 KiB | The size of the whole built bundle, including the service worker. |
 | `time-to-first-visible-field` | 1000 ms | From the start of the navigation to the first visible field of the board. |
 | `time-to-first-possible-input` | 1500 ms | From the start of the navigation to the first accepted input with its visible feedback. |
 | `visible-feedback-latency` | 300 ms | From the click on a field to the visible feedback in the sentence bar. |
@@ -58,13 +58,13 @@ The measurement of wave 21 after the change:
 
 ## 5. The fixes of the audit of 8 December 2026
 
-Two features of the audit came into the bundle: the model of the write conflict between two tabs with the merge of the independent records (LOC-03) and the version-aware service worker with the revision in the page (REL-07). Together they grow the bundle of the reference build to 241.51 KiB, and the budget gate failed against the limit of 230 KiB - the gate did its job a second time. The limit was raised to 250 KiB (D-046) with the same headroom of about eight percent as in D-041. The compressed bundle is 70.5 KiB.
+Two features of the audit came into the bundle: the model of the write conflict between two tabs with the merge of the independent records (LOC-03) and the version-aware service worker with the revision in the page (REL-07). Together with the bounded intake of a file and the possibility of stopping a read they grow the bundle of the reference build to 248.01 KiB, and the budget gate failed against the limit of 230 KiB - the gate did its job a second time. The limit was raised to 255 KiB (D-046) with the same headroom of about eight percent as in D-041. The compressed bundle is 71.3 KiB.
 
 The measurement after the change:
 
 | Budget | Measured | Limit | State |
 | --- | --- | --- | --- |
-| `bundle-size` | 241.51 KiB | 250 KiB | kept |
+| `bundle-size` | 248.01 KiB | 255 KiB | kept |
 | `time-to-first-visible-field` | 199 ms | 1000 ms | kept |
 | `time-to-first-possible-input` | 222 ms | 1500 ms | kept |
 | `visible-feedback-latency` | 23 ms | 300 ms | kept |

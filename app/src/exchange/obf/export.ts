@@ -17,6 +17,7 @@ import { buildExportReport } from "./export-report.js";
 import type { UnsupportedFieldReport } from "./report.js";
 import { pictureOfArtwork } from "./pictures.js";
 import { METADATA_NAME } from "./profile.js";
+import { ZIP_LIMITS } from "./zip.js";
 import { boardToDocument, documentNameOf, packageBoards, symbolFileName } from "./write.js";
 import type { ObfWriteOptions } from "./write.js";
 
@@ -28,7 +29,7 @@ export interface ObfExportOptions extends ObfWriteOptions {
 
 /** The file the writer produced. */
 export interface ObfExportFile {
-  /** The bytes of the file. */
+  /** The bytes of the file; empty when the file is over the limit. */
   bytes: Uint8Array;
   /** The name of the file. */
   fileName: string;
@@ -36,6 +37,32 @@ export interface ObfExportFile {
   report: UnsupportedFieldReport;
   /** The ids of the boards that are in the file. */
   boardIds: string[];
+  /**
+   * True when the container is bigger than the limits of the reader.
+   *
+   * Then no file is written: a file that the application cannot read back
+   * has no use (INT-02, INT-03).
+   */
+  overLimit: boolean;
+}
+
+/** The total size of the entries of a container, in bytes. */
+function totalBytes(entries: readonly ContainerEntry[]): number {
+  return entries.reduce((sum, entry) => sum + entry.data.byteLength, 0);
+}
+
+/**
+ * True when the container stays inside the limits of the reader.
+ *
+ * The limits of the reader are not weakened; a file that the application
+ * writes keeps the number of entries and the total size that the reader
+ * accepts (INT-02, INT-03).
+ */
+function withinLimits(entries: readonly ContainerEntry[]): boolean {
+  return (
+    entries.length <= ZIP_LIMITS.maxEntries &&
+    totalBytes(entries) <= ZIP_LIMITS.maxTotalBytes
+  );
 }
 
 /** The day of the file name. */
@@ -126,11 +153,16 @@ export function writeObfFile(board: Board, options: ObfExportOptions = {}): ObfE
     packageIds: new Set([board.id]),
     missingPictures: pictures.missing,
   });
+  const fileName = obfFileName(board, options.now ?? new Date());
+  if (!withinLimits(entries)) {
+    return { bytes: new Uint8Array(0), fileName, report, boardIds: [board.id], overLimit: true };
+  }
   return {
     bytes: containerBytes(entries),
-    fileName: obfFileName(board, options.now ?? new Date()),
+    fileName,
     report,
     boardIds: [board.id],
+    overLimit: false,
   };
 }
 
@@ -165,11 +197,22 @@ export function writeObzFile(
     packageIds: new Set(packageBoardsList.map((entry) => entry.id)),
     missingPictures: pictures.missing,
   });
+  const fileName = obzFileName(board, options.now ?? new Date());
+  if (!withinLimits(entries)) {
+    return {
+      bytes: new Uint8Array(0),
+      fileName,
+      report,
+      boardIds: packageBoardsList.map((entry) => entry.id),
+      overLimit: true,
+    };
+  }
   return {
     bytes: containerBytes(entries),
-    fileName: obzFileName(board, options.now ?? new Date()),
+    fileName,
     report,
     boardIds: packageBoardsList.map((entry) => entry.id),
+    overLimit: false,
   };
 }
 

@@ -77,6 +77,10 @@ export function exportObfFile(deps: ObfExportDeps): string {
     return "";
   }
   const file = writeObfFile(board);
+  if (file.overLimit) {
+    deps.notify(text("intake.exportTooLarge", deps.locale()));
+    return "";
+  }
   downloadFile(file.fileName, file.bytes, "application/zip");
   deps.notify(noticeText(file.report, file.fileName, deps.locale(), boardNotice(board)));
   return file.fileName;
@@ -95,6 +99,10 @@ export function exportObzFile(deps: ObfExportDeps): string {
     return "";
   }
   const file = writeObzFile(board, deps.boards());
+  if (file.overLimit) {
+    deps.notify(text("intake.exportTooLarge", deps.locale()));
+    return "";
+  }
   downloadFile(file.fileName, file.bytes, "application/zip");
   deps.notify(noticeText(file.report, file.fileName, deps.locale(), boardNotice(board)));
   return file.fileName;

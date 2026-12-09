@@ -10,7 +10,9 @@
 import { buildDocx, docxFileName } from "../export/docx.js";
 import type { Routine } from "../core/types.js";
 import { printNotice } from "./export-notice.js";
-import { routinePictures } from "./symbol-pictures.js";
+import { routinePictures, totalPictureBytes } from "./symbol-pictures.js";
+import { EXPORT_MAX_PICTURE_BYTES } from "./file-budgets.js";
+import { text } from "./texts.js";
 import { symbolStyleOf } from "./symbol-settings.js";
 import { downloadFile } from "./package-transfer.js";
 import { createReporter } from "./file-transfer-notice.js";
@@ -52,6 +54,10 @@ export function createDocxActions(deps: WorkspaceDeps): DocxActions {
       concepts,
       symbolStyleOf(deps.state().preferences),
     );
+    if (totalPictureBytes(pictures) > EXPORT_MAX_PICTURE_BYTES) {
+      report(text("intake.exportTooLarge", deps.state().preferences.locale));
+      return;
+    }
     downloadFile(
       docxFileName(routine),
       buildDocx(routine, pictures),

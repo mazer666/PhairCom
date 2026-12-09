@@ -11,6 +11,7 @@ import type { BoardWorkspace } from "../ui/board-workspace.js";
 import { createFileTransferView } from "../ui/file-transfer-view.js";
 import type { FileTransferView } from "../ui/file-transfer-view.js";
 import { createObzImportView } from "../ui/obz-import-view.js";
+import { createIntakeCancel } from "../ui/intake-cancel.js";
 import { createPrepareWorkspace } from "../ui/prepare-workspace.js";
 import type { PrepareWorkspace } from "../ui/prepare-workspace.js";
 import { createSettingsView } from "../ui/settings-view.js";
@@ -60,6 +61,8 @@ export function createViews(context: AppContext, links: AppLinks): AppViews {
   // The import of an OBF file or an OBZ package (INT-02, INT-03). The view
   // wires itself into the page: the file input and the confirmation bar.
   createObzImportView(deps);
+  // The way to stop a file that takes long (INT-03).
+  createIntakeCancel();
   const settings = createSettings(context, links, deps, prepare, files);
   const updatePath = createUpdatePath(context);
   const conflict = createWriteConflictView({

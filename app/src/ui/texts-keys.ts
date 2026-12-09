@@ -192,6 +192,10 @@ export const TEXT_KEYS = [
   "speech.refusal.voiceNotFound",
   "speech.refusal.voiceNotLocal",
   "speech.refusal.languageMismatch",
+  // The bounded intake of a file (INT-03, LOC-03).
+  "intake.reading", "intake.tooLarge", "intake.limit", "intake.size",
+  "intake.cancelled", "intake.unreadable", "intake.exportTooLarge",
+  "button.cancelIntake",
 ] as const;
 
 /** One key of the interface text catalogue. */

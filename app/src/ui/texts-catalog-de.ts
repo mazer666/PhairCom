@@ -245,4 +245,12 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
     "Die gewählte Stimme arbeitet nur mit Netz und wird nicht verwendet. Der Text bleibt in der Kommunikationstafel.",
   "speech.refusal.languageMismatch":
     "Für die Sprache des Textes gibt es auf diesem Gerät keine lokale Stimme. Der Text bleibt in der Kommunikationstafel.",
+  "intake.reading": "Die Datei wird gelesen und geprüft.",
+  "intake.tooLarge": "Die Datei ist größer als erlaubt. Sie wurde nicht gelesen.",
+  "intake.limit": "Erlaubt sind höchstens {bytes} Bytes.",
+  "intake.size": "Die Datei hat {bytes} Bytes.",
+  "intake.cancelled": "Das Lesen wurde abgebrochen. Es wurde nichts verändert.",
+  "intake.unreadable": "Die Datei konnte nicht gelesen werden. Es wurde nichts verändert.",
+  "intake.exportTooLarge": "Die Datei wäre größer als erlaubt. Es wurde keine Datei geschrieben.",
+  "button.cancelIntake": "Lesen abbrechen",
 };

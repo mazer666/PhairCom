@@ -39,6 +39,7 @@ import { obzChecks } from "./checks-obz.mjs";
 import { obfExportChecks } from "./checks-obf-export.mjs";
 import { keyboardChecks } from "./checks-keyboard.mjs";
 import { conflictChecks } from "./checks-conflict.mjs";
+import { fileIntakeChecks } from "./checks-file-intake.mjs";
 import { focusChecks } from "./checks-focus.mjs";
 import { speechChecks } from "./checks-speech.mjs";
 import { openDetails } from "./checks-support.mjs";
@@ -130,6 +131,7 @@ async function main() {
       ...obzChecks(),
       ...obfExportChecks(),
       ...keyboardChecks(),
+      ...fileIntakeChecks(),
       ...focusChecks(),
       ...speechChecks(),
       // The preview checks come last: they change the editor and must not

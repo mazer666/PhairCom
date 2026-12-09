@@ -12,7 +12,9 @@
 import type { Board } from "../core/types.js";
 import { exportNotice } from "./export-notice.js";
 import { exportBoardFile, importPackageText } from "./package-transfer.js";
-import { createReporter, READING_NOTICE } from "./file-transfer-notice.js";
+import { createReporter, readingNotice } from "./file-transfer-notice.js";
+import { readFileText } from "./file-intake.js";
+import { FILE_BUDGETS } from "./file-budgets.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 /** What the application can call about the package. */
@@ -57,6 +59,25 @@ async function takeOverLossyPackage(
   report("Paket übernommen.");
 }
 
+/** The result of reading a package file. */
+export type PackageRead =
+  | { ok: true; text: string }
+  | { ok: false; reason: string };
+
+/**
+ * Reads a package file inside the budget of the path.
+ *
+ * A file above the budget is refused with a named reason, before a single
+ * byte of it is read (INT-01, INT-03).
+ */
+export async function readPackageFile(file: File, locale: string): Promise<PackageRead> {
+  const read = await readFileText(file, { budget: FILE_BUDGETS.nativePackage, locale });
+  if (!read.ok) {
+    return { ok: false, reason: read.reason };
+  }
+  return { ok: true, text: read.text };
+}
+
 /** Reads a package of a board or a routine (INT-01, INT-03). */
 async function importPackageFile(
   deps: WorkspaceDeps,
@@ -67,15 +88,20 @@ async function importPackageFile(
     report(deps.refusalReason("import-package") ?? "Der Editor ist geschützt.");
     return;
   }
-  report(READING_NOTICE);
-  const text = await file.text();
-  const first = importPackageText(text, deps.state());
+  const locale = deps.state().preferences.locale;
+  report(readingNotice(locale));
+  const read = await readPackageFile(file, locale);
+  if (!read.ok) {
+    report(read.reason);
+    return;
+  }
+  const first = importPackageText(read.text, deps.state());
   if (!first.ok && first.hasErrors) {
     report(first.reason);
     return;
   }
   if (first.needsConfirmation) {
-    await takeOverLossyPackage(deps, report, text, first.reason);
+    await takeOverLossyPackage(deps, report, read.text, first.reason);
     return;
   }
   if (!first.ok) {

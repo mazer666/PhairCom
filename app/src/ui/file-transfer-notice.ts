@@ -6,12 +6,18 @@
  * way, so both live in one place.
  */
 
+import { text } from "./texts.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 /**
  * The notice while a file is read; the reason follows a moment later (INT-03).
+ *
+ * The notice comes from the catalogue of the interface, so it is in the
+ * language of the interface (LAN-01).
  */
-export const READING_NOTICE = "Die Datei wird gelesen und als JSON-Datei geprüft.";
+export function readingNotice(locale: string): string {
+  return text("intake.reading", locale);
+}
 
 /** Reports a message to the person. */
 export function createReporter(deps: WorkspaceDeps): (message: string) => void {

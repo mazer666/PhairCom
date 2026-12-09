@@ -16,6 +16,16 @@ import type { DocxPicture } from "../export/docx-media.js";
 import type { Concept, Routine } from "../core/types.js";
 
 /** The pictures of the steps of a routine, in the order of the steps. */
+/**
+ * The total size of the pictures, in bytes.
+ *
+ * The export of a Word file carries the pictures of the steps; the total is
+ * checked against the budget of the export (INT-03, SYM-01).
+ */
+export function totalPictureBytes(pictures: readonly DocxPicture[]): number {
+  return pictures.reduce((sum, picture) => sum + picture.bytes.length, 0);
+}
+
 export async function routinePictures(
   routine: Routine,
   concepts: readonly Concept[] = [],

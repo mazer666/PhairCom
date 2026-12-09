@@ -16,11 +16,23 @@
 import type { Board } from "../core/types.js";
 import { applyObzPlan } from "../exchange/obf/index.js";
 import { obzImportPreview } from "./obz-import-preview.js";
+import { readFileBytes } from "./file-intake.js";
+import type { IntakeBytes } from "./file-intake.js";
+import { FILE_BUDGETS } from "./file-budgets.js";
+import { text } from "./texts.js";
 import { focusOpener } from "./route-focus.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
-/** The notice while the file is read; the reason follows a moment later. */
-const READING_NOTICE = "Die Datei wird gelesen und geprüft.";
+/**
+ * Reads the bytes of an OBF file or an OBZ package inside the budget of
+ * the path.
+ *
+ * The budget is the package limit of the reader, so a file that is too
+ * large is refused before it is read (INT-03).
+ */
+export async function readObzBytes(file: File, locale: string): Promise<IntakeBytes> {
+  return readFileBytes(file, { budget: FILE_BUDGETS.obzPackage, locale });
+}
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -85,9 +97,15 @@ export function createObzImportView(deps: WorkspaceDeps): ObzImportView {
       deps.notify(deps.refusalReason("import-package") ?? "Der Editor ist geschützt.");
       return;
     }
-    deps.notify(READING_NOTICE);
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const preview = obzImportPreview(bytes, deps.state().preferences.locale);
+    const locale = deps.state().preferences.locale;
+    deps.notify(text("intake.reading", locale));
+    const read = await readObzBytes(file, locale);
+    if (!read.ok) {
+      close();
+      deps.notify(read.reason);
+      return;
+    }
+    const preview = obzImportPreview(read.bytes, locale);
     if (!preview.ok) {
       close();
       deps.notify(preview.reason ?? "Die Datei wurde nicht gelesen.");

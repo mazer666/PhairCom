@@ -18,7 +18,9 @@ import { focusOpener } from "./route-focus.js";
 import { restorePreview } from "./restore-preview.js";
 import type { RestoreDecision } from "./restore-preview.js";
 import { downloadFile } from "./package-transfer.js";
-import { createReporter, READING_NOTICE } from "./file-transfer-notice.js";
+import { createReporter, readingNotice } from "./file-transfer-notice.js";
+import { readFileText } from "./file-intake.js";
+import { FILE_BUDGETS } from "./file-budgets.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 /** The elements of the decision bar of a restore. */
@@ -83,6 +85,29 @@ function exportBackup(context: BackupContext): void {
   context.report(noticeText.text);
 }
 
+/** The result of reading a backup file. */
+export type BackupRead =
+  | { ok: true; envelope: unknown }
+  | { ok: false; reason: string };
+
+/**
+ * Reads a backup file inside the budget of the path and checks it.
+ *
+ * A file above the budget is refused with a named reason, before a single
+ * byte of it is read (INT-03, LOC-02).
+ */
+export async function readBackupFile(file: File, locale: string): Promise<BackupRead> {
+  const read = await readFileText(file, { budget: FILE_BUDGETS.backup, locale });
+  if (!read.ok) {
+    return { ok: false, reason: read.reason };
+  }
+  const parsed = parseBackup(read.text);
+  if (!parsed.ok) {
+    return { ok: false, reason: parsed.reason };
+  }
+  return { ok: true, envelope: parsed.envelope };
+}
+
 /**
  * Reads a backup and asks what should happen.
  *
@@ -90,20 +115,21 @@ function exportBackup(context: BackupContext): void {
  * has decided (LOC-02, INT-03).
  */
 async function importBackupFile(context: BackupContext, file: File): Promise<void> {
-  context.report(READING_NOTICE);
-  const parsed = parseBackup(await file.text());
-  if (!parsed.ok) {
-    context.report(parsed.reason);
+  const locale = context.deps.state().preferences.locale;
+  context.report(readingNotice(locale));
+  const read = await readBackupFile(file, locale);
+  if (!read.ok) {
+    context.report(read.reason);
     return;
   }
-  const inspection = inspectBackup(parsed.envelope, context.deps.state());
+  const inspection = inspectBackup(read.envelope, context.deps.state());
   const preview = restorePreview(inspection, context.deps.state());
   if (!preview.ok) {
     context.report(preview.reason ?? "Die Sicherung wurde nicht gelesen.");
     return;
   }
   context.pending = {
-    envelope: parsed.envelope,
+    envelope: read.envelope,
     text: preview.decisionText,
     hasReplacements: preview.replacements.length > 0,
   };

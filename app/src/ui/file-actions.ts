@@ -8,9 +8,13 @@
 
 import { createBackup, parseBackup, restoreBackup } from "../data/backup.js";
 import { buildDocx, docxFileName } from "../export/docx.js";
-import { routinePictures } from "./symbol-pictures.js";
+import { routinePictures, totalPictureBytes } from "./symbol-pictures.js";
+import { EXPORT_MAX_PICTURE_BYTES } from "./file-budgets.js";
 import { symbolStyleOf } from "./symbol-settings.js";
 import { downloadFile, exportBoardFile, importPackageText } from "./package-transfer.js";
+import { readFileText } from "./file-intake.js";
+import { FILE_BUDGETS } from "./file-budgets.js";
+import { text } from "./texts.js";
 import type { AppState, Board, Routine } from "../core/types.js";
 import type { EditorAction } from "./access-policy.js";
 
@@ -64,7 +68,13 @@ export function createFileActions(deps: FileActionDeps): FileActions {
    * board stays available (LOC-03).
    */
   async function importBackupFile(file: File): Promise<void> {
-    const parsed = parseBackup(await file.text());
+    const locale = deps.state().preferences.locale;
+    const read = await readFileText(file, { budget: FILE_BUDGETS.backup, locale });
+    if (!read.ok) {
+      deps.notify(read.reason);
+      return;
+    }
+    const parsed = parseBackup(read.text);
     if (!parsed.ok) {
       deps.notify(parsed.reason);
       return;
@@ -94,6 +104,10 @@ export function createFileActions(deps: FileActionDeps): FileActions {
       concepts,
       symbolStyleOf(deps.state().preferences),
     );
+    if (totalPictureBytes(pictures) > EXPORT_MAX_PICTURE_BYTES) {
+      deps.notify(text("intake.exportTooLarge", deps.state().preferences.locale));
+      return;
+    }
     downloadFile(
       docxFileName(routine),
       buildDocx(routine, pictures),
@@ -122,14 +136,19 @@ export function createFileActions(deps: FileActionDeps): FileActions {
       deps.notify(deps.refusalReason("import-package") ?? "Der Editor ist geschützt.");
       return;
     }
-    const text = await file.text();
-    const first = importPackageText(text, deps.state());
+    const locale = deps.state().preferences.locale;
+    const read = await readFileText(file, { budget: FILE_BUDGETS.nativePackage, locale });
+    if (!read.ok) {
+      deps.notify(read.reason);
+      return;
+    }
+    const first = importPackageText(read.text, deps.state());
     if (!first.ok && first.hasErrors) {
       deps.notify(first.reason);
       return;
     }
     if (first.needsConfirmation) {
-      await takeOverLossyPackage(text, first.reason);
+      await takeOverLossyPackage(read.text, first.reason);
       return;
     }
     if (!first.ok) {

@@ -242,4 +242,12 @@ export const EN: Readonly<Record<TextKey, string>> = {
     "The chosen voice only works with a network and is not used. The text stays in the communication board.",
   "speech.refusal.languageMismatch":
     "There is no local voice on this device for the language of the text. The text stays in the communication board.",
+  "intake.reading": "The file is being read and checked.",
+  "intake.tooLarge": "The file is larger than allowed. It was not read.",
+  "intake.limit": "At most {bytes} bytes are allowed.",
+  "intake.size": "The file has {bytes} bytes.",
+  "intake.cancelled": "The reading was cancelled. Nothing was changed.",
+  "intake.unreadable": "The file could not be read. Nothing was changed.",
+  "intake.exportTooLarge": "The file would be larger than allowed. No file was written.",
+  "button.cancelIntake": "Cancel reading",
 };
