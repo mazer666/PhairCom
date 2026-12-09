@@ -530,6 +530,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The defect of the issue was reproduced first: the worker answered a navigation from the cache and stored the shell without knowing a revision, so a returning browser kept the old shell although a new release was published. The revision now belongs to the build (a meta tag in the page), the worker asks the server first on every navigation, checks whether the answer is usable and replaces the shell in the cache only when the revision differs. The rules live in `app/src/ui/shell-revision.ts` and in the worker, which stays the same file in both releases |
 | Evidence | The checks `app/e2e/checks-release-update.mjs`, the release build `app/e2e/release-builds.mjs`, the rules `app/src/ui/shell-revision.ts`, the unit test `app/tests/ui/shell-revision.test.ts`, the document `docs/05-quality/RELEASE-UPDATE-EVIDENCE.md` |
 
+### EV-44 · The bounded intake of a file (#26)
+
+| Field | Value |
+| --- | --- |
+| Commit | the working tree of the audit wave, based on `64f1faf` |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device; the reference system of the project |
+| Test case | The intake of a file that the person brings in: a backup, a native package, an OBF file and an OBZ package above the budget of their path, a file just below the budget, a read that takes long, an import with a full storage |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build` and `npm run test:browser` in `app/`; the checks use synthetic fixtures of a known size |
+| Expected result | A file above the budget of its path is refused with a named reason before a byte of it is read; the independent limits of the container (number of entries, size of one entry, total size, number of documents) stay where they are; a read can be stopped and changes nothing; the four core cells answer while a file is read; the data of the installation stays intact unless a valid import is confirmed; no request leaves the device |
+| Observed result | The budgets are named in one place (`app/src/ui/file-budgets.ts`): backup 8 MiB, native package 4 MiB, OBF file and OBZ package 8 MiB; the limits of the container reader (`ZIP_LIMITS`, `OBF_MAX_DOCUMENTS`, `NATIVE_MAX_PAYLOAD_BYTES`) are not weakened. The browser suite runs 106 checks, 106 passed, of them seven new: a backup above the budget is refused before it is read, a package above the budget is refused before it is read, an OBF file above the budget is refused before it is read, a file just below the budget is read and the format names the reason, the board stays usable after a refusal, a read that takes long can be stopped and the board stays, an import with a full storage names the reason and keeps the board. The unit suite runs 516 tests, 516 passed, of them the new ones for the budgets of every path |
+| Defects found | None in the intake itself. The gate of the bundle failed again after the new code and the limit was raised to 255 KiB with a decision (D-046); the compressed bundle is 71.3 KiB |
+| Evidence | The budgets `app/src/ui/file-budgets.ts`, the intake `app/src/ui/file-intake.ts`, the stop of a read `app/src/ui/intake-cancel.ts`, the checks `app/e2e/checks-file-intake.mjs`, the unit tests `app/tests/ui/file-intake.test.ts` and `app/tests/ui/file-import-budget.test.ts`, the document `docs/05-quality/FILE-INTAKE-BUDGETS.md` |
+
 
 ## Moderated usage tasks
 
