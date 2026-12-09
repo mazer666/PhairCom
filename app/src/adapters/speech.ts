@@ -4,9 +4,15 @@
  * Only voices that the device provides are used, and only those marked as
  * local are offered; there is no cloud fallback and no text leaves the device
  * (COM-04, AUD-01, REL-03).
+ *
+ * The promise of local-only speech is enforced here, at the last step before
+ * the synthesis: an utterance reaches the engine only when a voice was named
+ * explicitly, that voice works on the device and it speaks the language of
+ * the utterance. Every other case is refused and named (issue #22).
  */
 
-import type { SpeechPort, SpeechVoiceInfo } from "../core/ports.js";
+import type { SpeechPort, SpeechRequest, SpeechResult, SpeechVoiceInfo } from "../core/ports.js";
+import { resolveVoice } from "../speech/speech-boundary.js";
 
 /** Languages the pilot ships with; the first is the primary locale. */
 export const PILOT_LANGUAGES = ["de-AT", "de-DE", "de", "en"] as const;
@@ -45,23 +51,38 @@ export class BrowserSpeech implements SpeechPort {
     return this.voices().some((voice) => (PILOT_LANGUAGES as readonly string[]).includes(voice.lang));
   }
 
-  speak(text: string, voiceUri?: string, rate = 1): void {
-    if (!text) {
-      return;
+  /**
+   * Speaks a text with a local voice of the device.
+   *
+   * The voice is resolved before anything is said: a voice that is not
+   * offered by the device, a voice that needs the network and a voice of
+   * another language are refused, and the reason is returned so that the
+   * interface can tell the person why the board stayed quiet (COM-04, AUD-01).
+   */
+  speak(request: SpeechRequest): SpeechResult {
+    const text = request.text.trim();
+    if (text === "") {
+      return { spoken: false, refusal: "no-text", voiceUri: null };
     }
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "de-AT";
+    const voices = this.synthesis.getVoices();
+    const resolution = resolveVoice(voices.map(toVoiceInfo), request.voiceUri, request.lang);
+    const chosen = resolution.voice;
+    if (chosen === null) {
+      return { spoken: false, refusal: resolution.refusal ?? "no-local-voice", voiceUri: null };
+    }
+    const utterance = new SpeechSynthesisUtterance(request.text);
+    utterance.lang = request.lang;
     // The speed is the one the person chose; it stays inside the range the
     // browser accepts (AUD-01).
-    utterance.rate = Math.min(2, Math.max(0.5, rate));
-    const voice = this.synthesis.getVoices().find((entry) => entry.voiceURI === voiceUri);
-    // A voice that the device does not provide locally is never used, even if
-    // a caller asks for it: there is no cloud fallback (COM-04, AUD-01).
-    if (voice !== undefined && voice.localService) {
+    utterance.rate = Math.min(2, Math.max(0.5, request.rate ?? 1));
+    const voice = voices.find((entry) => entry.voiceURI === chosen.uri);
+    // The voice is named on the utterance, so the browser does not choose
+    // one on its own (COM-04).
+    if (voice !== undefined) {
       utterance.voice = voice;
-      utterance.lang = voice.lang;
     }
     this.synthesis.speak(utterance);
+    return { spoken: true, refusal: null, voiceUri: chosen.uri };
   }
 
   cancel(): void {

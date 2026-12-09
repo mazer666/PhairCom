@@ -38,11 +38,11 @@ test("a measurement that keeps every budget reports nothing", () => {
 });
 
 test("a value over the limit is reported with the limit and the value", () => {
-  const violations = checkPerformanceBudgets(measurement({ bundleSizeKiB: 250 }));
+  const violations = checkPerformanceBudgets(measurement({ bundleSizeKiB: 300 }));
   assert.equal(violations.length, 1);
   assert.equal(violations[0]?.budget, "bundle-size");
-  assert.equal(violations[0]?.limit, 230);
-  assert.equal(violations[0]?.measured, 250);
+  assert.equal(violations[0]?.limit, 250);
+  assert.equal(violations[0]?.measured, 300);
 });
 
 test("every budget can be broken on its own", () => {

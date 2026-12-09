@@ -40,6 +40,7 @@ import { obfExportChecks } from "./checks-obf-export.mjs";
 import { keyboardChecks } from "./checks-keyboard.mjs";
 import { conflictChecks } from "./checks-conflict.mjs";
 import { focusChecks } from "./checks-focus.mjs";
+import { speechChecks } from "./checks-speech.mjs";
 import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
@@ -130,6 +131,7 @@ async function main() {
       ...obfExportChecks(),
       ...keyboardChecks(),
       ...focusChecks(),
+      ...speechChecks(),
       // The preview checks come last: they change the editor and must not
       // disturb the order of the other checks.
       ...previewChecks(),

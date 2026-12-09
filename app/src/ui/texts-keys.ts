@@ -187,6 +187,11 @@ export const TEXT_KEYS = [
   "conflict.kind.board", "conflict.kind.routine", "conflict.kind.pack", "conflict.kind.settings",
   // The description of a cell that speaks another text than it shows (ACC-01).
   "cell.spokenLabel",
+  // The refusal of the speech at the boundary (COM-04, AUD-01, REL-03).
+  "speech.refusal.noVoice",
+  "speech.refusal.voiceNotFound",
+  "speech.refusal.voiceNotLocal",
+  "speech.refusal.languageMismatch",
 ] as const;
 
 /** One key of the interface text catalogue. */

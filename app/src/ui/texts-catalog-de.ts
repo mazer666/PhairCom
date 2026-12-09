@@ -237,4 +237,12 @@ export const DE_AT: Readonly<Record<TextKey, string>> = {
   "conflict.kind.settings": "Einstellungen",
   // The description of a cell that speaks another text than it shows (ACC-01).
   "cell.spokenLabel": "Gesprochener Text",
+  "speech.refusal.noVoice":
+    "Offline-Sprache ist auf diesem Gerät nicht verfügbar. Der Text bleibt in der Kommunikationstafel.",
+  "speech.refusal.voiceNotFound":
+    "Die gewählte Stimme ist auf diesem Gerät nicht mehr vorhanden. Der Text bleibt in der Kommunikationstafel.",
+  "speech.refusal.voiceNotLocal":
+    "Die gewählte Stimme arbeitet nur mit Netz und wird nicht verwendet. Der Text bleibt in der Kommunikationstafel.",
+  "speech.refusal.languageMismatch":
+    "Für die Sprache des Textes gibt es auf diesem Gerät keine lokale Stimme. Der Text bleibt in der Kommunikationstafel.",
 };

@@ -77,13 +77,59 @@ export interface SpeechVoiceInfo {
   local: boolean;
 }
 
+/**
+ * Why an utterance was not spoken (COM-04, AUD-01, REL-03).
+ *
+ * The reasons name what the person can act on: the device has no voice, the
+ * chosen voice is gone, the chosen voice would need the network, the voice
+ * speaks another language, or there was nothing to say.
+ */
+export type SpeechRefusal =
+  | "no-text"
+  | "no-local-voice"
+  | "voice-not-found"
+  | "voice-not-local"
+  | "language-mismatch";
+
+/** One request for the speech of the device. */
+export interface SpeechRequest {
+  /** The text that is spoken. */
+  text: string;
+  /** The language of the text; the voice has to speak it (COM-04). */
+  lang: string;
+  /** The voice the person chose; the adapter checks it again (AUD-01). */
+  voiceUri?: string;
+  /** The speed the person chose (AUD-01). */
+  rate?: number;
+}
+
+/**
+ * The result of one utterance (COM-04, REL-03).
+ *
+ * The adapter reports what it did, so the interface can tell the person why
+ * the board stayed quiet instead of guessing.
+ */
+export interface SpeechResult {
+  /** True when the text was handed to a local voice of the device. */
+  spoken: boolean;
+  /** The reason when nothing was spoken; null when the text was spoken. */
+  refusal: SpeechRefusal | null;
+  /** The uri of the voice that spoke; null when nothing was spoken. */
+  voiceUri: string | null;
+}
+
 /** Local speech port. No cloud fallback exists, by design (COM-04, REL-03). */
 export interface SpeechPort {
   isAvailable(): boolean;
   /** Voices found on the device; an untested voice is never offered (AUD-01). */
   voices(): SpeechVoiceInfo[];
-  /** Speaks the text. The voice is chosen by uri and must be a local one (AUD-01). */
-  speak(text: string, voiceUri?: string, rate?: number): void;
+  /**
+   * Speaks a text with a local voice of the language of the text.
+   *
+   * The adapter resolves the voice itself and reports the result; a voice of
+   * the network is never used, and nothing is spoken without a voice (COM-04).
+   */
+  speak(request: SpeechRequest): SpeechResult;
   cancel(): void;
 }
 

@@ -517,6 +517,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The audit finding was reproduced: the line drawing of the dark design was invisible against the tile. A colour solution for the dark design alone was rejected, because two filled parts of a motif that both reach 3:1 against a dark tile stand at most 1.4:1 from each other. The drawing therefore stands on its own paper, and the accent colour was deepened from `#C48C4B` to `#AD7626`, because no colour reaches 3:1 on white with the old sand. The artwork version was raised from 2.0.0 to 2.1.0, the binary fixtures of the OBF and OBZ import were written again with the independent program, and the round trip of the reader was proven again |
 | Evidence | The check `app/e2e/checks-symbol-contrast.mjs`, the measurement `app/e2e/contrast-measurement.mjs`, the formula `app/src/symbols/contrast.ts`, the unit test `app/tests/symbols/contrast.test.ts`, the document `docs/05-quality/SYMBOL-CONTRAST-2026-12-08.md`, the decision D-045, the pictures `docs/05-quality/symbol-core-dunkel-*.png` |
 
+### EV-43 · The offline update between two real releases (#25)
+
+| Field | Value |
+| --- | --- |
+| Commit | the working tree of the audit wave, based on `9f7ad70` |
+| System and device | Chromium 159 on Linux, two releases served from one origin on the loopback interface, no assistive technology, no device; the reference system of the project |
+| Test case | The update of a returning client: release A is installed, a synthetic board cell and a routine are saved, release B is published on the same origin, the client is restarted without a network, an incomplete release is served and the old release is served again |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build` and `npm run test:browser` in `app/`; the checks build the application twice with the revisions `1111111…` and `2222222…` and serve them from one origin |
+| Expected result | The worker of the two releases is byte-identical, so the client has to notice the new release from the page itself; the returning client takes B, keeps its saved records and its open draft, names the release in use, stays usable offline through an incomplete release and can be rolled back to A without losing data; the core communication stays available throughout |
+| Observed result | The worker of the two releases is byte-identical. Before the correction the client stayed on revision `1111111…` although release B was published and reachable, and the cache `phaircom-shell-v1` carried the old revision. After the correction the client takes `2222222…`, the settings of the section "data and privacy" name the release in use, the saved cell "Testfeld" and the routine "Testroutine" are still there, the draft is still a draft, the cache holds the new release, and the profile starts again without a network. A broken and a missing document leave the last usable release in place and the core utterance "Hilfe" still reaches the sentence bar. Serving the old release again brings the client back to A with the records intact |
+| Defects found | The defect of the issue was reproduced first: the worker answered a navigation from the cache and stored the shell without knowing a revision, so a returning browser kept the old shell although a new release was published. The revision now belongs to the build (a meta tag in the page), the worker asks the server first on every navigation, checks whether the answer is usable and replaces the shell in the cache only when the revision differs. The rules live in `app/src/ui/shell-revision.ts` and in the worker, which stays the same file in both releases |
+| Evidence | The checks `app/e2e/checks-release-update.mjs`, the release build `app/e2e/release-builds.mjs`, the rules `app/src/ui/shell-revision.ts`, the unit test `app/tests/ui/shell-revision.test.ts`, the document `docs/05-quality/RELEASE-UPDATE-EVIDENCE.md` |
+
 
 ## Moderated usage tasks
 
