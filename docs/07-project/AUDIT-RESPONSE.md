@@ -33,10 +33,8 @@ device or a decision of the owner.
 
 ## What this response does not claim
 
-- Only one finding of the audit is closed by now: #23 (the publication gate). Its three acceptance criteria are
-  covered by the evidence of the run `48013212274` and by the record EV-41; the issue was closed on
-  8 December 2026. Every other finding needs a person, a device or a decision of the owner and stays open
-  with a comment that names what is missing.
+- Four findings of the audit are closed: #23 (the publication gate, EV-41), #24 (the data of two tabs), #25 (the update between two releases, EV-43) and #26 (the bounded file intake, EV-44). #34 (the contrast of the core pictograms) is closed as well, with the evidence record EV-42 of the contrast; the drawing stays a draft because the review with a person is NOT RUN.
+- The findings #22 (local speech), #28 (focus and names), #29 (language journeys), #30 (the artwork), #31 (the comparison) and #27 (the interoperability) stay open: the team did the part that needs no person and no device, and every one of these issues carries a comment that names the done work, the proof and the open part. #32 and #33 are in work.
 - The device path of D-009 stays **NOT RUN**: the operating system version, the browser, the local
   German voice and the print route of the two reference devices are still missing, so the airplane
   mode of the speech, the print on paper, the screen reader and the 200% text on a real phone stay
