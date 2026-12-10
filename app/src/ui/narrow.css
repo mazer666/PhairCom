@@ -1,4 +1,3 @@
-
 /* On a narrow screen the header and the switch stay in one line. */
 @media (max-width: 30rem) {
   .app-title {
@@ -14,5 +13,56 @@
 
   .app-bar {
     gap: var(--space-2);
+  }
+
+  /* The board fits into the width of the screen (issue #32).
+     The four columns share the width that is there and a cell shrinks with
+     the text. Before, every column kept a minimum of four rem, so a screen
+     of 320 CSS px with 200 percent root text grew to 616 CSS px and the
+     cells "Hilfe" and "Pause" lay outside the screen. */
+  .workspace {
+    padding: var(--space-2);
+  }
+
+  .board-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .board-grid .tile {
+    min-height: 0;
+    padding: var(--space-2) var(--space-1);
+  }
+
+  /* The drawing keeps the size the person chose, but never more than the
+     cell offers, so that it cannot push the page to the side. */
+  .board-grid .tile-with-symbol .symbol-image {
+    width: min(var(--symbol-size), 100%);
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  /* A long word breaks instead of running over the edge of the cell. The
+     text is never cut off, it wraps (issue #32). */
+  .tile-label {
+    overflow-wrap: anywhere;
+  }
+
+  /* The navigation keeps its buttons inside the screen even when the root
+     text is doubled. The button of the active view may shrink, but it is
+     never cut off and never reaches over the edge of the screen. */
+  .app-navigation {
+    padding-inline: var(--space-2);
+  }
+
+  .app-navigation .app-bar {
+    gap: var(--space-1);
+  }
+
+  .app-navigation button {
+    min-width: 0;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
   }
 }
