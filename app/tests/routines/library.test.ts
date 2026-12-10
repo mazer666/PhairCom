@@ -91,9 +91,9 @@ test("the starter content is age neutral, without school terms and without names
  * revision zero, and every deliberate change of the build raises it.
  */
 const EXPECTED_REVISIONS: Record<string, number[]> = {
-  communication: [0, 0, 0],
-  "now-next": [4, 2, 5],
-  "visual-daily-schedule": [0, 1, 0, 0],
+  communication: [4, 4, 4],
+  "now-next": [8, 6, 9],
+  "visual-daily-schedule": [4, 5, 4, 4],
   "choice-board": [4],
 };
 

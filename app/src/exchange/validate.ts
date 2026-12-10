@@ -8,8 +8,9 @@
  * the delivery inventory (SEC-01).
  */
 
+import { CORE_INTENT_LABELS, missingCoreIntents } from "../core/core-intents.js";
 import { NATIVE_FORMAT_ID, NATIVE_FORMAT_VERSION } from "../core/types.js";
-import type { AppState, ArtworkRef, Concept } from "../core/types.js";
+import type { AppState, ArtworkRef, Board, Concept } from "../core/types.js";
 import { ENVELOPE_FIELDS, NATIVE_PACKAGE_KINDS, PAYLOAD_SHAPES, findActiveContent } from "./format.js";
 import type { FieldSpec, NativeEnvelope, NativePackageKind, Shape } from "./format.js";
 
@@ -296,5 +297,18 @@ export function adoptPackage(state: AppState, input: unknown, options: AdoptOpti
       warnings: result.warnings,
     };
   }
-  return { ok: true, state: applyPackage(state, input as NativeEnvelope), warnings: result.warnings };
+  const envelope = input as NativeEnvelope;
+  // A board that does not offer the four core intents is not taken over:
+  // the person keeps a board on which every core utterance stays
+  // reachable (COM-01, #33).
+  if (envelope.kind === "board") {
+    const board = envelope.payload as Board;
+    const missing = missingCoreIntents(board).map((intent) => CORE_INTENT_LABELS[intent]);
+    if (missing.length > 0) {
+      const reason = "Die Tafel bietet die Kern-Aussagen nicht (" + missing.join(", ") + "). "
+        + "Jede Tafel braucht „Nein“, „Stopp“, „Hilfe“ und „Pause“.";
+      return { ok: false, reason, errors: [], warnings: result.warnings };
+    }
+  }
+  return { ok: true, state: applyPackage(state, envelope), warnings: result.warnings };
 }

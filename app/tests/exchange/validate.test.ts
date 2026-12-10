@@ -12,6 +12,12 @@ import {
 import type { SymbolResolver } from "../../src/exchange/index.js";
 import { findActiveContent } from "../../src/exchange/format.js";
 
+/**
+ * The board of the test.
+ *
+ * Every board of the installation offers the four core intents, so the board
+ * of a test carries them as well (COM-01, #33).
+ */
 const board: Board = {
   id: "board-1",
   title: "Klassenzimmer",
@@ -24,9 +30,11 @@ const board: Board = {
     {
       id: "slot-2",
       label: "Hilfe",
-      artwork: { id: "concept-help", version: "1.2.0" },
+      artwork: { id: "cross.hilfe", version: "1.2.0" },
       position: { row: 0, column: 1 },
     },
+    { id: "slot-3", label: "Nein", position: { row: 0, column: 2 } },
+    { id: "slot-4", label: "Pause", position: { row: 0, column: 3 } },
   ],
 };
 
@@ -58,7 +66,7 @@ const emptyState: AppState = {
   },
 };
 
-const resolvable: SymbolResolver = (reference) => reference.id === "concept-help";
+const resolvable: SymbolResolver = (reference) => reference.id === "cross.hilfe";
 
 function codes(issues: { code: string }[]): string[] {
   return issues.map((entry) => entry.code);

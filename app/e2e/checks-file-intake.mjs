@@ -45,8 +45,13 @@ async function slowStream(page) {
             controller.close();
             return;
           }
-          await new Promise((resolve) => setTimeout(resolve, 80));
-          controller.enqueue(step.value);
+          // The browser hands over the whole file at once; a device with
+          // little memory gives the pieces one after the other.
+          const value = step.value;
+          for (let offset = 0; offset < value.byteLength; offset += 65536) {
+            await new Promise((resolve) => setTimeout(resolve, 80));
+            controller.enqueue(value.subarray(offset, Math.min(offset + 65536, value.byteLength)));
+          }
         },
         cancel(reason) {
           return reader.cancel(reason);

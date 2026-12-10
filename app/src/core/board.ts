@@ -15,7 +15,7 @@
  * point of the domain and keeps the public names unchanged.
  */
 
-import { CORE_UTTERANCES } from "./types.js";
+import { CORE_INTENT_LABELS, missingCoreIntents } from "./core-intents.js";
 import type { Board, CoreUtterance, Lifecycle, Locale } from "./types.js";
 import { BoardError } from "./board-error.js";
 import { placeTile } from "./board-tiles.js";
@@ -39,6 +39,22 @@ export {
   resolveReturnPath,
   resolveReturnPathTo,
 } from "./board-paths.js";
+export {
+  CORE_INTENTS,
+  CORE_INTENT_CONCEPTS,
+  CORE_INTENT_IDS,
+  CORE_INTENT_LABELS,
+  CORE_INTENT_STEPS,
+  coreIntentOfConcept,
+  coreIntentOfStep,
+  coreIntentOfTile,
+  coreIntentsOf,
+  hasAllCoreIntents,
+  missingCoreIntentLabels,
+  missingCoreIntents,
+  missingCoreIntentsOfRoutine,
+} from "./core-intents.js";
+export type { CoreIntent, CoreIntentStep } from "./core-intents.js";
 
 export interface BoardInit {
   id: string;
@@ -81,18 +97,16 @@ export function createBoard(init: BoardInit): Board {
 /**
  * Core utterances that are not reachable on a board. A hidden tile does not
  * count, because a hidden cell cannot be triggered (COM-01).
+ *
+ * The check follows the meaning of a cell and not its German label: a cell
+ * that carries the symbol of a core intent keeps its meaning, also when the
+ * person wrote her own word on it (#33).
  */
 export function missingCoreUtterances(board: Board): CoreUtterance[] {
-  const reachable = new Set<string>();
-  for (const tile of board.tiles) {
-    if (tile.hidden !== true) {
-      reachable.add(tile.label.trim());
-    }
-  }
-  return CORE_UTTERANCES.filter((utterance) => !reachable.has(utterance));
+  return missingCoreIntents(board).map((intent) => CORE_INTENT_LABELS[intent]);
 }
 
 /** True when all four core utterances are reachable on the board (COM-01). */
 export function hasAllCoreUtterances(board: Board): boolean {
-  return missingCoreUtterances(board).length === 0;
+  return missingCoreIntents(board).length === 0;
 }

@@ -27,4 +27,8 @@
 - The skip link keeps the route and moves the focus into the main content of that route, a closed panel gives the focus back, and the accessible name of a cell always carries the visible text.
 - The speech is only spoken with a voice that was explicitly chosen, that is local and that speaks the language of the utterance; without one the text stays and the reason is named.
 - The core pictograms reach at least 3:1 against the surface they stand on in every design, in the active and the focused tile and in the forced colours mode.
+- The four core meanings of the pilot are protected by their semantic id and not by their German word: a change that would take one of them away is refused with a way out that keeps the draft, while the wording, the language and the symbol of a cell stay free.
+- Every board of the installation offers the four core meanings: a board that comes in with an import or with a restore and does not offer them is not taken over, and every routine of a template starts with them.
+- The board fits on a narrow screen: at 320 CSS px with 200% root text the four core cells stay visible, usable and in the same order in every design and in both orientations.
+- A file that comes in is read in pieces, so the board stays usable while a big file is read and a read can be stopped.
 - No app release.

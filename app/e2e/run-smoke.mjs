@@ -43,6 +43,7 @@ import { narrowBoardChecks } from "./checks-narrow-board.mjs";
 import { fileIntakeChecks } from "./checks-file-intake.mjs";
 import { focusChecks } from "./checks-focus.mjs";
 import { speechChecks } from "./checks-speech.mjs";
+import { coreIntentChecks } from "./checks-core-intents.mjs";
 import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
@@ -136,6 +137,9 @@ async function main() {
       ...fileIntakeChecks(),
       ...focusChecks(),
       ...speechChecks(),
+      // The core checks change a cell of the board and take the change
+      // back, so they run after the checks that count the cells.
+      ...coreIntentChecks(),
       // The preview checks come last: they change the editor and must not
       // disturb the order of the other checks.
       ...previewChecks(),

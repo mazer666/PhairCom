@@ -12,14 +12,25 @@ import { createBackup, restoreBackup } from "../../src/data/backup.js";
 
 const keys = storageKeyNames();
 
+/**
+ * A board of the test.
+ *
+ * Every board of the installation offers the four core intents, so a board
+ * of a test carries them as well (COM-01, #33).
+ */
 function board(id: string, title: string, revision = 1): Board {
+  const core = ["Nein", "Stopp", "Hilfe", "Pause"].map((label, index) => ({
+    id: id + "-core-" + (index + 1),
+    label,
+    position: { row: 1, column: index },
+  }));
   return {
     id,
     title,
     locale: "de-AT",
-    columns: 2,
+    columns: 4,
     rows: 2,
-    tiles: [{ id: `${id}-tile`, label: title, position: { row: 0, column: 0 } }],
+    tiles: [{ id: id + "-tile", label: title, position: { row: 0, column: 0 } }, ...core],
     revision,
   };
 }

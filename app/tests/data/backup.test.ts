@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BACKUP_FORMAT_ID, BACKUP_FORMAT_VERSION } from "../../src/core/types.js";
-import type { AppState, Board, Preferences, Routine, SymbolPack } from "../../src/core/types.js";
+import type { AppState, Board, Preferences, Routine, SymbolPack, Tile } from "../../src/core/types.js";
 import {
   backupName,
   countItems,
@@ -17,13 +17,29 @@ const preferences: Preferences = {
   theme: "hell",
   protectedEditor: false,
 };
+/**
+ * The cells of the core intents.
+ *
+ * Every board of the installation offers the four core intents, so a board
+ * of a test carries them as well (COM-01, #33).
+ */
+const coreTiles: Tile[] = [
+  { id: "b1-core-1", label: "Nein", position: { row: 1, column: 0 } },
+  { id: "b1-core-2", label: "Stopp", position: { row: 1, column: 1 } },
+  { id: "b1-core-3", label: "Hilfe", position: { row: 1, column: 2 } },
+  { id: "b1-core-4", label: "Pause", position: { row: 1, column: 3 } },
+];
+
 const boardOne: Board = {
   id: "b1",
   title: "Tafel 1",
   locale: "de-AT",
-  columns: 2,
+  columns: 4,
   rows: 2,
-  tiles: [{ id: "b1-t1", label: "Hilfe", speechText: "Hilfe bitte", position: { row: 0, column: 0 } }],
+  tiles: [
+    { id: "b1-t1", label: "Hilfe", speechText: "Hilfe bitte", position: { row: 0, column: 0 } },
+    ...coreTiles,
+  ],
   revision: 1,
 };
 const boardTwo: Board = { ...boardOne, id: "b2", title: "Tafel 2" };

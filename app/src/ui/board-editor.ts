@@ -17,15 +17,23 @@
  *   `ui/access-policy.ts`.
  */
 import {
-  addTile, hideTile, missingCoreUtterances, removeTile, replaceTile, showTile, slotId, tileById,
+  addTile, hideTile, removeTile, replaceTile, showTile, slotId, tileById,
 } from "../core/board.js";
+import { addCellQuestion, coreIntentsMissing, coreRefusal } from "./core-guard.js";
 import { CHANGE_LABELS } from "../core/history.js";
 import { searchConcepts } from "../symbols/catalog.js";
 import type { Position } from "../core/board.js";
+import type { CoreAlternative } from "./core-guard.js";
+import type { CoreIntent } from "../core/core-intents.js";
 import type { AppState, Board, Concept, Tile } from "../core/types.js";
 
-/** A refused change: the reason is written in plain words for the person. */
-export type BoardRefusal = { ok: false; reason: string };
+/**
+ * A refused change: the reason is written in plain words for the person.
+ *
+ * A refusal can name a way out, so the work of the person is not lost: the
+ * draft becomes a new cell and the core cell stays (COM-01, #33).
+ */
+export type BoardRefusal = { ok: false; reason: string; alternative?: CoreAlternative };
 /** A change that was carried out: the new state and the German label. */
 export type BoardEditDone = { ok: true; state: AppState; label: string };
 /** The result of every edit of the board editor. */
@@ -167,6 +175,15 @@ export function replaceBoardCell(
     speechText: content.speechText,
     ...(artwork === undefined ? {} : { artwork }),
   });
+  // A change that would take a core intent away is refused. The way out
+  // keeps the draft of the person and offers it as a new cell (#33).
+  const missing = coreIntentsMissing(changed);
+  if (missing.length > 0) {
+    const alternative = draft.symbolId === undefined
+      ? { kind: "add-cell" as const, question: addCellQuestion(missing) }
+      : undefined;
+    return refuseCore(missing, "ersetzt", alternative);
+  }
   return { ok: true, state: withBoard(state, changed), label: CHANGE_LABELS.cellReplaced };
 }
 /**
@@ -193,6 +210,12 @@ export function moveBoardCell(
     return refuse("Die Zelle steht schon an dieser Stelle.");
   }
   const changed = moveTile(board, tile, target);
+  // A move keeps the cell and its symbol, so the core intents stay; the
+  // check makes sure that the rule holds for every board (#33).
+  const missing = coreIntentsMissing(changed);
+  if (missing.length > 0) {
+    return refuseCore(missing, "verschoben");
+  }
   return { ok: true, state: withBoard(state, changed), label: CHANGE_LABELS.cellMoved };
 }
 /**
@@ -228,9 +251,9 @@ export function hideBoardCell(
     return refuse("Diese Zelle ist schon ausgeblendet.");
   }
   const changed = hideTile(found.board, tileId);
-  const missing = missingCoreUtterances(changed);
+  const missing = coreIntentsMissing(changed);
   if (missing.length > 0) {
-    return refuse(coreReason(missing, "ausgeblendet"));
+    return refuseCore(missing, "ausgeblendet");
   }
   return { ok: true, state: withBoard(state, changed), label: CHANGE_LABELS.cellHidden };
 }
@@ -286,15 +309,25 @@ export function removeBoardCell(
     return found;
   }
   const changed = removeTile(found.board, tileId);
-  const missing = missingCoreUtterances(changed);
+  const missing = coreIntentsMissing(changed);
   if (missing.length > 0) {
-    return refuse(coreReason(missing, "entfernt"));
+    return refuseCore(missing, "entfernt");
   }
   return { ok: true, state: withBoard(state, changed), label: CHANGE_LABELS.cellRemoved };
 }
-/** The reason why a core utterance may not become unreachable (COM-01). */
-function coreReason(missing: readonly string[], action: string): string {
-  const names = missing.map((name) => "„" + name + "“").join(", ");
-  return "Die Kern-Aussage " + names
-    + " muss erreichbar bleiben und darf nicht " + action + " werden.";
+/**
+ * Refuses a change that would take a core intent away (COM-01, #33).
+ *
+ * The reason names the intent and the way out, so the person knows what
+ * stays on the board and what happens with the draft.
+ */
+function refuseCore(
+  missing: readonly CoreIntent[],
+  action: string,
+  alternative?: CoreAlternative,
+): BoardRefusal {
+  const refusal = coreRefusal(missing, action, alternative);
+  return alternative === undefined
+    ? { ok: false, reason: refusal.reason }
+    : { ok: false, reason: refusal.reason, alternative };
 }

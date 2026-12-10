@@ -106,9 +106,9 @@ test("a plan is applied to the state only after it was read", () => {
     return;
   }
 
-  const state = applyObzPlan(emptyState, result.boards);
+  const application = applyObzPlan(emptyState, result.boards);
 
-  assert.equal(state.boards.length, 2);
+  assert.equal(application.state.boards.length, 2);
   assert.deepEqual(emptyState.boards, []);
 });
 
@@ -118,9 +118,9 @@ test("a board with a known id replaces the board of the state", () => {
   if (!result.ok) {
     return;
   }
-  const state = applyObzPlan(emptyState, result.boards);
-  const again = applyObzPlan(state, result.boards);
+  const application = applyObzPlan(emptyState, result.boards);
+  const again = applyObzPlan(application.state, result.boards);
 
-  assert.equal(again.boards.length, 1);
-  assert.equal(again.boards[0]?.id, "board.pilot.start");
+  assert.equal(again.state.boards.length, 1);
+  assert.equal(again.state.boards[0]?.id, "board.pilot.start");
 });

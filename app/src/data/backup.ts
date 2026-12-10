@@ -8,6 +8,8 @@
  * Every function of this module is pure. The caller decides when a result is
  * written to the local store or to a file. User visible text is German.
  */
+import { missingCoreIntents } from "../core/core-intents.js";
+import type { CoreIntent } from "../core/core-intents.js";
 import { BACKUP_FORMAT_ID, BACKUP_FORMAT_VERSION } from "../core/types.js";
 import type { AppState, Board, Preferences, Routine, SymbolPack } from "../core/types.js";
 
@@ -66,6 +68,21 @@ export interface RestoreOptions {
   keepPreviousVersion?: boolean; // default true
 }
 
+/**
+ * A board of a backup that was not taken over (COM-01, #33).
+ *
+ * A board that does not offer the four core intents is not restored, so the
+ * person keeps a board on which every core utterance stays reachable.
+ */
+export interface CoreRefusal {
+  /** Id of the board. */
+  id: string;
+  /** Title of the board. */
+  title: string;
+  /** The core intents the board does not offer, named by their semantic id. */
+  missing: CoreIntent[];
+}
+
 export interface RestoreReport {
   scope: BackupScope;
   added: string[];
@@ -73,6 +90,8 @@ export interface RestoreReport {
   kept: string[];
   conflicts: BackupConflict[];
   previousVersions: { id: string; previousId: string; title: string }[];
+  /** The boards that were not taken over, because they lack a core intent. */
+  coreRefused: CoreRefusal[];
 }
 
 export interface RestoreResult {
@@ -223,14 +242,22 @@ export function restoreBackup(
   currentState: AppState,
   options: RestoreOptions = {},
 ): RestoreResult {
-  const report: RestoreReport = { scope: "full", added: [], replaced: [], kept: [], conflicts: [], previousVersions: [] };
+  const report: RestoreReport = {
+    scope: "full",
+    added: [],
+    replaced: [],
+    kept: [],
+    conflicts: [],
+    previousVersions: [],
+    coreRefused: [],
+  };
   if (!isBackupEnvelope(candidate)) {
     return { ok: false, reason: "Die Sicherung ist unvollständig oder beschädigt.", state: currentState, report };
   }
   report.scope = candidate.scope;
   report.conflicts = findConflicts(candidate, currentState);
   const state: AppState = {
-    boards: applyItems(currentState.boards, candidate.items.boards, options, report, "board"),
+    boards: applyItems(currentState.boards, candidate.items.boards, options, report, "board", coreGuard),
     routines: applyItems(currentState.routines, candidate.items.routines, options, report, "routine"),
     packs: applyItems(currentState.packs, candidate.items.packs, options, report, "pack"),
     preferences: applySettings(currentState.preferences, candidate.items.settings, options, report),
@@ -240,15 +267,34 @@ export function restoreBackup(
   };
   return { ok: true, state, report };
 }
+/**
+ * The core intents a board does not offer, or an empty list.
+ *
+ * The guard of the restore: a board without the core intents is not written
+ * into the state (COM-01, #33).
+ */
+function coreGuard(board: Board): CoreIntent[] {
+  return missingCoreIntents(board);
+}
+
 function applyItems<T extends Restorable>(
   current: T[],
   incoming: T[],
   options: RestoreOptions,
   report: RestoreReport,
   kind: BackupConflictKind,
+  guard?: (item: T) => CoreIntent[],
 ): T[] {
   const result = [...current];
   for (const item of incoming) {
+    const missing = guard?.(item) ?? [];
+    if (missing.length > 0) {
+      report.coreRefused.push({ id: item.id, title: item.title ?? item.id, missing });
+      if (result.some((entry) => entry.id === item.id)) {
+        report.kept.push(item.id);
+      }
+      continue;
+    }
     const index = result.findIndex((entry) => entry.id === item.id);
     if (index === -1) {
       result.push(item);

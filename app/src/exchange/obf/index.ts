@@ -90,7 +90,8 @@ export type { UnsupportedCode, UnsupportedField, UnsupportedFieldReport } from "
 export { OBF_MAX_DOCUMENTS, OBF_MAX_PACKAGE_BYTES, planObzImport } from "./import.js";
 export type { ObfImportOptions } from "./import.js";
 export { adoptObzPackage, applyObzPlan } from "./adopt.js";
-export type { ObfAdoptionResult, ObfPlanResult, ObfRefusalCode } from "./refusal.js";
+export type { ObzPlanApplication } from "./adopt.js";
+export type { ObfAdoptionResult, ObfPlanResult, ObfRefusalCode, ObzBoardRefusal } from "./refusal.js";
 export { obzPlanPreview } from "./preview.js";
 export type { ObzPlanPreview } from "./preview.js";
 export { crc32 } from "./crc.js";

@@ -7,20 +7,39 @@
  * changes nothing and is not tried again on its own.
  */
 
+import { missingCoreIntents } from "../../core/core-intents.js";
 import type { AppState, Board } from "../../core/types.js";
 import { planObzImport } from "./import.js";
 import type { ObfImportOptions } from "./import.js";
-import type { ObfAdoptionResult } from "./refusal.js";
+import type { ObfAdoptionResult, ObzBoardRefusal } from "./refusal.js";
+
+/** The result of putting the boards of a plan into the state. */
+export interface ObzPlanApplication {
+  /** The state with the boards that were taken over. */
+  state: AppState;
+  /** The boards that were not taken over (COM-01, #33). */
+  refused: ObzBoardRefusal[];
+}
 
 /**
  * Puts the boards of a plan into the state.
  *
  * A board with a known id replaces the board of the state, a new board
  * comes on top. The state itself is never changed (INT-01).
+ *
+ * A board that does not offer the four core intents is not taken over: the
+ * person keeps the board she has and the report names the board that was
+ * left out (COM-01, #33).
  */
-export function applyObzPlan(state: AppState, boards: Board[]): AppState {
+export function applyObzPlan(state: AppState, boards: Board[]): ObzPlanApplication {
   const merged = [...state.boards];
+  const refused: ObzBoardRefusal[] = [];
   for (const board of boards) {
+    const missing = missingCoreIntents(board);
+    if (missing.length > 0) {
+      refused.push({ id: board.id, title: board.title, missing });
+      continue;
+    }
     const index = merged.findIndex((entry) => entry.id === board.id);
     if (index < 0) {
       merged.push(board);
@@ -28,7 +47,7 @@ export function applyObzPlan(state: AppState, boards: Board[]): AppState {
       merged[index] = board;
     }
   }
-  return { ...state, boards: merged };
+  return { state: { ...state, boards: merged }, refused };
 }
 
 /**
@@ -56,5 +75,6 @@ export function adoptObzPackage(
       needsConfirmation: true,
     };
   }
-  return { ok: true, state: applyObzPlan(state, plan.boards), report: plan.report };
+  const application = applyObzPlan(state, plan.boards);
+  return { ok: true, state: application.state, report: plan.report, refused: application.refused };
 }

@@ -13,6 +13,7 @@
  * "import-package", so a protected editor refuses it as well (SEC-01).
  */
 
+import { coreIntentLabels } from "../core/core-intents.js";
 import type { Board } from "../core/types.js";
 import { applyObzPlan } from "../exchange/obf/index.js";
 import { obzImportPreview } from "./obz-import-preview.js";
@@ -79,7 +80,15 @@ export function createObzImportView(deps: WorkspaceDeps): ObzImportView {
     if (boards === null) {
       return;
     }
-    deps.update(applyObzPlan(deps.state(), boards));
+    const application = applyObzPlan(deps.state(), boards);
+    deps.update(application.state);
+    if (application.refused.length > 0) {
+      const names = application.refused
+        .map((entry) => entry.title + " (" + coreIntentLabels(entry.missing).join(", ") + ")")
+        .join(", ");
+      deps.notify("Tafel übernommen. Nicht übernommen: " + names + ". Jede Tafel braucht die vier Kern-Aussagen.");
+      return;
+    }
     deps.notify("Tafel übernommen.");
   }
 

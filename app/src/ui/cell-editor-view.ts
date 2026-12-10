@@ -19,13 +19,14 @@ import {
   replaceBoardCell,
   showBoardCell,
 } from "./board-editor.js";
-import type { BoardEditResult } from "./board-editor.js";
+import type { BoardEditResult, BoardRefusal, CellDraft } from "./board-editor.js";
 import { cellView, plannedChanges, renderCellPreview } from "./cell-preview-view.js";
 import { createSymbolEditor } from "./cell-symbol-view.js";
 import { chosenTarget, renderTargets, slotIdOf } from "./cell-target-view.js";
 import type { EditorAction } from "./access-policy.js";
 import { text } from "./texts.js";
-import type { Tile } from "../core/types.js";
+import { CORE_INTENT_LABELS, coreIntentOfTile } from "../core/core-intents.js";
+import type { AppState, Tile } from "../core/types.js";
 import type { WorkspaceDeps } from "./workspace-deps.js";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -95,10 +96,8 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
     return true;
   }
 
-  /** Applies a change of the board and records it in the history. */
-  function applyEdit(change: () => BoardEditResult): void {
-    const before = deps.state();
-    const result = change();
+  /** Writes a change into the history and shows it (EDU-01). */
+  function commit(before: AppState, result: BoardEditResult): void {
     if (!result.ok) {
       deps.notify(result.reason);
       return;
@@ -106,6 +105,37 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
     deps.history().push(result.label, before);
     deps.update(result.state);
     deps.notify(result.label);
+  }
+
+  /** Applies a change of the board and records it in the history. */
+  function applyEdit(change: () => BoardEditResult): void {
+    const before = deps.state();
+    commit(before, change());
+  }
+
+  /**
+   * Offers the way out of a refused change (COM-01, #33).
+   *
+   * The draft of the person is not thrown away: it becomes a new cell and
+   * the core cell stays where it is. Without the confirmation nothing
+   * changes and the draft stays in the inputs.
+   */
+  function offerAlternative(
+    before: AppState,
+    boardId: string,
+    draft: CellDraft,
+    result: BoardRefusal,
+  ): void {
+    const alternative = result.alternative;
+    if (alternative === undefined) {
+      deps.notify(result.reason);
+      return;
+    }
+    if (!deps.confirm(alternative.question)) {
+      deps.notify(result.reason);
+      return;
+    }
+    commit(before, addBoardCell(before, boardId, draft));
   }
 
   /** Draws the cells of the board and the inputs of the editor. */
@@ -164,6 +194,30 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
     );
   }
 
+  /**
+   * Asks whether a new wording keeps the meaning of a core cell (COM-01, #33).
+   *
+   * The meaning of a cell follows its symbol, so a new wording is allowed:
+   * a translation, another language or the own words of the person are
+   * legitimate. The person decides whether the cell still means the same
+   * thing; if it does not, the text becomes a new cell and the core cell
+   * stays where it is.
+   */
+  function keepsMeaning(tile: Tile, draft: CellDraft): boolean {
+    const intent = coreIntentOfTile(tile);
+    if (intent === undefined) {
+      return true;
+    }
+    const label = (draft.label ?? "").trim();
+    const speech = (draft.speechText ?? "").trim();
+    if (label === tile.label.trim() && speech === (tile.speechText ?? "").trim()) {
+      return true;
+    }
+    const question = "Soll die Zelle weiterhin die Aussage „" + CORE_INTENT_LABELS[intent]
+      + "“ bedeuten? Sonst wird der Text als neue Zelle angelegt.";
+    return deps.confirm(question);
+  }
+
   /** Writes the new content of the selected cell. */
   function applyCell(): void {
     if (refuse("change-cell")) {
@@ -174,12 +228,20 @@ export function createCellEditor(deps: WorkspaceDeps): CellEditor {
     if (board === undefined || tile === null) {
       return;
     }
-    applyEdit(() =>
-      replaceBoardCell(deps.state(), board.id, tile.id, {
-        label: cellLabel.value,
-        speechText: cellSpeech.value,
-      }),
-    );
+    const before = deps.state();
+    const draft = { label: cellLabel.value, speechText: cellSpeech.value };
+    const result = replaceBoardCell(before, board.id, tile.id, draft);
+    if (!result.ok) {
+      offerAlternative(before, board.id, draft, result);
+      return;
+    }
+    // A new wording on a core cell is allowed, but the person decides
+    // whether the cell still means the same thing (#33).
+    if (!keepsMeaning(tile, draft)) {
+      commit(before, addBoardCell(before, board.id, draft));
+      return;
+    }
+    commit(before, result);
   }
 
   /** Hides the selected cell or shows it again (COM-02). */

@@ -114,6 +114,20 @@ function joinPieces(pieces: readonly Uint8Array[], total: number): Uint8Array {
 }
 
 /**
+ * The pieces of one chunk of the browser, at most the size of a piece.
+ *
+ * The browser may hand over the whole file at once; the file is read in
+ * pieces anyway, so the turn of the interface is given between them.
+ */
+function piecesOf(chunk: Uint8Array): Uint8Array[] {
+  const pieces: Uint8Array[] = [];
+  for (let offset = 0; offset < chunk.byteLength; offset += CHUNK_BYTES) {
+    pieces.push(chunk.subarray(offset, Math.min(offset + CHUNK_BYTES, chunk.byteLength)));
+  }
+  return pieces;
+}
+
+/**
  * Reads the file in pieces and counts the bytes.
  *
  * The count is checked against the budget after every piece, so a file that
@@ -147,8 +161,13 @@ async function readPieces(
           reason: tooLargeReason(total, budget, options.locale),
         };
       }
-      pieces.push(step.value);
-      await yieldToTheInterface();
+      // The browser can hand over the whole file at once. The file is read in
+      // pieces of the budget anyway, so the board stays usable while a big
+      // file is read (INT-03).
+      for (const piece of piecesOf(step.value)) {
+        pieces.push(piece);
+        await yieldToTheInterface();
+      }
     }
   } catch {
     if (signal.aborted) {
