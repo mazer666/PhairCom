@@ -21,11 +21,15 @@ import {
 } from "../core/board.js";
 import { addCellQuestion, coreIntentsMissing, coreRefusal } from "./core-guard.js";
 import { CHANGE_LABELS } from "../core/history.js";
-import { searchConcepts } from "../symbols/catalog.js";
+import { resolveContent } from "./cell-content.js";
+import type { CellDraft } from "./cell-content.js";
 import type { Position } from "../core/board.js";
 import type { CoreAlternative } from "./core-guard.js";
 import type { CoreIntent } from "../core/core-intents.js";
-import type { AppState, Board, Concept, Tile } from "../core/types.js";
+import type { AppState, Board, Tile } from "../core/types.js";
+
+export { findSymbol, searchSymbols } from "./cell-content.js";
+export type { CellDraft } from "./cell-content.js";
 
 /**
  * A refused change: the reason is written in plain words for the person.
@@ -38,22 +42,11 @@ export type BoardRefusal = { ok: false; reason: string; alternative?: CoreAltern
 export type BoardEditDone = { ok: true; state: AppState; label: string };
 /** The result of every edit of the board editor. */
 export type BoardEditResult = BoardEditDone | BoardRefusal;
-/** The content a person writes into a cell. */
-export interface CellDraft {
-  /** The text on the cell; may be empty when a symbol carries the label. */
-  label?: string;
-  /** The spoken text; falls back to the symbol text and then to the label. */
-  speechText?: string;
-  /** Id of a concept of the symbol catalogue. */
-  symbolId?: string;
-}
 /** The options of removing a cell. */
 export interface RemoveOptions {
   /** True when the person confirmed the removal. */
   confirmed: boolean;
 }
-/** The resolved content of a cell. */
-type CellContent = { label: string; speechText: string; artwork?: Concept["artwork"] };
 /** The board and the cell an edit works on. */
 type Located = { board: Board; tile: Tile };
 
@@ -95,62 +88,6 @@ function isInside(board: Board, position: Position): boolean {
   const { row, column } = position;
   return Number.isInteger(row) && Number.isInteger(column)
     && row >= 0 && column >= 0 && row < board.rows && column < board.columns;
-}
-/**
- * Looks a concept of the catalogue up by its id. The catalogue is the only
- * source of a symbol; the module never invents a symbol type (SYM-01).
- */
-export function findSymbol(state: AppState, symbolId: string): Concept | null {
-  for (const pack of state.packs) {
-    const concept = pack.concepts.find((entry) => entry.id === symbolId);
-    if (concept !== undefined) {
-      return concept;
-    }
-  }
-  return null;
-}
-/**
- * Searches the catalogue of the state for symbols. Every concept appears once
- * in the result, no matter in how many packs it stands (SYM-03).
- */
-export function searchSymbols(state: AppState, query: string): Concept[] {
-  const seen = new Set<string>();
-  const matches: Concept[] = [];
-  for (const pack of state.packs) {
-    for (const concept of searchConcepts(pack, query)) {
-      if (seen.has(concept.id)) {
-        continue;
-      }
-      seen.add(concept.id);
-      matches.push(concept);
-    }
-  }
-  return matches;
-}
-/** Turns a draft into the content of a cell, using the catalogue for a symbol. */
-function resolveContent(state: AppState, draft: CellDraft, existing?: Tile): CellContent | string {
-  let concept: Concept | null = null;
-  if (draft.symbolId !== undefined && draft.symbolId.trim() !== "") {
-    concept = findSymbol(state, draft.symbolId);
-    if (concept === null) {
-      return "Dieses Symbol gibt es im Katalog nicht.";
-    }
-  }
-  // The text of the cell comes first, then the text the cell already has,
-  // then the text of the symbol. A chosen symbol therefore changes only the
-  // picture and never the label or the spoken text of the cell (SYM-01).
-  const label = (draft.label ?? "").trim() || existing?.label || concept?.label || "";
-  if (label === "") {
-    return "Eine Zelle braucht einen Text.";
-  }
-  const speechText =
-    (draft.speechText ?? "").trim() || existing?.speechText || existing?.label ||
-    concept?.speechText || label;
-  return {
-    label,
-    speechText,
-    ...(concept?.artwork === undefined ? {} : { artwork: concept.artwork }),
-  };
 }
 /**
  * Replaces the content of one cell. The cell keeps its id and its position

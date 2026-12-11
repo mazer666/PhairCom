@@ -43,13 +43,12 @@ export type {
 export {
   NATIVE_MAX_PAYLOAD_BYTES,
   PROVENANCE_FIELDS,
-  adoptPackage,
   missingProvenance,
   validatePackage,
 } from "./validate.js";
+export { adoptPackage } from "./adopt.js";
+export type { AdoptOptions, AdoptionResult } from "./adopt.js";
 export type {
-  AdoptOptions,
-  AdoptionResult,
   ProvenanceGap,
   SymbolResolver,
   ValidateOptions,

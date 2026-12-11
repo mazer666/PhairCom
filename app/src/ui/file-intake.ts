@@ -113,6 +113,16 @@ function joinPieces(pieces: readonly Uint8Array[], total: number): Uint8Array {
   return bytes;
 }
 
+/** The refusal of a file that is bigger than the budget of its path. */
+function tooLarge(total: number, budget: FileBudget, locale: string): IntakeBytes {
+  return { ok: false, code: "TOO_LARGE", reason: tooLargeReason(total, budget, locale) };
+}
+
+/** The refusal of a read that was stopped. */
+function cancelled(locale: string): IntakeBytes {
+  return { ok: false, code: "CANCELLED", reason: cancelledReason(locale) };
+}
+
 /**
  * The pieces of one chunk of the browser, at most the size of a piece.
  *
@@ -138,40 +148,35 @@ async function readPieces(
   options: IntakeOptions,
   signal: AbortSignal,
 ): Promise<IntakeBytes> {
-  const budget = options.budget;
   const reader = file.stream().getReader();
   const pieces: Uint8Array[] = [];
   let total = 0;
   try {
     for (;;) {
-      if (signal.aborted) {
-        await reader.cancel();
-        return { ok: false, code: "CANCELLED", reason: cancelledReason(options.locale) };
-      }
       const step = await reader.read();
       if (step.done || step.value === undefined) {
         break;
       }
       total += step.value.byteLength;
-      if (total > budget.maxBytes) {
+      if (total > options.budget.maxBytes) {
         await reader.cancel();
-        return {
-          ok: false,
-          code: "TOO_LARGE",
-          reason: tooLargeReason(total, budget, options.locale),
-        };
+        return tooLarge(total, options.budget, options.locale);
       }
       // The browser can hand over the whole file at once. The file is read in
       // pieces of the budget anyway, so the board stays usable while a big
       // file is read (INT-03).
       for (const piece of piecesOf(step.value)) {
+        if (signal.aborted) {
+          await reader.cancel();
+          return cancelled(options.locale);
+        }
         pieces.push(piece);
         await yieldToTheInterface();
       }
     }
   } catch {
     if (signal.aborted) {
-      return { ok: false, code: "CANCELLED", reason: cancelledReason(options.locale) };
+      return cancelled(options.locale);
     }
     return { ok: false, code: "UNREADABLE", reason: text("intake.unreadable", options.locale) };
   }

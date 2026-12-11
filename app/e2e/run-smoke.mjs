@@ -163,12 +163,20 @@ async function main() {
     }
   } finally {
     await browser.close();
+    // The connections that the browser keeps open would hold the process
+    // after the last check, so the run would never end (CI-POLICY).
+    server.closeAllConnections();
     server.close();
   }
   if (failures.length > 0) {
     console.error("\n" + failures.join("\n"));
     process.exitCode = 1;
   }
+  // The browser process and the driver of Playwright keep the process of Node
+  // alive after the last check, so the step of the workflow would never end
+  // and the run would be cancelled. The checks are done, so the script ends
+  // here with its result (CI-POLICY).
+  process.exit(process.exitCode ?? 0);
 }
 
 await main();

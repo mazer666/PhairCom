@@ -15,6 +15,12 @@ The publication runs in two jobs, so that the credential and the tools never mee
 | **build** | Installs the dependencies, runs the typecheck, the unit tests, the browser checks (with the browser of Playwright) and the documentation, provenance and requirement checks, builds the application, stages it, runs the read-only check of the bundle and writes the manifest of the artefact. It keeps the checked bundle and the manifest as artefacts of the run (90 days). | none |
 | **publish** | Takes the checked bundle from the artefact of the build job, verifies that it is the bundle of the commit of the run, writes the Worker configuration from the committed baseline, installs the publishing tool **without** a credential, publishes it with the credential in the deploy step alone and checks the published page anonymously with a browser. | `CLOUDFLARE_API_TOKEN`, only in the deploy step |
 
+### The browser suite has to end by itself
+
+The browser checks serve the built bundle from a local server. The server keeps the connections of the browser open, and an open connection holds the process of Node after the last check, so the step of the workflow would never end and the run would be cancelled after a long wait. The suite closes the connections and the server at the end, so the step ends with its exit code and the run continues with the documentation checks, the build and the publication.
+
+The runs of 9 and 10 December 2026 were cancelled in that step (48242335269, 48242754858, 48492637108); the defect is fixed with the commit that adds the closing of the connections.
+
 ### What protects the credentialed step
 
 - The workflow starts only for a push to `main` or a manual start of this repository; the `publish` job checks `github.ref == 'refs/heads/main'` again before it runs, so a run of another branch cannot reach it.
