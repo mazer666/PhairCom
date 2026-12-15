@@ -172,6 +172,9 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
     element<HTMLButtonElement>("load-template").addEventListener("click", () => {
       editor.loadTemplate(templateLibrary.value);
     });
+    element<HTMLButtonElement>("recreate-pilot-content").addEventListener("click", () => {
+      editor.recreatePilotContent();
+    });
     element<HTMLButtonElement>("print-routine").addEventListener("click", () => {
       drawPrint();
       window.print();

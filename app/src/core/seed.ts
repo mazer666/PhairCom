@@ -5,11 +5,7 @@
  * personal data. The pilot content language is German with the de-AT locale.
  */
 
-import { createBoard, slotPosition } from "./board.js";
-import { createRoutine } from "./routine.js";
-import { PILOT_GRID } from "./types.js";
-import { ARTWORK_VERSION, variantId } from "../symbols/artwork.js";
-import type { ArtworkRef, Board, Lifecycle, Locale, Routine } from "./types.js";
+import type { Lifecycle, Locale } from "./types.js";
 
 /** Id of the pilot home board. It is the first board of the seeded state. */
 export const PILOT_BOARD_ID = "board.pilot.start";
@@ -177,93 +173,13 @@ export const STARTER_ROUTINE_SEED: readonly StarterRoutineSeed[] = [
 ];
 
 /**
- * The artwork reference of a cell, or nothing when the cell has no symbol.
- *
- * The reference names the variant and its version, so the drawing of a cell
- * can be revised without changing the cell (SYM-01, F-04).
+ * The builder of the pilot content lives in "seed-build.ts", so this file
+ * stays the place of the seed itself: the ids, the cells and the steps.
  */
-function artworkOf(seed: SeedTile): ArtworkRef | undefined {
-  if (seed.conceptId === undefined) {
-    return undefined;
-  }
-  return { id: variantId(seed.conceptId, "fill"), version: ARTWORK_VERSION };
-}
-
-/** The pilot board: 4x4, core utterances on the first four cells (COM-01, COM-02). */
-export function createPilotBoard(): Board {
-  return createBoard({
-    id: PILOT_BOARD_ID,
-    title: "Start",
-    locale: PILOT_LOCALE,
-    columns: PILOT_GRID.columns,
-    rows: PILOT_GRID.rows,
-    tiles: PILOT_TILE_SEED.map((seed) => ({
-      label: seed.label,
-      ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
-      ...(artworkOf(seed) === undefined ? {} : { artwork: artworkOf(seed) as ArtworkRef }),
-      position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
-    })),
-  });
-}
-
-/** The choice board that the home board opens (COM-01, COM-05). */
-export function createPilotChoiceBoard(): Board {
-  return createBoard({
-    id: PILOT_CHOICE_BOARD_ID,
-    title: "Auswahl",
-    locale: PILOT_LOCALE,
-    columns: PILOT_GRID.columns,
-    rows: PILOT_GRID.rows,
-    tiles: PILOT_CHOICE_TILE_SEED.map((seed) => ({
-      label: seed.label,
-      ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
-      ...(artworkOf(seed) === undefined ? {} : { artwork: artworkOf(seed) as ArtworkRef }),
-      position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
-    })),
-  });
-}
-
-/**
- * The boards of the pilot, in the order the state holds them.
- *
- * The first board is the home board that every other board returns to
- * (GEN-04); the choice board is opened from it (COM-05).
- */
-/** The third prepared board with the everyday situations (COM-01). */
-export function createPilotDailyBoard(): Board {
-  return createBoard({
-    id: PILOT_DAILY_BOARD_ID,
-    title: "Alltag",
-    locale: PILOT_LOCALE,
-    columns: PILOT_GRID.columns,
-    rows: PILOT_GRID.rows,
-    tiles: PILOT_DAILY_TILE_SEED.map((seed) => ({
-      label: seed.label,
-      ...(seed.destinationBoardId === undefined ? {} : { destinationBoardId: seed.destinationBoardId }),
-      ...(artworkOf(seed) === undefined ? {} : { artwork: artworkOf(seed) as ArtworkRef }),
-      position: slotPosition(seed.slot, PILOT_GRID.columns, PILOT_GRID.rows),
-    })),
-  });
-}
-
-export function createPilotBoards(): Board[] {
-  return [createPilotBoard(), createPilotChoiceBoard(), createPilotDailyBoard()];
-}
-
-/** The starter routines of the pilot, in de-AT (EDU-04). */
-export function createStarterRoutines(): Routine[] {
-  return STARTER_ROUTINE_SEED.map((seed) =>
-    createRoutine({
-      id: seed.id,
-      title: seed.title,
-      locale: PILOT_LOCALE,
-      steps: seed.steps.map((step) => ({
-        text: step.text,
-        ...(step.conceptId === undefined
-          ? {}
-          : { artwork: { id: variantId(step.conceptId, "fill"), version: ARTWORK_VERSION } }),
-      })),
-      ...(seed.status === undefined ? {} : { status: seed.status }),
-    }),
-  );
-}
+export {
+  createPilotBoard,
+  createPilotBoards,
+  createPilotChoiceBoard,
+  createPilotDailyBoard,
+  createStarterRoutines,
+} from "./seed-build.js";

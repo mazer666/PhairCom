@@ -3,18 +3,18 @@ import { test } from "node:test";
 import { canEdit } from "../../src/ui/access-policy.js";
 import { createEditorController } from "../../src/ui/editor-controller.js";
 import { visibleRoutines } from "../../src/core/routine.js";
-import { createPilotBoard, createStarterRoutines } from "../../src/core/seed.js";
-import type { AppState } from "../../src/core/types.js";
+import { createPilotBoards, createStarterRoutines } from "../../src/core/seed.js";
+import type { AppState, Locale } from "../../src/core/types.js";
 import type { EditorControllerDeps } from "../../src/ui/editor-controller.js";
 
-function seedState(protectedEditor = false): AppState {
+function seedState(protectedEditor = false, contentLocale: Locale = "de-AT"): AppState {
   return {
-    boards: [createPilotBoard()],
+    boards: createPilotBoards(),
     routines: createStarterRoutines(),
     packs: [],
     preferences: {
       locale: "de-AT",
-      contentLocale: "de-AT",
+      contentLocale,
       theme: "leinen-petrol",
       protectedEditor,
     },
@@ -28,8 +28,8 @@ interface Harness {
   messages: string[];
 }
 
-function harness(protectedEditor = false): Harness {
-  let current = seedState(protectedEditor);
+function harness(protectedEditor = false, contentLocale: Locale = "de-AT"): Harness {
+  let current = seedState(protectedEditor, contentLocale);
   let selected: string | null = current.routines[0]?.id ?? null;
   const messages: string[] = [];
   const deps: EditorControllerDeps = {
@@ -186,4 +186,23 @@ test("a template is not added while the editor is protected", () => {
 
   assert.equal(test.current().routines.length, before, "the list stays as it is");
   assert.match(test.messages.join(" "), /geschützt/i);
+});
+
+test("the command of the person creates the pilot content in the content language", () => {
+  const test = harness(false, "fr");
+  const controller = createEditorController(test.deps);
+  controller.recreatePilotContent();
+  assert.equal(test.current().boards[0]?.locale, "fr");
+  assert.match(test.messages[0] ?? "", /Inhaltssprache/);
+});
+
+test("the command keeps a routine of the person", () => {
+  const test = harness(false, "fr");
+  const controller = createEditorController(test.deps);
+  const routine = test.current().routines[0];
+  assert.ok(routine !== undefined, "the starter routine exists");
+  controller.changeStep(routine.steps[0]?.id ?? "", "Mein Schritt");
+  controller.recreatePilotContent();
+  assert.equal(test.current().boards[0]?.locale, "fr");
+  assert.equal(test.current().routines[0]?.steps[0]?.text, "Mein Schritt");
 });

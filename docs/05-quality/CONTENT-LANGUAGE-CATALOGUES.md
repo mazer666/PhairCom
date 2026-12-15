@@ -23,11 +23,26 @@ F-03 asks for a named fallback instead of a silent mixture of languages. The res
 
 The meaning of a step stays with the base: the map of the intentions (`app/src/routines/communication-intents.ts`) names the meaning of a German word, and the resolver carries that meaning to the word of the other language. A meaning is the same in every language; only the word for it changes (COM-05).
 
+## The pilot content in another language
+
+The pilot content - the three boards and the starter routines - is seed content and not personal content, and a change of the content language never rewrites it (LAN-01). The person asks for it with a command in the preparation workspace: «Pilot content in the content language» (D-050):
+
+- A board or a routine that still carries the seed of its language is replaced by the seed of the chosen language, so the pilot speaks the language of the person.
+- A board or a routine that the person has changed keeps its words. The content of the person is never rewritten, and the print preview names the language the content really is in.
+- The boards and the routines are looked at separately, so a change of one of them never touches the other.
+- If both carry content of the person, the command is refused and the notice says so.
+- The four core utterances of a board carry the word of the core intents in that language; the meaning continues to follow the symbol (D-047).
+- The ids, the cells and the order of the steps stay the same in every language, so the links between the boards keep working.
+
+The texts live in `app/src/core/seed-texts/` (one file per language), the builder in `app/src/core/seed-build.ts` and the rule in `app/src/core/seed-language.ts`.
+
 ## What is proved
 
 - `app/tests/routines/locale-texts.test.ts` (eleven cases): every language has a text for every blueprint of every template; every translation keeps the structure of the base; a routine carries the language of its content; the core utterances carry the word of the language; the meaning of a step stays the same; a missing translation and a translation with another number of steps fall back; the content language never changes a routine that already exists; the template switch keeps the open routine and adds the routine of the new language; no translation carries a digit.
 - `app/e2e/checks-content-language.mjs` (two browser checks): a template carries the words of the chosen content language, and a saved routine keeps its words when the content language changes while the routine of the new language is added next to it.
 - The existing unit tests of the library (`app/tests/routines/library.test.ts`) stay green: the German base keeps its behaviour, its ids and its revisions.
+- `app/tests/core/seed-language.test.ts` (ten cases): every language has a text for every cell and every step; the seed of a language carries the words of that language; the four core cells carry the word of the core intents; the seed keeps the ids, the cells and the order of the base; the untouched seed follows the content language; a changed board keeps its words; a changed routine keeps its words while the boards follow; the interface language never touches the seed; the seed follows the language only once.
+- `app/e2e/checks-seed-language.mjs` (one browser check, in a window of its own): the pilot starts in German, a change of the content language alone leaves the board as it is, the command creates the boards and the starter routines in French, and a word of the person stays when the command is refused.
 
 ## What is NOT RUN
 

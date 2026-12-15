@@ -85,7 +85,13 @@ export function decideConflict(context: AppContext, links: AppLinks, decision: C
   links.render();
 }
 
-/** Takes over a new state, writes it and draws the page again (COM-02). */
+/**
+ * Takes over a new state, writes it and draws the page again (COM-02).
+ *
+ * A change of a setting never rewrites the content of the installation
+ * (LAN-01); the pilot content in another language is a separate command of
+ * the person.
+ */
 export function update(context: AppContext, links: AppLinks, next: AppState): void {
   context.state = next;
   persist(context);

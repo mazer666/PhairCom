@@ -26,7 +26,9 @@ import {
   renameStep,
   visibleRoutines,
 } from "../core/routine.js";
+import { pilotContentInContentLanguage } from "../core/seed-language.js";
 import { starterRoutinesFor, switchTemplate } from "../routines/library.js";
+import { text } from "./texts.js";
 import type { AppState, Routine } from "../core/types.js";
 import type { EditorAction } from "./access-policy.js";
 
@@ -61,6 +63,7 @@ export interface EditorController {
   removeStepBy(stepId: string): void;
   addStepText(): void;
   loadTemplate(templateId: string): void;
+  recreatePilotContent(): void;
 }
 
 /**
@@ -237,6 +240,30 @@ export function createEditorController(deps: EditorControllerDeps): EditorContro
     };
   }
 
+  /**
+   * Creates the prepared boards and the starter routines again in the
+   * content language (LAN-01, #29).
+   *
+   * The command is deliberate: a change of the content language never
+   * rewrites the content of the installation. The prepared content is
+   * replaced only while it still carries the seed; content of the person
+   * stays as it is.
+   */
+  function recreatePilotContent(): void {
+    const current = deps.state();
+    const result = pilotContentInContentLanguage(current, current.preferences.contentLocale);
+    if (result.refused) {
+      deps.notify(text("notify.pilotContentKept", current.preferences.locale));
+      return;
+    }
+    if (!result.changed) {
+      deps.notify(text("notify.pilotContentUnchanged", current.preferences.locale));
+      return;
+    }
+    deps.update(result.state);
+    deps.notify(text("notify.pilotContentCreated", current.preferences.locale));
+  }
+
   return {
     copyRoutine,
     deleteRoutine,
@@ -247,5 +274,6 @@ export function createEditorController(deps: EditorControllerDeps): EditorContro
     removeStepBy,
     addStepText,
     loadTemplate,
+    recreatePilotContent,
   };
 }
