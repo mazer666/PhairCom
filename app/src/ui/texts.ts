@@ -17,11 +17,11 @@
  * Plain data only: no runtime dependency, no network, no DOM.
  */
 
-import { DE_AT, EN } from "./texts-catalog.js";
+import { DE_AT, EN, ES, FR, IT } from "./texts-catalog.js";
 import { TEXT_KEYS } from "./texts-keys.js";
 import type { TextKey } from "./texts-keys.js";
 
-export { DE_AT, EN };
+export { DE_AT, EN, ES, FR, IT };
 export { TEXT_KEYS };
 export type { TextKey };
 
@@ -29,17 +29,23 @@ export type { TextKey };
 const CATALOGUES: Readonly<Record<string, Readonly<Record<TextKey, string>>>> = {
   "de-at": DE_AT,
   en: EN,
+  fr: FR,
+  it: IT,
+  es: ES,
 };
 
 /**
  * The interface languages that have a text catalogue (D-020).
  *
- * The interface is offered in German and in English. A language without a
- * catalogue is not offered, because a person would not get the language they
- * chose (LAN-01). The content language stays separate and offers every
- * language of the product.
+ * The interface is offered in German, English, French, Italian and Spanish.
+ * A language without a catalogue is not offered, because a person would not
+ * get the language they chose (LAN-01). The content language stays separate
+ * and offers every language of the product.
+ *
+ * The texts of French, Italian and Spanish are a draft until a fluent
+ * speaker has read them (F-03, #29).
  */
-export const INTERFACE_LOCALES = ["de-AT", "en"] as const;
+export const INTERFACE_LOCALES = ["de-AT", "en", "fr", "it", "es"] as const;
 
 /** A piece of content that is translated into a list of languages. */
 export interface ContentTranslationSource {
@@ -55,16 +61,48 @@ export interface ContentTranslationSource {
 export const interfaceTexts = {
   de: "Die Inhalte sind nur auf Deutsch vorhanden.",
   en: "The content is only available in German.",
+  fr: "Les contenus ne sont disponibles qu’en allemand.",
+  it: "I contenuti sono disponibili solo in tedesco.",
+  es: "Los contenidos solo están disponibles en alemán.",
 } as const;
 
-/** The names of the languages in plain words, in German and in English. */
-const LANGUAGE_NAMES: Readonly<Record<string, { de: string; en: string }>> = {
-  de: { de: "Deutsch", en: "German" },
-  en: { de: "Englisch", en: "English" },
-  fr: { de: "Französisch", en: "French" },
-  it: { de: "Italienisch", en: "Italian" },
-  es: { de: "Spanisch", en: "Spanish" },
+/** The names of the languages in plain words, in every interface language. */
+const LANGUAGE_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  de: { de: "Deutsch", en: "German", fr: "Allemand", it: "Tedesco", es: "Alemán" },
+  en: { de: "Englisch", en: "English", fr: "Anglais", it: "Inglese", es: "Inglés" },
+  fr: { de: "Französisch", en: "French", fr: "Français", it: "Francese", es: "Francés" },
+  it: { de: "Italienisch", en: "Italian", fr: "Italien", it: "Italiano", es: "Italiano" },
+  es: { de: "Spanisch", en: "Spanish", fr: "Espagnol", it: "Spagnolo", es: "Español" },
 };
+
+/**
+ * The sentences that name a language, in every interface language.
+ *
+ * The sentences live here, so that every place that names a language speaks
+ * the language of the person and not the language of the developer.
+ */
+const SENTENCES = {
+  de: {
+    missing: "Die Inhalte sind auf {available}, nicht auf {wanted}.",
+    mixed: "Die Inhalte sind auf {content}, die Oberfläche ist auf {interface}.",
+  },
+  en: {
+    missing: "The content is in {available}, not in {wanted}.",
+    mixed: "The content is in {content}, the interface is in {interface}.",
+  },
+  fr: {
+    missing: "Les contenus sont en {available}, pas en {wanted}.",
+    mixed: "Les contenus sont en {content}, l’interface est en {interface}.",
+  },
+  it: {
+    missing: "I contenuti sono in {available}, non in {wanted}.",
+    mixed: "I contenuti sono in {content}, l’interfaccia è in {interface}.",
+  },
+  es: {
+    missing: "Los contenidos están en {available}, no en {wanted}.",
+    mixed: "Los contenidos están en {content}, la interfaz está en {interface}.",
+  },
+} as const;
 
 /** The language part of a locale code, in lower case. */
 function baseLanguage(locale: string): string {
@@ -92,7 +130,24 @@ export function textKeysFor(locale: string): number {
 
 /** The text for the interface, in the language of the interface. */
 export function interfaceText(locale: string): string {
-  return baseLanguage(locale) === "en" ? interfaceTexts.en : interfaceTexts.de;
+  const key = baseLanguage(locale) as keyof typeof interfaceTexts;
+  return interfaceTexts[key] ?? interfaceTexts.de;
+}
+
+/**
+ * The sentence that names the language of the content and the language that
+ * was asked for, in the language of the interface.
+ */
+export function missingTranslationText(
+  interfaceLocale: string,
+  availableLocale: string,
+  wantedLocale: string,
+): string {
+  const key = baseLanguage(interfaceLocale) as keyof typeof SENTENCES;
+  const sentence = SENTENCES[key] ?? SENTENCES.de;
+  return sentence.missing
+    .replace("{available}", languageName(availableLocale, interfaceLocale))
+    .replace("{wanted}", languageName(wantedLocale, interfaceLocale));
 }
 
 /** The name of a language in plain words, in the language of the interface. */
@@ -101,7 +156,8 @@ export function languageName(locale: string, interfaceLocale: string): string {
   if (!names) {
     return locale.trim();
   }
-  return baseLanguage(interfaceLocale) === "en" ? names.en : names.de;
+  const key = baseLanguage(interfaceLocale);
+  return names[key] ?? names["de"] ?? locale.trim();
 }
 
 /** The content paths that have no translation in the requested language. */
@@ -127,10 +183,9 @@ export function contentTranslationWarning(locale: string, contentLocale: string)
   if (baseLanguage(locale) === baseLanguage(contentLocale)) {
     return null;
   }
-  const content = languageName(contentLocale, locale);
-  const interfaceLanguage = languageName(locale, locale);
-  if (baseLanguage(locale) === "en") {
-    return `The content is in ${content}, the interface is in ${interfaceLanguage}.`;
-  }
-  return `Die Inhalte sind auf ${content}, die Oberfläche ist auf ${interfaceLanguage}.`;
+  const key = baseLanguage(locale) as keyof typeof SENTENCES;
+  const sentence = SENTENCES[key] ?? SENTENCES.de;
+  return sentence.mixed
+    .replace("{content}", languageName(contentLocale, locale))
+    .replace("{interface}", languageName(locale, locale));
 }

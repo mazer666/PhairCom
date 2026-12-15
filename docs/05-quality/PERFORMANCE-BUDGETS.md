@@ -70,6 +70,22 @@ The measurement after the change:
 | `visible-feedback-latency` | 23 ms | 300 ms | kept |
 | `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
 
+## 6. The interface in five languages
+
+The interface catalogues of French, Italian and Spanish came with the wave of 8 December 2026 (#29). Three catalogues with 218 keys each add 49.5 KiB to the bundle and bring it to 297.5 KiB, and the budget gate failed against the limit of 255 KiB - the gate did its job a third time. The limit was raised to 310 KiB (D-049) with the same headroom as in D-041 and D-046. The compressed bundle is 83.8 KiB, so the offline bundle stays small enough for a slow mobile connection.
+
+The price is written down instead of being hidden: a person who never leaves German carries about 50 KiB more in the download than a person who uses only the pilot language. The catalogue is plain text in the bundle, because the application has to work offline without a second file and without a network (PLT-01, LAN-01).
+
+The measurement after the change:
+
+| Budget | Measured | Limit | State |
+| --- | --- | --- | --- |
+| `bundle-size` | 297.5 KiB | 310 KiB | kept |
+| `time-to-first-visible-field` | 156 ms | 1000 ms | kept |
+| `time-to-first-possible-input` | 176 ms | 1500 ms | kept |
+| `visible-feedback-latency` | 19 ms | 300 ms | kept |
+| `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
+
 ## 3. What stays open
 
 The measurement on the two reference devices of D-009 is **NOT RUN**: no device is confirmed, and the operating system version, the browser and the local voice are still missing. The facts are collected in two steps per device: [DEVICE-PROFILE-COLLECTION.md](DEVICE-PROFILE-COLLECTION.md). Until a device run exists, the budgets above describe the browser profile on the reference system only.

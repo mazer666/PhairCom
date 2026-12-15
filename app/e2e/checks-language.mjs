@@ -58,15 +58,41 @@ export function languageChecks() {
   assert.ok(hidden, "the warning disappears when the languages match");
     } },
 
-    { id: "LAN-01", name: "a language without a catalogue is not offered", fn: async (page) => {
+    { id: "LAN-01", name: "every offered interface language has a catalogue", fn: async (page) => {
   const options = await page.locator("#settings-locale option").evaluateAll((elements) =>
     elements.map((element) => element.value),
   );
-  assert.deepEqual(options, ["de-AT", "en"], "only the languages with a catalogue are offered");
+  assert.deepEqual(
+    options,
+    ["de-AT", "en", "fr", "it", "es"],
+    "only the languages with a catalogue are offered",
+  );
   const content = await page.locator("#settings-content-locale option").evaluateAll((elements) =>
     elements.map((element) => element.value),
   );
-  assert.ok(content.length > options.length, "the content language still offers every language");
+  assert.deepEqual(
+    content,
+    ["de-AT", "en", "fr", "it", "es"],
+    "the content language offers every language of the product",
+  );
+    } },
+
+    { id: "LAN-01", name: "the interface really changes to every offered language", fn: async (page) => {
+  for (const [locale, word] of [["fr", "Parler"], ["it", "Parla"], ["es", "Hablar"]]) {
+    await setSetting(page, "settings-locale", locale);
+    assert.equal(
+      await page.locator("#sentence-speak").innerText(),
+      word,
+      "the button speaks in " + locale,
+    );
+    assert.equal(
+      await page.locator("#open-help").innerText(),
+      locale === "fr" ? "Ouvrir l’aide" : locale === "it" ? "Apri la guida" : "Abrir la ayuda",
+      "the help button is in " + locale,
+    );
+  }
+  await setSetting(page, "settings-locale", "de-AT");
+  assert.equal(await page.locator("#sentence-speak").innerText(), "Sprechen", "the interface is German again");
     } },
   ];
 }

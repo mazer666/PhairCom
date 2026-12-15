@@ -13,7 +13,11 @@
  * Plain data in, plain text out: no DOM, no storage, no network.
  */
 
-import { contentTranslationWarning, interfaceText, languageName } from "./texts.js";
+import {
+  contentTranslationWarning,
+  interfaceText,
+  missingTranslationText,
+} from "./texts.js";
 
 /** What the warning needs to know about the content. */
 export interface PrintLanguageContext {
@@ -53,11 +57,10 @@ export function missingTranslationWarning(context: PrintLanguageContext): string
   if (baseLanguage(context.contentLocale) === baseLanguage(context.routineLocale)) {
     return null;
   }
-  const available = languageName(context.routineLocale, context.interfaceLocale);
-  const wanted = languageName(context.contentLocale, context.interfaceLocale);
-  const short = interfaceText(context.interfaceLocale);
-  if (baseLanguage(context.interfaceLocale) === "en") {
-    return short + " The content is in " + available + ", not in " + wanted + ".";
-  }
-  return short + " Die Inhalte sind auf " + available + ", nicht auf " + wanted + ".";
+  const sentence = missingTranslationText(
+    context.interfaceLocale,
+    context.routineLocale,
+    context.contentLocale,
+  );
+  return interfaceText(context.interfaceLocale) + " " + sentence;
 }
