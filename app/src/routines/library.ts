@@ -37,6 +37,13 @@ export { COMMUNICATION_INTENTS } from "./communication-intents.js";
 export { templateIntents } from "./template-intents.js";
 
 export { starterRoutinesFor } from "./starter-routines.js";
+export {
+  localizedBlueprintsFor,
+  resolveBlueprint,
+  untranslatedBlueprints,
+} from "./locale-resolver.js";
+export { BASE_CONTENT_LOCALE, LOCALE_TEXTS, textsOf } from "./locale-texts/index.js";
+export type { BlueprintText, LocaleTexts, StepText } from "./locale-texts/index.js";
 export { switchTemplate } from "./template-switch.js";
 export { prepareRoutine } from "./prepare-routine.js";
 export type { PreparedRoutine } from "./prepare-routine.js";

@@ -44,6 +44,7 @@ import { fileIntakeChecks } from "./checks-file-intake.mjs";
 import { focusChecks } from "./checks-focus.mjs";
 import { speechChecks } from "./checks-speech.mjs";
 import { coreIntentChecks } from "./checks-core-intents.mjs";
+import { contentLanguageChecks } from "./checks-content-language.mjs";
 import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
@@ -125,6 +126,7 @@ async function main() {
       ...shortcutChecks(),
       ...failureChecks(),
       ...templateChecks(),
+      ...contentLanguageChecks(),
       ...layoutChecks(),
       ...narrowBoardChecks(),
       ...updateChecks(),

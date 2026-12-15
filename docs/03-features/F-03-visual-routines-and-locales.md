@@ -25,7 +25,7 @@ These are examples, not mandatory instructions. Each step uses one short action,
 
 For the toilet routine, a person could add “Close the door” or “Ask for help” and remove steps that do not fit. The print title is editable. By default, the printout contains no names, photos, or progress state.
 
-The French, Italian, and Spanish starter text is drafted in [localized routine examples](F-03-routine-examples-fr-it-es.md). Content examples in their target language are intentionally not translated to English in GitHub documentation.
+The French, Italian, and Spanish starter text is drafted in [localized routine examples](F-03-routine-examples-fr-it-es.md). The template library of the application already follows the chosen content language: the German blueprints are the base, every other language is a catalogue of texts in its own file under `app/src/routines/locale-texts/`, and a missing translation falls back to the base and is named in the print preview. The texts of French, Italian and Spanish are a draft until a fluent speaker has read them ([CONTENT-LANGUAGE-CATALOGUES.md](../05-quality/CONTENT-LANGUAGE-CATALOGUES.md), D-048). Content examples in their target language are intentionally not translated to English in GitHub documentation.
 
 ## Design for paper, not as a screenshot
 

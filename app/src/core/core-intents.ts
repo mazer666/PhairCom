@@ -15,13 +15,13 @@
  */
 
 import { conceptOfVariant } from "../symbols/artwork.js";
+import { CORE_INTENT_LABELS_BY_LOCALE } from "./core-intent-labels.js";
+import { CORE_INTENTS } from "./core-intent-ids.js";
+import type { CoreIntent } from "./core-intent-ids.js";
 import type { Board, CoreUtterance, Routine, RoutineStep, Tile } from "./types.js";
 
-/** The four core intents, in the order the requirement names them. */
-export const CORE_INTENTS = ["no", "stop", "help", "pause"] as const;
-
-/** One core intent. */
-export type CoreIntent = (typeof CORE_INTENTS)[number];
+export { CORE_INTENTS };
+export type { CoreIntent };
 
 /** The stable semantic id of every core intent. */
 export const CORE_INTENT_IDS: Readonly<Record<CoreIntent, string>> = {
@@ -40,12 +40,9 @@ export const CORE_INTENT_CONCEPTS: Readonly<Record<CoreIntent, string>> = {
 };
 
 /** The German label of every core intent in the pilot content. */
-export const CORE_INTENT_LABELS: Readonly<Record<CoreIntent, CoreUtterance>> = {
-  no: "Nein",
-  stop: "Stopp",
-  help: "Hilfe",
-  pause: "Pause",
-};
+export const CORE_INTENT_LABELS = CORE_INTENT_LABELS_BY_LOCALE["de-AT"] as Readonly<
+  Record<CoreIntent, CoreUtterance>
+>;
 
 /**
  * The core intent of a concept of the catalogue, or undefined.

@@ -8,7 +8,8 @@
  */
 
 import { RoutineError, findRoutine } from "../core/routine.js";
-import type { Routine } from "../core/types.js";
+import { PILOT_LOCALE } from "../core/seed.js";
+import type { Locale, Routine } from "../core/types.js";
 import { starterRoutinesFor } from "./starter-routines.js";
 
 /**
@@ -23,11 +24,12 @@ export function switchTemplate(
   routines: Routine[],
   fromRoutineId: string,
   toTemplateId: string,
+  locale: Locale = PILOT_LOCALE,
 ): Routine[] {
   if (findRoutine(routines, fromRoutineId) === undefined) {
     throw new RoutineError("routine \"" + fromRoutineId + "\" is not in the list");
   }
-  const starters = starterRoutinesFor(toTemplateId);
+  const starters = starterRoutinesFor(toTemplateId, locale);
   const known = new Set(routines.map((routine) => routine.id));
   const missing = starters.filter((routine) => !known.has(routine.id));
   return [...routines, ...missing];

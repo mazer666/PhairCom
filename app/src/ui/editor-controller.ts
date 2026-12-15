@@ -212,14 +212,15 @@ export function createEditorController(deps: EditorControllerDeps): EditorContro
     }
     const current = deps.state();
     const anchor = deps.selected()?.id ?? current.routines[0]?.id;
+    const locale = current.preferences.contentLocale;
     if (anchor === undefined) {
-      const routines = starterRoutinesFor(templateId);
+      const routines = starterRoutinesFor(templateId, locale);
       deps.select(routines[0]?.id ?? null);
       deps.update({ ...current, routines });
       deps.notify("Vorlage geladen.");
       return;
     }
-    const routines = switchTemplate(current.routines, anchor, templateId);
+    const routines = switchTemplate(current.routines, anchor, templateId, locale);
     deps.update({ ...current, routines });
     deps.notify("Vorlage hinzugefügt. Die offene Routine bleibt unverändert.");
   }
