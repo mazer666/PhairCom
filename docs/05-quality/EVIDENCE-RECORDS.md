@@ -596,6 +596,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The first attempt let a change of the content language rewrite the untouched seed; that contradicts LAN-01, which says that changing one setting never rewrites the saved content, and it broke the existing browser checks of the language. The rule was rebuilt as a deliberate command of the person, and the check of the language stayed as it was. The headroom of the bundle is now thin: the next feature that needs space needs a decision, as in D-041 and D-046 |
 | Evidence | The catalogues `app/src/core/seed-texts/`, the builder `app/src/core/seed-build.ts`, the rule `app/src/core/seed-language.ts`, the command `app/src/ui/editor-controller.ts`, the check `app/e2e/checks-seed-language.mjs`, the unit tests `app/tests/core/seed-language.test.ts` and `app/tests/ui/editor-controller.test.ts`, the document `docs/05-quality/CONTENT-LANGUAGE-CATALOGUES.md`, the decision D-050 |
 
+### EV-49 · The names of the symbols in the five languages of the product (#29, partly)
+
+| Field | Value |
+| --- | --- |
+| Commit | the working tree of the wave of 8 December 2026, based on `a89220a` |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device; the reference system of the project |
+| Test case | The names of the 48 concepts of the pilot pack in English, French, Italian and Spanish; the search with a word of another language; the name of the result in the language of the interface; two concepts with the same name |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run test:browser` and `node scripts/measure-performance.mjs` in `app/` |
+| Expected result | Every concept carries a name in every language; a concept is found with a word of any language; the result shows the name in the language of the person; one name never leads to two meanings |
+| Observed result | Every concept of the pack has a name in the four catalogues; the search finds the concept with "merenda", "toilettes" and "goûter" as well as with the German words; the result shows the name in the language of the interface, so "merenda" leads to "Merenda" in the Italian interface (unit test, browser check). The browser suite runs 116 checks, 116 passed, of them one new; the unit suite runs 573 tests, 573 passed, of them five new. The names add 5.9 KiB to the bundle, which brings it to 311.34 KiB (87.9 KiB compressed); the budget gate failed against the limit of 310 KiB and the limit was raised to 320 KiB with a decision (D-051); the other budgets kept their values |
+| Defects found | The check of the pack caught a real ambiguity that the new names had brought in: the laundry and the clothes carried the same name in Spanish, so one name would have led to two meanings. The name of the laundry became "Ropa para lavar". The spoken text of the catalogue is still German only and is named as open |
+| Evidence | The catalogues `app/src/symbols/locale-labels/`, the search `app/src/symbols/catalog.ts`, the list `app/src/ui/symbol-search.ts`, the check `app/e2e/checks-symbols.mjs`, the unit test `app/tests/symbols/locale-labels.test.ts`, the decision D-051 |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

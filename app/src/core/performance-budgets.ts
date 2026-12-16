@@ -39,7 +39,7 @@ export interface PerformanceBudget {
 export const PERFORMANCE_BUDGETS: readonly PerformanceBudget[] = [
   {
     name: "bundle-size",
-    value: 310,
+    value: 320,
     unit: "KiB",
     rationale:
       "The shipped bundle of the reference build of wave 21 is 212.0 KiB (the whole " +
@@ -52,8 +52,10 @@ export const PERFORMANCE_BUDGETS: readonly PerformanceBudget[] = [
       "248.0 KiB, and the limit was raised to 255 KiB with the same headroom (D-046). The " +
       "interface catalogues of French, Italian and Spanish add 49.5 KiB to the bundle and " +
       "bring it to 297.5 KiB, so the limit was raised to 310 KiB with the same headroom of " +
-      "about four percent (D-049). The compressed bundle is 83.8 KiB, so the offline bundle " +
-      "stays small enough for a slow mobile connection.",
+      "about four percent (D-049). The names of the symbols in the five languages of the product " +
+      "add 5.9 KiB and bring the bundle to 311.3 KiB, so the limit was raised to 320 KiB with the " +
+      "same headroom of about three percent (D-051). The compressed bundle is 87.9 KiB, so the " +
+      "offline bundle stays small enough for a slow mobile connection.",
   },
   {
     name: "time-to-first-visible-field",

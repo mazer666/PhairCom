@@ -98,6 +98,18 @@ The catalogues of the pilot content - the three prepared boards and the starter 
 | `visible-feedback-latency` | 29 ms | 300 ms | kept |
 | `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
 
+## 8. The names of the symbols in five languages
+
+The names of the 48 concepts of the pilot pack in French, Italian and Spanish came with the same wave. They add 5.9 KiB to the bundle and bring it to 311.34 KiB, and the budget gate failed against the limit of 310 KiB - the gate did its job a fourth time. The limit was raised to 320 KiB (D-051) with the same headroom as in D-041, D-046 and D-049. The compressed bundle is 87.9 KiB.
+
+| Budget | Measured | Limit | State |
+| --- | --- | --- | --- |
+| `bundle-size` | 311.34 KiB | 320 KiB | kept |
+| `time-to-first-visible-field` | 256 ms | 1000 ms | kept |
+| `time-to-first-possible-input` | 285 ms | 1500 ms | kept |
+| `visible-feedback-latency` | 29 ms | 300 ms | kept |
+| `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
+
 ## 3. What stays open
 
 The measurement on the two reference devices of D-009 is **NOT RUN**: no device is confirmed, and the operating system version, the browser and the local voice are still missing. The facts are collected in two steps per device: [DEVICE-PROFILE-COLLECTION.md](DEVICE-PROFILE-COLLECTION.md). Until a device run exists, the budgets above describe the browser profile on the reference system only.

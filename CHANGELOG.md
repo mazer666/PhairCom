@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- The names of the 48 symbols are written in the five languages of the product: a person finds a symbol with a word of their own language and reads the name in the language of the interface. One name never leads to two meanings.
 - The three prepared boards and the starter routines can be created again in the chosen content language, with a command of the person in the preparation workspace. A change of the content language alone never rewrites the content.
 - The interface is offered in the five languages of the product: German, English, French, Italian and Spanish. A language is offered only when its catalogue is complete, the sentences that name a language exist in every interface language, and the French, Italian and Spanish texts are a draft until a fluent speaker has read them.
 - The starter content of the templates follows the chosen content language: every blueprint of every template has a text in English, French, Italian and Spanish, a missing translation falls back to the German base and is named in the print preview, and a routine that already exists keeps its words.

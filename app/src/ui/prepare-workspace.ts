@@ -192,6 +192,7 @@ export function createPrepareWorkspace(deps: WorkspaceDeps): PrepareWorkspace {
           symbolResults,
           pack,
           symbolSearch.value,
+          deps.state().preferences.locale,
           (choice) => {
             cells.applySymbol(choice.concept.id);
           },

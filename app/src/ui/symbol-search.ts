@@ -10,8 +10,8 @@
  * text of the cell, never its place (EDU-01, COM-02).
  */
 
-import { searchConcepts } from "../symbols/catalog.js";
-import type { Concept, SymbolPack } from "../core/types.js";
+import { conceptLabel, searchConcepts } from "../symbols/catalog.js";
+import type { Concept, Locale, SymbolPack } from "../core/types.js";
 import { symbolElement } from "./symbol-image.js";
 import type { ArtworkStyle } from "../symbols/geometry/svg.js";
 
@@ -42,6 +42,7 @@ export function renderSymbolResults(
   list: HTMLUListElement,
   pack: SymbolPack,
   query: string,
+  locale: Locale,
   onChoose?: (choice: SymbolChoice) => void,
   style: ArtworkStyle = "fill",
   describeChange?: (concept: Concept) => string | null,
@@ -62,7 +63,7 @@ export function renderSymbolResults(
       button.append(drawing);
     }
     const label = document.createElement("span");
-    label.textContent = concept.label;
+    label.textContent = conceptLabel(concept, locale);
     const meta = document.createElement("span");
     meta.className = "symbol-meta";
     meta.textContent = " · " + describe(concept);

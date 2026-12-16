@@ -15,7 +15,8 @@
  *   is ambiguous and is reported as such (SYM-03).
  */
 
-import type { Concept, SymbolPack } from "../core/types.js";
+import type { Concept, Locale, SymbolPack } from "../core/types.js";
+import { labelOf, labelsOfConcept } from "./locale-labels/index.js";
 
 /** Provenance fields every delivered symbol has to carry (SEC-01, SYM-01). */
 export const PROVENANCE_FIELDS = ["license", "provenance", "reviewStatus"] as const;
@@ -101,13 +102,33 @@ function termMatches(term: string, needle: string): boolean {
   return needle.length >= PREFIX_MIN_LENGTH && term.startsWith(needle);
 }
 
-/** The label and the agreed search variants of a concept; speech text is not a search field. */
+/**
+ * The terms of a concept: its own label, the agreed search variants and the
+ * names of the concept in the other languages; the speech text is not a
+ * search field.
+ *
+ * A person searches with a word of their own language, so a concept is found
+ * with the name it carries in any language of the product (LAN-01).
+ */
 function conceptTerms(concept: Concept): string[] {
   const terms = [normalizeTerm(concept.label)];
   for (const variant of concept.searchVariants ?? []) {
     terms.push(normalizeTerm(variant));
   }
+  for (const name of labelsOfConcept(concept.id)) {
+    terms.push(normalizeTerm(name));
+  }
   return terms.filter((term) => term !== "");
+}
+
+/**
+ * The name of a concept in a language.
+ *
+ * A language without a name for the concept falls back to the name of the
+ * concept itself, so a result is never nameless (F-03).
+ */
+export function conceptLabel(concept: Concept, locale: Locale): string {
+  return labelOf(concept.id, locale, concept.label);
 }
 
 /**

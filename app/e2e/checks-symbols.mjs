@@ -8,6 +8,7 @@
  */
 
 import assert from "node:assert/strict";
+import { setSetting } from "./checks-support.mjs";
 
 export function symbolChecks() {
   return [
@@ -28,6 +29,22 @@ export function symbolChecks() {
         const results = await page.locator("#symbol-results .symbol-result").count();
         assert.equal(results, 1, "the query finds exactly one concept");
       }
+    }},
+    { id: "LAN-01", name: "a symbol is found with a word of any language", fn: async (page) => {
+      await page.click("#open-prepare");
+      await page.fill("#symbol-search", "merenda");
+      await page.waitForSelector("#symbol-results .symbol-result", { state: "attached" });
+      assert.equal(
+        await page.locator("#symbol-results .symbol-result").count(),
+        1,
+        "the Italian word finds exactly one concept",
+      );
+      await setSetting(page, "settings-locale", "it");
+      await page.fill("#symbol-search", "merenda");
+      await page.waitForSelector("#symbol-results .symbol-result", { state: "attached" });
+      const label = await page.locator("#symbol-results .symbol-result span").first().innerText();
+      assert.equal(label, "Merenda", "the result shows the name in the language of the interface");
+      await setSetting(page, "settings-locale", "de-AT");
     }},
     { id: "COM-02", name: "a written symbol shows up in the cell and no cell changes its place", fn: async (page, context) => {
       await page.click("#open-prepare");
