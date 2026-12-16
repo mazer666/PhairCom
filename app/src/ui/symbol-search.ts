@@ -10,13 +10,13 @@
  * text of the cell, never its place (EDU-01, COM-02).
  */
 
-import { conceptLabel, searchConcepts } from "../symbols/catalog.js";
+import { conceptLabel, conceptSpeechText, searchConcepts } from "../symbols/catalog.js";
 import type { Concept, Locale, SymbolPack } from "../core/types.js";
 import { symbolElement } from "./symbol-image.js";
 import type { ArtworkStyle } from "../symbols/geometry/svg.js";
 
-function describe(concept: Concept): string {
-  const parts = [concept.speechText ?? concept.label];
+function describe(concept: Concept, locale: Locale): string {
+  const parts = [conceptSpeechText(concept, locale)];
   if (concept.reviewStatus !== undefined) {
     parts.push(concept.reviewStatus);
   }
@@ -66,7 +66,7 @@ export function renderSymbolResults(
     label.textContent = conceptLabel(concept, locale);
     const meta = document.createElement("span");
     meta.className = "symbol-meta";
-    meta.textContent = " · " + describe(concept);
+    meta.textContent = " · " + describe(concept, locale);
     button.append(label, meta);
     const preview = describeChange?.(concept);
     if (preview !== undefined && preview !== null) {

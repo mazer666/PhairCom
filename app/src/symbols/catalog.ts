@@ -16,7 +16,7 @@
  */
 
 import type { Concept, Locale, SymbolPack } from "../core/types.js";
-import { labelOf, labelsOfConcept } from "./locale-labels/index.js";
+import { labelOf, labelsOfConcept, speechOf } from "./locale-texts/index.js";
 
 /** Provenance fields every delivered symbol has to carry (SEC-01, SYM-01). */
 export const PROVENANCE_FIELDS = ["license", "provenance", "reviewStatus"] as const;
@@ -129,6 +129,16 @@ function conceptTerms(concept: Concept): string[] {
  */
 export function conceptLabel(concept: Concept, locale: Locale): string {
   return labelOf(concept.id, locale, concept.label);
+}
+
+/**
+ * The spoken text of a concept in a language.
+ *
+ * A language without a sentence for the concept falls back to the sentence
+ * of the concept itself, so a symbol always has something to say (F-03).
+ */
+export function conceptSpeechText(concept: Concept, locale: Locale): string {
+  return speechOf(concept.id, locale, concept.speechText ?? concept.label);
 }
 
 /**

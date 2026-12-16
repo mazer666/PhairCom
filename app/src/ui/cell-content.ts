@@ -9,7 +9,7 @@
  * Pure module: no DOM, no storage, no network.
  */
 
-import { searchConcepts } from "../symbols/catalog.js";
+import { conceptLabel, conceptSpeechText, searchConcepts } from "../symbols/catalog.js";
 import type { AppState, Concept, Tile } from "../core/types.js";
 
 /** The content a person writes into a cell. */
@@ -73,13 +73,18 @@ export function resolveContent(state: AppState, draft: CellDraft, existing?: Til
       return "Dieses Symbol gibt es im Katalog nicht.";
     }
   }
-  const label = (draft.label ?? "").trim() || existing?.label || concept?.label || "";
+  const locale = state.preferences.contentLocale;
+  const label =
+    (draft.label ?? "").trim() ||
+    existing?.label ||
+    (concept === null ? "" : conceptLabel(concept, locale)) ||
+    "";
   if (label === "") {
     return "Eine Zelle braucht einen Text.";
   }
   const speechText =
     (draft.speechText ?? "").trim() || existing?.speechText || existing?.label ||
-    concept?.speechText || label;
+    (concept === null ? "" : conceptSpeechText(concept, locale)) || label;
   return {
     label,
     speechText,

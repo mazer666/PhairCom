@@ -110,6 +110,20 @@ The names of the 48 concepts of the pilot pack in French, Italian and Spanish ca
 | `visible-feedback-latency` | 29 ms | 300 ms | kept |
 | `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
 
+## 9. The spoken texts of the symbols in five languages
+
+The sentences that the symbols speak in French, Italian and Spanish came with the same wave. They add 8.1 KiB to the bundle and bring it to 319.38 KiB, which is still under the limit of 320 KiB but leaves almost no room. The limit was raised to 330 KiB (D-052) with the same headroom as in D-041, D-046, D-049 and D-051. The compressed bundle is 90.3 KiB.
+
+The bundle now carries the interface, the templates, the pilot content and the names of the symbols in five languages. The next feature that needs space needs a decision or a smaller build: the way out of the bundle is not more text in one file, but a second file that is read when it is needed - which the offline model of the browser profile does not allow yet.
+
+| Budget | Measured | Limit | State |
+| --- | --- | --- | --- |
+| `bundle-size` | 319.38 KiB | 330 KiB | kept |
+| `time-to-first-visible-field` | 195 ms | 1000 ms | kept |
+| `time-to-first-possible-input` | 296 ms | 1500 ms | kept |
+| `visible-feedback-latency` | 101 ms | 300 ms | kept |
+| `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
+
 ## 3. What stays open
 
 The measurement on the two reference devices of D-009 is **NOT RUN**: no device is confirmed, and the operating system version, the browser and the local voice are still missing. The facts are collected in two steps per device: [DEVICE-PROFILE-COLLECTION.md](DEVICE-PROFILE-COLLECTION.md). Until a device run exists, the budgets above describe the browser profile on the reference system only.

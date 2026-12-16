@@ -609,6 +609,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The check of the pack caught a real ambiguity that the new names had brought in: the laundry and the clothes carried the same name in Spanish, so one name would have led to two meanings. The name of the laundry became "Ropa para lavar". The spoken text of the catalogue is still German only and is named as open |
 | Evidence | The catalogues `app/src/symbols/locale-labels/`, the search `app/src/symbols/catalog.ts`, the list `app/src/ui/symbol-search.ts`, the check `app/e2e/checks-symbols.mjs`, the unit test `app/tests/symbols/locale-labels.test.ts`, the decision D-051 |
 
+### EV-50 · The symbols speak the language of the content (#29, partly)
+
+| Field | Value |
+| --- | --- |
+| Commit | the working tree of the wave of 8 December 2026, based on `511881a` |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device; the reference system of the project |
+| Test case | The sentence of every concept of the pilot pack in English, French, Italian and Spanish; the sentence in the result of the search; the name and the sentence of a cell without a word of its own; a cell with a word of its own |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run test:browser` and `node scripts/measure-performance.mjs` in `app/` |
+| Expected result | Every concept carries a sentence in every language; the result of the search shows the sentence in the language of the interface; a cell without a word of its own takes the name and the sentence of the content language; a cell with a word of its own keeps it, so the voice speaks the language the person reads |
+| Observed result | Every concept of the pack carries a sentence in the four catalogues; the result of the search shows "Je voudrais aller aux toilettes." in the French interface (browser check); a cell without a word takes the name and the sentence of the content language, and a cell with a word of its own keeps it (unit test). The browser suite runs 117 checks, 117 passed, of them one new; the unit suite runs 580 tests, 580 passed, of them seven new. The sentences add 8.1 KiB to the bundle, which brings it to 319.38 KiB (90.3 KiB compressed); the limit was raised to 330 KiB with a decision (D-052); the other budgets kept their values |
+| Defects found | The first attempt of the browser check expected the spoken text of a cell to change when a symbol was written into a cell that already had a word. That would have mixed two languages on one cell, and the word of the person has to win; the check now proves the sentence in the result of the search and the unit test proves the empty cell |
+| Evidence | The catalogues `app/src/symbols/locale-texts/`, the catalogue of the domain `app/src/symbols/catalog.ts`, the content of a cell `app/src/ui/cell-content.ts`, the list of the search `app/src/ui/symbol-search.ts`, the check `app/e2e/checks-symbols.mjs`, the unit test `app/tests/symbols/locale-texts.test.ts`, the decision D-052 |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

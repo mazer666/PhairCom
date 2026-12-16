@@ -46,6 +46,19 @@ export function symbolChecks() {
       assert.equal(label, "Merenda", "the result shows the name in the language of the interface");
       await setSetting(page, "settings-locale", "de-AT");
     }},
+    { id: "LAN-01", name: "a symbol speaks the language of the person", fn: async (page) => {
+      await page.click("#open-prepare");
+      await setSetting(page, "settings-locale", "fr");
+      await page.fill("#symbol-search", "toilettes");
+      await page.waitForSelector("#symbol-results .symbol-result", { state: "attached" });
+      const meta = await page.locator("#symbol-results .symbol-result .symbol-meta").first().innerText();
+      assert.match(
+        meta,
+        /voudrais aller aux toilettes/,
+        "the result speaks the language of the person",
+      );
+      await setSetting(page, "settings-locale", "de-AT");
+    }},
     { id: "COM-02", name: "a written symbol shows up in the cell and no cell changes its place", fn: async (page, context) => {
       await page.click("#open-prepare");
       const cell = await page.locator("#cell-select option").evaluateAll((options) => {
