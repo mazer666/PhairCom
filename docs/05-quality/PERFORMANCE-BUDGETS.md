@@ -124,6 +124,20 @@ The bundle now carries the interface, the templates, the pilot content and the n
 | `visible-feedback-latency` | 101 ms | 300 ms | kept |
 | `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
 
+## 10. The help in five languages
+
+The topics of the help in French, Italian and Spanish came with the wave of 17 December 2026. They add 7.8 KiB to the bundle and bring it to 327.17 KiB, which still keeps the limit of 330 KiB (D-053). The compressed bundle is 95.5 KiB, so the offline bundle stays small enough for a slow mobile connection.
+
+The headroom under the limit is now less than one percent: the bundle carries the interface, the templates, the pilot content, the names and the spoken texts of the symbols and the topics of the help in five languages. The next feature that needs space needs a decision or a smaller build, the way it was written down in D-041, D-046, D-049, D-051 and D-052. The way out of the bundle is not more text in one file, but a second file that is read when it is needed - which the offline model of the browser profile does not allow yet.
+
+| Budget | Measured | Limit | State |
+| --- | --- | --- | --- |
+| `bundle-size` | 327.17 KiB | 330 KiB | kept |
+| `time-to-first-visible-field` | 157 ms | 1000 ms | kept |
+| `time-to-first-possible-input` | 211 ms | 1500 ms | kept |
+| `visible-feedback-latency` | 54 ms | 300 ms | kept |
+| `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
+
 ## 3. What stays open
 
 The measurement on the two reference devices of D-009 is **NOT RUN**: no device is confirmed, and the operating system version, the browser and the local voice are still missing. The facts are collected in two steps per device: [DEVICE-PROFILE-COLLECTION.md](DEVICE-PROFILE-COLLECTION.md). Until a device run exists, the budgets above describe the browser profile on the reference system only.

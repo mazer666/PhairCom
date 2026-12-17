@@ -46,6 +46,7 @@ import { speechChecks } from "./checks-speech.mjs";
 import { coreIntentChecks } from "./checks-core-intents.mjs";
 import { contentLanguageChecks } from "./checks-content-language.mjs";
 import { seedLanguageChecks } from "./checks-seed-language.mjs";
+import { helpLanguageChecks } from "./checks-help-language.mjs";
 import { openDetails } from "./checks-support.mjs";
 
 const root = fileURLToPath(new URL("../dist-app/", import.meta.url));
@@ -129,6 +130,7 @@ async function main() {
       ...templateChecks(),
       ...contentLanguageChecks(),
       ...seedLanguageChecks(),
+      ...helpLanguageChecks(),
       ...layoutChecks(),
       ...narrowBoardChecks(),
       ...updateChecks(),

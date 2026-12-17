@@ -7,8 +7,21 @@
  *
  * The topics are data, so the roles and the steps can be checked without a
  * browser. The rendering lives in `help-view.ts`.
+ *
+ * The German text below is the base of the help and the fallback of every
+ * language. The other languages live in `help-texts/`, one file per language,
+ * so a fluent speaker can read them line by line.
+ *
+ * The help speaks the language of the interface (D-053): every step names a
+ * control of the interface - "Rückgängig", "Kopie anlegen" - and a person can
+ * only find a control that is on the screen. The content language stays with
+ * the content of the board (LAN-01).
  */
 
+import type { Locale } from "../core/types.js";
+import { helpTextOf } from "./help-texts/index.js";
+import type { HelpTopicText } from "./help-texts/types.js";
+import { text } from "./texts.js";
 import type { TextKey } from "./texts.js";
 
 /** The role a person reads the help for. */
@@ -26,12 +39,10 @@ export interface HelpTopic {
   steps: readonly string[];
 }
 
-export const HELP_ROLES: readonly { id: HelpRole; title: string }[] = [
-  { id: "self", title: "Ich kommuniziere selbst" },
-  { id: "support", title: "Ich begleite jemanden" },
-  { id: "family", title: "Familie und Gäste" },
-];
+/** The roles the help offers. */
+export const HELP_ROLES: readonly HelpRole[] = ["self", "support", "family"];
 
+/** The topics of the help in the base language (de-AT). */
 export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: "help.self.board",
@@ -108,35 +119,43 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
 ];
 
 /**
- * The topics for one role, with the topics for everyone at the end.
+ * The topics for one role, in one language (D-053).
  *
  * The topics for everyone come last, so a person reads what concerns the
- * role first and the shared knowledge afterwards.
+ * role first and the shared knowledge afterwards. A language without a text
+ * for a topic falls back to the German base, so a topic is never empty.
  */
-export function helpForRole(role: HelpRole): HelpTopic[] {
+export function helpForRole(role: HelpRole, locale: Locale = "de-AT"): HelpTopic[] {
   return [
     ...HELP_TOPICS.filter((topic) => topic.role === role),
     ...HELP_TOPICS.filter((topic) => topic.role === "all"),
-  ];
+  ].map((topic) => inLocale(topic, locale));
 }
 
 /** One topic by its id, or undefined when the id is unknown. */
-export function helpTopic(id: string): HelpTopic | undefined {
-  return HELP_TOPICS.find((topic) => topic.id === id);
+export function helpTopic(id: string, locale: Locale = "de-AT"): HelpTopic | undefined {
+  const topic = HELP_TOPICS.find((entry) => entry.id === id);
+  return topic === undefined ? undefined : inLocale(topic, locale);
 }
 
-/** The title of a role, or a neutral text when the role is unknown. */
-export function helpRoleTitle(role: string): string {
-  return HELP_ROLES.find((entry) => entry.id === role)?.title ?? "Hilfe";
+/**
+ * The title of a role in the language of the interface, or a neutral text
+ * when the role is unknown (D-053).
+ */
+export function helpRoleTitle(role: string, locale: string = "de-AT"): string {
+  if (!HELP_ROLES.includes(role as HelpRole)) {
+    return text("help.title", locale);
+  }
+  return text(helpRoleKey(role as HelpRole), locale);
 }
 
 /**
  * The catalogue key of the title of a role (LAN-01).
  *
- * The chrome of the help follows the interface language, while the topics
- * stay in the content language.
+ * The chrome of the help and its topics speak the same language, because a
+ * step names a control of the interface (D-053).
  */
-export function helpRoleKey(role: string): TextKey {
+export function helpRoleKey(role: HelpRole): TextKey {
   if (role === "support") {
     return "help.support";
   }
@@ -144,4 +163,11 @@ export function helpRoleKey(role: string): TextKey {
     return "help.family";
   }
   return "help.self";
+}
+
+/** The topic with the title and the steps of one language (D-053). */
+function inLocale(topic: HelpTopic, locale: Locale): HelpTopic {
+  const base: HelpTopicText = { title: topic.title, steps: topic.steps };
+  const translated = helpTextOf(topic.id, locale, base);
+  return { ...topic, title: translated.title, steps: translated.steps };
 }

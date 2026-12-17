@@ -4,8 +4,12 @@
  * The help is a panel, not a dialog that blocks the board: the person can
  * read it and go back to the communication without closing anything
  * (GEN-04).
+ *
+ * The chrome of the help and its topics speak the same language, because a
+ * step names a control of the interface (D-053).
  */
 
+import type { Locale } from "../core/types.js";
 import type { ShortcutBindings } from "../core/shortcuts.js";
 import type { HelpRole, HelpTopic } from "./help.js";
 import { helpForRole, helpRoleKey } from "./help.js";
@@ -17,7 +21,7 @@ export interface HelpViewOptions {
   onClose(): void;
   /** Called when the person picks another role. */
   onRole(role: HelpRole): void;
-  /** The interface language of the chrome of the help (LAN-01). */
+  /** The interface language of the chrome and of the topics (D-053). */
   locale: string;
   /** The keys that are set right now; the list shows them (D-024). */
   shortcuts?: ShortcutBindings;
@@ -87,7 +91,7 @@ export function renderHelp(
   container.append(close);
 }
 
-/** The topics of a role, ready for the rendering. */
-export function topicsForRole(role: HelpRole): HelpTopic[] {
-  return helpForRole(role);
+/** The topics of a role in one language, ready for the rendering (D-053). */
+export function topicsForRole(role: HelpRole, locale: Locale): HelpTopic[] {
+  return helpForRole(role, locale);
 }

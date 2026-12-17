@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HELP_ROLES, HELP_TOPICS, helpForRole, helpRoleTitle, helpTopic } from "../../src/ui/help.js";
+import { HELP_ROLES, HELP_TOPICS, helpForRole, helpTopic } from "../../src/ui/help.js";
 
 test("every role has at least one topic", () => {
   for (const role of HELP_ROLES) {
-    const topics = helpForRole(role.id);
-    assert.ok(topics.length > 0, "the role " + role.id + " has a topic");
+    const topics = helpForRole(role);
+    assert.ok(topics.length > 0, "the role " + role + " has a topic");
   }
 });
 
@@ -27,7 +27,6 @@ test("the keyboard and the restore help exist for everyone", () => {
 
 test("an unknown topic id returns undefined", () => {
   assert.equal(helpTopic("help.unknown"), undefined);
-  assert.equal(helpRoleTitle("unknown"), "Hilfe");
 });
 
 test("every topic has short steps", () => {

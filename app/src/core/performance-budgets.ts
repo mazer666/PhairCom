@@ -56,10 +56,13 @@ export const PERFORMANCE_BUDGETS: readonly PerformanceBudget[] = [
       "add 5.9 KiB and bring the bundle to 311.3 KiB, so the limit was raised to 320 KiB with the " +
       "same headroom of about three percent (D-051). The spoken texts of the symbols in the five " +
       "languages add 8.1 KiB and bring the bundle to 319.4 KiB, so the limit was raised to 330 KiB " +
-      "with the same headroom of about three percent (D-052). The compressed bundle is 90.3 KiB, so " +
-      "the offline bundle stays small enough for a slow mobile connection. The bundle now holds the " +
-      "interface, the templates, the pilot content and the names of the symbols in five languages; " +
-      "the next feature that needs space needs a decision or a smaller build.",
+      "with the same headroom of about three percent (D-052). The topics of the help in French, Italian " +
+      "and Spanish add 7.8 KiB and bring the bundle to 327.2 KiB, which still keeps the limit of 330 KiB " +
+      "(D-053). The compressed bundle is 95.5 KiB, so the offline bundle stays small enough for a slow " +
+      "mobile connection. The bundle now holds the interface, the templates, the pilot content, the " +
+      "names and the spoken texts of the symbols and the topics of the help in five languages; the " +
+      "headroom under the limit is now less than one percent, so the next feature that needs space " +
+      "needs a decision or a smaller build.",
   },
   {
     name: "time-to-first-visible-field",

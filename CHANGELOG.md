@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- The help speaks the language of the interface: the seven topics and the three roles are written in the five languages of the product, a step names the control of that language, and the content language leaves the help as it is. The open help stays inside a screen of 320 pixels with doubled text.
 - Every symbol speaks the language of the content: the result of the search shows the sentence in the language of the person, and a cell without a word of its own takes the name and the sentence of the content language.
 - The names of the 48 symbols are written in the five languages of the product: a person finds a symbol with a word of their own language and reads the name in the language of the interface. One name never leads to two meanings.
 - The three prepared boards and the starter routines can be created again in the chosen content language, with a command of the person in the preparation workspace. A change of the content language alone never rewrites the content.

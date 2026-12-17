@@ -27,6 +27,8 @@ For the toilet routine, a person could add “Close the door” or “Ask for he
 
 The French, Italian, and Spanish starter text is drafted in [localized routine examples](F-03-routine-examples-fr-it-es.md). The template library of the application already follows the chosen content language: the German blueprints are the base, every other language is a catalogue of texts in its own file under `app/src/routines/locale-texts/`, and a missing translation falls back to the base and is named in the print preview. The texts of French, Italian and Spanish are a draft until a fluent speaker has read them ([CONTENT-LANGUAGE-CATALOGUES.md](../05-quality/CONTENT-LANGUAGE-CATALOGUES.md), D-048). Content examples in their target language are intentionally not translated to English in GitHub documentation.
 
+The help follows the interface language and not the content language: every step of the help names a control of the interface, and a person can only find a control that is on the screen. The seven topics of the help are written in the five languages of the product in their own files under `app/src/ui/help-texts/`, the German text stays the base and the fallback, and the French, Italian and Spanish texts are a draft until a fluent speaker has read them (D-053, [HELP-LANGUAGE-CATALOGUES.md](../05-quality/HELP-LANGUAGE-CATALOGUES.md)).
+
 ## Design for paper, not as a screenshot
 
 - A4 portrait by default, with numbered steps from top to bottom. Keep each symbol beside its text. Use generous margins and a readable monochrome option regardless of the app theme. Optional checkboxes are for paper only.

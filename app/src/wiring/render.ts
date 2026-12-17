@@ -38,6 +38,7 @@ export function render(context: AppContext, views: AppViews): void {
   document.documentElement.dataset["printSize"] = preferences.printFontSize ?? "medium";
   document.documentElement.dataset["largeTargets"] =
     preferences.largeTargets === true ? "on" : "off";
+  views.help.refresh();
   views.board.draw();
   views.prepare.draw();
   views.files.draw();

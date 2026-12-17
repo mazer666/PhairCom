@@ -48,6 +48,35 @@
     overflow-wrap: anywhere;
   }
 
+  /* A long word in the help breaks instead of running over the edge of the
+     screen: German compounds like "wiederherstellen" are longer than the
+     cell of a small screen with doubled root text (ACC-01, issue #32). */
+  .help-topic h3,
+  .help-steps li {
+    overflow-wrap: anywhere;
+  }
+
+  /* The buttons of the roles in the help fit into the screen even when the
+     root text is doubled: a button may shrink and its word breaks instead
+     of running over the edge of the screen (ACC-01, issue #32). */
+  .help-roles button {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* The list of the keys in the help fits into the screen even when the
+     root text is doubled: the name stands above its key instead of beside
+     it, so the chip cannot push the page to the side (ACC-01, issue #32). */
+  .shortcut-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1) 0;
+  }
+
+  .shortcut-sheet dt {
+    overflow-wrap: anywhere;
+  }
+
   /* The navigation keeps its buttons inside the screen even when the root
      text is doubled. The button of the active view may shrink, but it is
      never cut off and never reaches over the edge of the screen. */
