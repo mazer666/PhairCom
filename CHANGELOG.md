@@ -1,5 +1,7 @@
 # Changelog
 ## Unreleased
+- A device that loses its voice in the middle of a session is driven in the browser: nothing is said, the visible utterance stays, the reason is named for the screen reader, and the board stays operable.
+- The coverage register is audited against the code: nine rows that named a proved thing as open were corrected, and only a person, a device or the owner stays open.
 - The help speaks the language of the interface: the seven topics and the three roles are written in the five languages of the product, a step names the control of that language, and the content language leaves the help as it is. The open help stays inside a screen of 320 pixels with doubled text.
 - Every symbol speaks the language of the content: the result of the search shows the sentence in the language of the person, and a cell without a word of its own takes the name and the sentence of the content language.
 - The names of the 48 symbols are written in the five languages of the product: a person finds a symbol with a word of their own language and reads the name in the language of the interface. One name never leads to two meanings.

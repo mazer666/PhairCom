@@ -635,6 +635,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The first browser check of the wave measured the open help at 506 CSS pixels on a screen of 320 CSS pixels with 200 percent root text: the list of the keys in the help and the buttons of the roles ran over the edge of the screen, and a long German compound in a topic did not break. The list of the keys now stands in one column, the buttons of the roles may shrink, and a long word in a topic breaks; the check proves it in every language |
 | Evidence | The base of the help `app/src/ui/help.ts`, the catalogues `app/src/ui/help-texts/`, the rendering `app/src/ui/help-view.ts`, the wiring `app/src/wiring/help.ts`, the narrow layout `app/src/ui/narrow.css`, the check `app/e2e/checks-help-language.mjs`, the unit test `app/tests/ui/help-texts.test.ts`, the decision D-053 |
 
+### EV-52 · A device that loses its voice in the middle of a session (REL-03, issue #22, partly)
+
+| Field | Value |
+| --- | --- |
+| Commit | the working tree of the wave of 18 December 2026, based on `a9f9377` |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels, no assistive technology, no device; the reference system of the project; the speech engine is synthetic |
+| Test case | A device with a local voice that loses every voice in the middle of a session; a device that replaces the voice the person has chosen; a device that has no voice at all |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run test:browser` and `node scripts/measure-performance.mjs` in `app/` |
+| Expected result | Nothing is said without a voice of the device; the visible utterance stays; the reason is named in the line of the application and in a notice that a screen reader announces; the board stays operable and the person keeps building the sentence |
+| Observed result | The utterance that follows the loss of the voice is not spoken, the sentence of the person stays ("Hilfe Pause"), the reason is named ("Sprache" resp. "Stimme"), the status line announces itself politely, and a further tile still reaches the sentence. A device without any voice names the reason in the line of the application at the start and the board stays operable. The browser suite runs 124 checks, 124 passed, of them three new; the unit suite runs 587 tests, 587 passed. The application code did not change in this wave, so the bundle stays at 327.17 KiB and keeps the limit of 330 KiB |
+| Defects found | None. The behaviour of the application was correct in all three cases, so the wave closed the gap with evidence instead of a change. The first attempt of the third check waited for the notice to be visible; the notice stands in the folded list of the status line, while the line itself shows the reason in one sentence, and the check reads the text instead of the visibility |
+| Evidence | The synthetic engine `app/e2e/fake-speech.mjs`, the checks `app/e2e/checks-voice-loss.mjs` and `app/e2e/checks-speech.mjs`, the adapter `app/src/adapters/speech.ts`, the boundary `app/src/speech/speech-boundary.ts`, the policy `app/src/speech/voice-policy.ts`, the notice `app/src/speech/refusal-notice.ts`, the decision D-054 |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

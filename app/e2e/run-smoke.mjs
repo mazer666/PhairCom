@@ -43,6 +43,7 @@ import { narrowBoardChecks } from "./checks-narrow-board.mjs";
 import { fileIntakeChecks } from "./checks-file-intake.mjs";
 import { focusChecks } from "./checks-focus.mjs";
 import { speechChecks } from "./checks-speech.mjs";
+import { voiceLossChecks } from "./checks-voice-loss.mjs";
 import { coreIntentChecks } from "./checks-core-intents.mjs";
 import { contentLanguageChecks } from "./checks-content-language.mjs";
 import { seedLanguageChecks } from "./checks-seed-language.mjs";
@@ -143,6 +144,7 @@ async function main() {
       ...fileIntakeChecks(),
       ...focusChecks(),
       ...speechChecks(),
+      ...voiceLossChecks(),
       // The core checks change a cell of the board and take the change
       // back, so they run after the checks that count the cells.
       ...coreIntentChecks(),
