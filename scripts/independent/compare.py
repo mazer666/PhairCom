@@ -39,6 +39,48 @@ def _tile_differences(first: dict, second: dict, tile_id: str) -> list:
     return names
 
 
+# The fields of a routine that the comparison always looks at. The state of
+# the routine is one of them, because the native format carries it (EDU-04).
+ROUTINE_FIELDS = ("id", "title", "locale", "revision", "status")
+
+
+def _steps(routine: dict) -> dict:
+    """The steps of a routine, addressed by their id."""
+    return {str(step.get("id", "")): step for step in routine.get("steps", [])}
+
+
+def _step_differences(first: dict, second: dict, step_id: str) -> list:
+    """The differences of one step of the routine."""
+    names = []
+    if first.get("text") != second.get("text"):
+        names.append(f"the step {step_id} differs in the field \"text\"")
+    left_art = first.get("artwork", {})
+    right_art = second.get("artwork", {})
+    if isinstance(left_art, dict) and isinstance(right_art, dict):
+        for field in ("id", "version"):
+            if left_art.get(field) != right_art.get(field):
+                names.append(f"the symbol of the step {step_id} differs in the field \"{field}\"")
+    return names
+
+
+def compare_routines(first: dict, second: dict) -> list:
+    """Every difference between two routines of the application."""
+    differences = []
+    for field in ROUTINE_FIELDS:
+        if first.get(field) != second.get(field):
+            differences.append(f"the routine differs in the field \"{field}\"")
+    left = _steps(first)
+    right = _steps(second)
+    for step_id in sorted(set(left) | set(right)):
+        if step_id not in left:
+            differences.append(f"the step {step_id} is missing in the first routine")
+        elif step_id not in right:
+            differences.append(f"the step {step_id} is missing in the second routine")
+        else:
+            differences.extend(_step_differences(left[step_id], right[step_id], step_id))
+    return differences
+
+
 def compare_boards(first: dict, second: dict, include_losses: bool = False) -> list:
     """Every difference between two boards of the application."""
     differences = []

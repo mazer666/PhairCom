@@ -73,6 +73,7 @@ export const FR: Readonly<Record<TextKey, string>> = {
   "button.exportDocx": "Exporter un fichier Word",
   "button.exportBackup": "Exporter une sauvegarde",
   "button.exportPackage": "Exporter le tableau dans un fichier",
+  "button.exportRoutine": "Exporter la routine dans un fichier",
   "button.exportObf": "Exporter le tableau en fichier OBF",
   "button.exportObz": "Exporter le tableau en paquet OBZ",
   "button.reset": "Réinitialiser l’appareil",

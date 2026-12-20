@@ -7,9 +7,9 @@
  * (INT-03). There is no automatic retry.
  */
 
-import { adoptPackage, exportBoard, readPackage, serializePackage } from "../exchange/index.js";
+import { adoptPackage, exportBoard, exportRoutine, readPackage, serializePackage } from "../exchange/index.js";
 import type { ValidationIssue } from "../exchange/validate.js";
-import type { AppState, Board } from "../core/types.js";
+import type { AppState, Board, Routine } from "../core/types.js";
 
 export interface ImportOutcome {
   ok: boolean;
@@ -49,6 +49,24 @@ export function exportBoardFile(board: Board): string {
   const envelope = exportBoard(board);
   downloadFile(boardFileName(board), serializePackage(envelope), "application/json");
   return boardFileName(board);
+}
+
+/** File name of an exported routine. */
+export function routineFileName(routine: Routine, now: Date = new Date()): string {
+  const day = now.toISOString().slice(0, 10);
+  return "phaircom-routine-" + routine.id + "-" + day + ".phy";
+}
+
+/**
+ * Writes the routine as a package file (INT-01, EDU-04).
+ *
+ * The package carries the state of the routine, so that a second program
+ * reads the same lifecycle that the application shows.
+ */
+export function exportRoutineFile(routine: Routine): string {
+  const envelope = exportRoutine(routine);
+  downloadFile(routineFileName(routine), serializePackage(envelope), "application/json");
+  return routineFileName(routine);
 }
 
 /**

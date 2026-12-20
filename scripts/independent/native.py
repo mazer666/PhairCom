@@ -55,13 +55,43 @@ def read_native_board_file(path: str) -> dict:
         return read_native_board(handle.read())
 
 
+def read_native_routine(text: str) -> dict:
+    """The routine of a package of the application."""
+    envelope = read_native_package(text)
+    if envelope["kind"] != "routine":
+        raise NativeError("UNKNOWN_KIND", "The package holds no routine.")
+    return envelope["payload"]
+
+
+def read_native_routine_file(path: str) -> dict:
+    """The routine of a package file of the application."""
+    with open(path, "r", encoding="utf-8") as handle:
+        return read_native_routine(handle.read())
+
+
+def read_native_package_file(path: str) -> dict:
+    """The whole envelope of a package file of the application."""
+    with open(path, "r", encoding="utf-8") as handle:
+        return read_native_package(handle.read())
+
+
 def write_native_board(board: dict, path: str, timestamp: str = "") -> None:
     """Write a board as a package of the application."""
+    _write_native_package("board", board, path, timestamp)
+
+
+def write_native_routine(routine: dict, path: str, timestamp: str = "") -> None:
+    """Write a routine as a package of the application."""
+    _write_native_package("routine", routine, path, timestamp)
+
+
+def _write_native_package(kind: str, payload: dict, path: str, timestamp: str) -> None:
+    """Write one payload as a package of the application."""
     envelope = {
         "format": NATIVE_FORMAT_ID,
         "version": NATIVE_FORMAT_VERSION,
-        "kind": "board",
-        "payload": board,
+        "kind": kind,
+        "payload": payload,
     }
     if timestamp:
         envelope["timestamp"] = timestamp

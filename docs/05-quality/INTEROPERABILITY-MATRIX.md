@@ -205,6 +205,39 @@ by the browser checks of the import.
 | The exchange with a second, foreign application | nothing | the reader was written by this project, so it is no proof of the interoperability with another application | **NOT RUN** | section 7 names what a second, foreign application would still have to prove |
 | The export of the same profile from the application | the board is written as an OBF file with its pictures and as an OBZ package with the boards it opens; the notice names the file and every field that the format cannot carry | the revision, the status, the locale and the id of a native cell do not travel; the pictures of the symbols are SVG out of the drawing of the installation and are not taken into the symbol collection by the reader | green | `app/tests/exchange/obf-export.test.ts`; the browser checks of `app/e2e/checks-obf-export.mjs`; the test `tests/test_exchange_independence.py`, class `AppExportTest`, which reads the written file with the independent program and names only the losses `revision` and `status` |
 
+### 6.1 The routine package of the application (the export of 20 December 2026)
+
+The native format carries three kinds of content: a board, a routine and a symbol pack.
+Since the wave of 20 December 2026 the application writes the open routine as a package
+as well, so that the state of a routine travels to a second program. The writer of the
+package is the button "Routine als Datei exportieren" in the preparation workspace; the
+reader is the program under `scripts/independent/`, which shares no code with the
+application (D-055).
+
+| Field group | What the native package carries | What it drops | State | Where the proof lies |
+| --- | --- | --- | --- | --- |
+| The identity of the routine | `payload.id`, `payload.title`, `payload.locale` | nothing | green | `tests/test_native_routine_roundtrip.py`, `test_the_fixture_is_a_routine_package_of_the_application`; the fixture `tests/fixtures/routine-native.json`, which the application has written itself |
+| The state of the routine | `payload.status` with "draft", "active" or "discarded". The field is optional, so an older package stays readable | nothing | green | `tests/test_native_routine_roundtrip.py`, `test_the_fixture_carries_the_state_of_the_routine` and `test_a_routine_that_is_written_again_keeps_every_field`; the field list `app/src/exchange/format-fields.ts:40` |
+| The steps of the routine | `payload.steps` with the id, the text and the symbol reference of every step | nothing | green | the round trip of the same test file; the comparison `scripts/independent/compare.py`, `compare_routines` and `ROUTINE_FIELDS` |
+| The revision | `payload.revision` | nothing | green | the same comparison; the field list `app/src/exchange/format-fields.ts:37` |
+| The writing of the package | the preparation workspace writes the open routine; the notice names the content of the file and the place the person chose | a routine that is not the open one is not written with it | green | the browser check `app/e2e/checks-routine-package.mjs`, `INT-01 · the routine package carries the state of the routine`; the export `app/src/ui/package-transfer.ts` |
+| The reading with a program outside the application | the program reads the package, writes it back and compares the two field by field | a package with another kind is refused with the reason `UNKNOWN_KIND` | green | `tests/test_native_routine_roundtrip.py`, `test_the_round_trip_keeps_the_content_and_the_state` and `test_a_package_that_holds_no_routine_is_refused` |
+| The container of OBF and OBZ | nothing of the routine: the container of this project carries boards and their pictures | the state, the revision and the locale of the routine | green for the loss that is named | `scripts/independent/mapping.py`, `losses()`; the section 5.1 of this document |
+| The exchange with a second, foreign application | nothing | the round trip is proven with a program of this project | **NOT RUN** | section 7 names what a second, foreign application would still have to prove |
+
+### 9.1 The wave of 20 December 2026
+
+All commands were run in this working copy on 20 December 2026.
+
+| Command | Result |
+| --- | --- |
+| `python3 -m unittest discover -s tests` | 81 tests, 0 failures, 1 skipped (`tests/test_native_routine_roundtrip.py` alone: 6 tests, 0 failures) |
+| `cd app && npm run test:unit` | 590 tests, 0 failures, 0 skipped |
+| `cd app && npm run build` | build succeeded, `dist-app/index.html` 326.51 kB |
+| `cd app && npm run test:browser` | 125 checks, 0 failures, exit code 0 |
+| `node app/scripts/measure-performance.mjs` | `bundle-size` 328.17 KiB against the limit of 330 KiB, all five budgets kept |
+| `python3 -m scripts.independent inspect tests/fixtures/routine-native.json` | the content of the package: the kind routine, the title, the locale, the steps and the state |
+| `python3 -m scripts.independent compare` on two routine packages | 0 differences |
 ## 7. What a second, foreign application would still have to prove
 
 The program under `scripts/independent/` is independent of the application

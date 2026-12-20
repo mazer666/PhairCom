@@ -5,7 +5,7 @@ Usage:
     python3 -m scripts.independent to-obf INPUT.phy OUTPUT.obf [--images DIR]
     python3 -m scripts.independent to-obz OUTPUT.obz INPUT.phy [INPUT.phy ...]
     python3 -m scripts.independent to-native INPUT.obf OUTPUT.phy
-    python3 -m scripts.independent compare FIRST SECOND
+    python3 -m scripts.independent compare FIRST SECOND [--all-fields]
 
 The program reads and writes files only. It never reaches into the network.
 """
@@ -16,9 +16,14 @@ import os
 import sys
 
 from .archive import read_obf, read_obz, write_obf, write_obz
-from .compare import compare_boards
+from .compare import compare_boards, compare_routines
 from .mapping import boards_to_package, document_to_board, losses
-from .native import read_native_board_file, write_native_board
+from .native import (
+    NativeError,
+    read_native_board_file,
+    read_native_package_file,
+    write_native_board,
+)
 
 
 def load_board(path: str) -> dict:
@@ -51,14 +56,7 @@ def describe(path: str) -> dict:
         package = read_obf(path)
         documents = [package.root]
     else:
-        board = read_native_board_file(path)
-        return {
-            "kind": "phaircom.native",
-            "boards": 1,
-            "title": board.get("title", ""),
-            "locale": board.get("locale", ""),
-            "tiles": len(board.get("tiles", [])),
-        }
+        return describe_native(path)
     boards = []
     for document in documents:
         for page in document.pages:
@@ -76,6 +74,37 @@ def describe(path: str) -> dict:
         "symbols": len(documents[0].symbols) if documents else 0,
         "pages": boards,
     }
+
+
+def describe_native(path: str) -> dict:
+    """A short description of a package of the application."""
+    envelope = read_native_package_file(path)
+    kind = envelope["kind"]
+    payload = envelope["payload"]
+    described = {"kind": "phaircom.native", "content": kind}
+    if kind == "board":
+        described.update(
+            {
+                "boards": 1,
+                "title": payload.get("title", ""),
+                "locale": payload.get("locale", ""),
+                "tiles": len(payload.get("tiles", [])),
+                "status": payload.get("status", ""),
+            }
+        )
+    elif kind == "routine":
+        described.update(
+            {
+                "routines": 1,
+                "title": payload.get("title", ""),
+                "locale": payload.get("locale", ""),
+                "steps": len(payload.get("steps", [])),
+                "status": payload.get("status", ""),
+            }
+        )
+    else:
+        described.update({"concepts": len(payload.get("concepts", []))})
+    return described
 
 
 def command_inspect(args: argparse.Namespace) -> int:
@@ -128,11 +157,23 @@ def command_to_native(args: argparse.Namespace) -> int:
     return 0
 
 
+def compare_packages(first: str, second: str, include_losses: bool = False) -> list:
+    """Every difference between two packages of the application."""
+    one = read_native_package_file(first)
+    two = read_native_package_file(second)
+    if one["kind"] != two["kind"]:
+        raise NativeError(
+            "UNKNOWN_KIND",
+            f"The packages hold different content: {one['kind']} and {two['kind']}.",
+        )
+    if one["kind"] == "routine":
+        return compare_routines(one["payload"], two["payload"])
+    return compare_boards(one["payload"], two["payload"], include_losses=include_losses)
+
+
 def command_compare(args: argparse.Namespace) -> int:
-    """Compare two boards and name every difference."""
-    first = load_board(args.first)
-    second = load_board(args.second)
-    differences = compare_boards(first, second, include_losses=args.all_fields)
+    """Compare two packages and name every difference."""
+    differences = compare_packages(args.first, args.second, include_losses=args.all_fields)
     for name in differences:
         print(name)
     print(f"{len(differences)} differences")
@@ -159,7 +200,7 @@ def build_parser() -> argparse.ArgumentParser:
     to_native.add_argument("input")
     to_native.add_argument("output")
     to_native.set_defaults(run=command_to_native)
-    compare = commands.add_parser("compare", help="compare two boards")
+    compare = commands.add_parser("compare", help="compare two packages")
     compare.add_argument("first")
     compare.add_argument("second")
     compare.add_argument("--all-fields", action="store_true", help="also compare the fields the format cannot carry")

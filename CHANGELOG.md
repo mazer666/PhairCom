@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- A routine leaves the application as a native package that carries its state: the preparation workspace writes the open routine, and the program outside the application reads the package, writes it back and finds no difference.
 - A device that loses its voice in the middle of a session is driven in the browser: nothing is said, the visible utterance stays, the reason is named for the screen reader, and the board stays operable.
 - The coverage register is audited against the code: nine rows that named a proved thing as open were corrected, and only a person, a device or the owner stays open.
 - The help speaks the language of the interface: the seven topics and the three roles are written in the five languages of the product, a step names the control of that language, and the content language leaves the help as it is. The open help stays inside a screen of 320 pixels with doubled text.

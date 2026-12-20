@@ -138,6 +138,19 @@ The headroom under the limit is now less than one percent: the bundle carries th
 | `visible-feedback-latency` | 54 ms | 300 ms | kept |
 | `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
 
+## 11. The routine export
+
+The export of the open routine as a native package came with the wave of 20 December 2026 (D-055). The button, the name of the file and the reading of the package add 1.0 KiB to the bundle and bring it to 328.17 KiB, which still keeps the limit of 330 KiB. The compressed bundle is 95.9 KiB.
+
+The headroom under the limit is now less than one percent. The next feature that needs space needs a decision or a smaller build, the way it was written down in D-041, D-046, D-049, D-051, D-052 and D-053.
+
+| Budget | Measured | Limit | State |
+| --- | --- | --- | --- |
+| `bundle-size` | 328.17 KiB | 330 KiB | kept |
+| `time-to-first-visible-field` | 266 ms | 1000 ms | kept |
+| `time-to-first-possible-input` | 301 ms | 1500 ms | kept |
+| `visible-feedback-latency` | 35 ms | 300 ms | kept |
+| `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
 ## 3. What stays open
 
 The measurement on the two reference devices of D-009 is **NOT RUN**: no device is confirmed, and the operating system version, the browser and the local voice are still missing. The facts are collected in two steps per device: [DEVICE-PROFILE-COLLECTION.md](DEVICE-PROFILE-COLLECTION.md). Until a device run exists, the budgets above describe the browser profile on the reference system only.

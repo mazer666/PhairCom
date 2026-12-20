@@ -70,6 +70,7 @@ export const TEXT_KEYS = [
   "button.exportDocx",
   "button.exportBackup",
   "button.exportPackage",
+  "button.exportRoutine",
   "button.reset",
   "label.importBackup",
   "label.importPackage",

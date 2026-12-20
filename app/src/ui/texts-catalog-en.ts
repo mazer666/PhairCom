@@ -73,6 +73,7 @@ export const EN: Readonly<Record<TextKey, string>> = {
   "button.exportDocx": "Export a Word file",
   "button.exportBackup": "Export a backup",
   "button.exportPackage": "Export the board as a file",
+  "button.exportRoutine": "Export the routine as a file",
   "button.exportObf": "Export the board as an OBF file",
   "button.exportObz": "Export the board as an OBZ package",
   "button.reset": "Reset the device",

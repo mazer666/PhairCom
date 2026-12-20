@@ -9,9 +9,9 @@
  * - The editor in protection refuses the import with a reason (PRV-02).
  */
 
-import type { Board } from "../core/types.js";
+import type { Board, Routine } from "../core/types.js";
 import { exportNotice } from "./export-notice.js";
-import { exportBoardFile, importPackageText } from "./package-transfer.js";
+import { exportBoardFile, exportRoutineFile, importPackageText } from "./package-transfer.js";
 import { createReporter, readingNotice } from "./file-transfer-notice.js";
 import { readFileText } from "./file-intake.js";
 import { FILE_BUDGETS } from "./file-budgets.js";
@@ -21,6 +21,8 @@ import type { WorkspaceDeps } from "./workspace-deps.js";
 export interface PackageActions {
   /** Writes the board as a package (INT-01). */
   exportPackage(): void;
+  /** Writes the open routine as a package with its state (INT-01, EDU-04). */
+  exportRoutinePackage(): void;
   /** Reads a package of a board or a routine (INT-01, INT-03). */
   importPackageFile(file: File): Promise<void>;
 }
@@ -35,6 +37,26 @@ function exportPackage(deps: WorkspaceDeps, report: (message: string) => void): 
   const noticeText = exportNotice("board", {
     destination: "in die Datei, die du im Speichern-dialog auswählst",
     board,
+  });
+  report(noticeText.text + " Datei: " + name);
+}
+
+/**
+ * Writes the routine that is worked on as a package (INT-01, EDU-04).
+ *
+ * The package carries the state of the routine, so a second program reads
+ * the same lifecycle that the application shows.
+ */
+function exportRoutinePackage(deps: WorkspaceDeps, report: (message: string) => void): void {
+  const id = deps.selectedRoutineId();
+  const routine: Routine | undefined = deps.state().routines.find((entry) => entry.id === id);
+  if (routine === undefined) {
+    return;
+  }
+  const name = exportRoutineFile(routine);
+  const noticeText = exportNotice("routine", {
+    destination: "in die Datei, die du im Speichern-dialog auswählst",
+    routine,
   });
   report(noticeText.text + " Datei: " + name);
 }
@@ -117,6 +139,7 @@ export function createPackageActions(deps: WorkspaceDeps): PackageActions {
   const report = createReporter(deps);
   return {
     exportPackage: () => exportPackage(deps, report),
+    exportRoutinePackage: () => exportRoutinePackage(deps, report),
     importPackageFile: (file: File) => importPackageFile(deps, report, file),
   };
 }

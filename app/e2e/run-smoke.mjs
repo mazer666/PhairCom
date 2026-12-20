@@ -37,6 +37,7 @@ import { quietChecks } from "./checks-quiet.mjs";
 import { exchangeChecks } from "./checks-exchange.mjs";
 import { obzChecks } from "./checks-obz.mjs";
 import { obfExportChecks } from "./checks-obf-export.mjs";
+import { routinePackageChecks } from "./checks-routine-package.mjs";
 import { keyboardChecks } from "./checks-keyboard.mjs";
 import { conflictChecks } from "./checks-conflict.mjs";
 import { narrowBoardChecks } from "./checks-narrow-board.mjs";
@@ -140,6 +141,7 @@ async function main() {
       ...exchangeChecks(),
       ...obzChecks(),
       ...obfExportChecks(),
+      ...routinePackageChecks(),
       ...keyboardChecks(),
       ...fileIntakeChecks(),
       ...focusChecks(),

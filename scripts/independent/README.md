@@ -13,6 +13,8 @@ cannot hide in a common helper.
 
 * reads a native package of the application (`phaircom.native`, version 1)
   and writes it as an OBF file or as an OBZ package;
+* reads a native package of a routine, writes it back and compares it with
+  another routine, so that the state of a routine travels to a second program;
 * reads an OBF file or an OBZ package and writes it back as a native package;
 * compares two boards and names every difference, including the fields that
   the format cannot carry;
@@ -32,6 +34,10 @@ python3 -m scripts.independent compare FIRST SECOND [--all-fields]
 The program is run from the root of the repository. The folder given with
 `--images` holds the pictures of the symbols; the name of a file without its
 extension is the id of the symbol.
+
+`inspect` names the kind of the content of a package: a board, a routine or a
+symbol pack. `compare` compares two packages of the same kind and refuses two
+packages of different kinds with the reason `UNKNOWN_KIND`.
 
 ## The published specification and the profile of this project
 
@@ -66,8 +72,10 @@ difference is written down in
 
 ## Limits
 
-* The program reads the board payload of the native format; routines and
-  symbol packs are not part of the exchange yet.
+* The program reads the board, the routine and the symbol pack payload of the
+  native format. The container of OBF and OBZ carries boards only, so a routine
+  loses its state and its revision on that way; the loss is named in
+  [docs/05-quality/INTEROPERABILITY-MATRIX.md](../../docs/05-quality/INTEROPERABILITY-MATRIX.md).
 * The program does not read the JSON dialect of openboardformat.org
   (`"format": "open-board-0.1"`); it reads the container of the profile.
 * The program never renders a symbol picture. A picture of a symbol is

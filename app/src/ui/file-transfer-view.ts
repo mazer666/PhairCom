@@ -46,6 +46,8 @@ export interface FileTransferActions {
   exportDocx(): Promise<void>;
   /** Writes the board as a package (INT-01). */
   exportPackage(): void;
+  /** Writes the open routine as a package with its state (INT-01, EDU-04). */
+  exportRoutinePackage(): void;
   /** Writes the board as an OBF file (INT-02). */
   exportObf(): void;
   /** Writes the board as an OBZ package (INT-02). */
@@ -120,6 +122,7 @@ export function createFileTransferView(deps: WorkspaceDeps): FileTransferView {
     exportBackup: backup.exportBackup,
     exportDocx: docx.exportDocx,
     exportPackage: packages.exportPackage,
+    exportRoutinePackage: packages.exportRoutinePackage,
     exportObf,
     exportObz,
     importBackupFile: backup.importBackupFile,
@@ -143,6 +146,7 @@ function wireButtons(
     void docx.exportDocx();
   });
   element<HTMLButtonElement>("export-package").addEventListener("click", packages.exportPackage);
+  element<HTMLButtonElement>("export-routine").addEventListener("click", packages.exportRoutinePackage);
   element<HTMLButtonElement>("export-obf").addEventListener("click", exportObf);
   element<HTMLButtonElement>("export-obz").addEventListener("click", exportObz);
   element<HTMLButtonElement>("reset-app").addEventListener("click", reset.resetApp);

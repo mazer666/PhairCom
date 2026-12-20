@@ -1,0 +1,46 @@
+{
+  "format": "phaircom.native",
+  "version": 1,
+  "kind": "routine",
+  "payload": {
+    "id": "routine.morgen",
+    "title": "Morgen",
+    "locale": "de-AT",
+    "steps": [
+      {
+        "id": "routine.morgen-S01",
+        "text": "Aufstehen",
+        "artwork": {
+          "id": "art.phaircom.situation.aufstehen.fill",
+          "version": "2.1.0"
+        }
+      },
+      {
+        "id": "routine.morgen-S02",
+        "text": "Zähne putzen",
+        "artwork": {
+          "id": "art.phaircom.situation.zaehne-putzen.fill",
+          "version": "2.1.0"
+        }
+      },
+      {
+        "id": "routine.morgen-S03",
+        "text": "Anziehen",
+        "artwork": {
+          "id": "art.phaircom.situation.kleidung.fill",
+          "version": "2.1.0"
+        }
+      },
+      {
+        "id": "routine.morgen-S04",
+        "text": "Frühstück essen",
+        "artwork": {
+          "id": "art.phaircom.situation.essen.fill",
+          "version": "2.1.0"
+        }
+      }
+    ],
+    "revision": 0,
+    "status": "active"
+  }
+}
