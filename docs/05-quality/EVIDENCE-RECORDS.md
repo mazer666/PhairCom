@@ -687,6 +687,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The published access paths and the platform matrix named "no browser run at 200 percent root text", although the browser checks drive the four core cells of every design and the open help of every language at 200 percent since wave 20 (EV-51). The two documents were corrected, and the rule was written down: a run with an emulated finger raises the evidence of a path, but the status stays promised until a run on the device (D-057). The application itself was correct in every case of this wave |
 | Evidence | The check `app/e2e/checks-touch.mjs`, the tooltip rule `app/src/ui/tooltip.ts`, the access paths `docs/05-quality/ACCESS-PATHS.md`, the platform matrix `docs/02-architecture/PLATFORM-MATRIX.md`, the decision D-057 |
 
+### EV-56 · The space of the bundle, measured by group (PERF-01)
+
+| Field | Value |
+| --- | --- |
+| Commit | the working tree of the wave of 21 December 2026, based on `84430b0` |
+| System and device | The reference machine of the project; the build of the browser profile with Vite 8.4.1 and the single file plugin; no device, no browser |
+| Test case | The size of the built file; the size of every module of the script; the price of the texts of four groups of modules |
+| Conditions | `npm run build` and `node scripts/measure-bundle-parts.mjs` in `app/` |
+| Expected result | The report names every module with its share, and the measurement names the price of the texts of every group in the built file |
+| Observed result | The built file measures 318.86 KiB (326,517 bytes), the script 279.72 KiB and the compressed bundle 95.71 kB; the limit of 330 KiB keeps it with a headroom of 11.14 KiB. The report names 201 modules; the five interface catalogues are the largest with 12.8 to 13.1 KiB each before the minification, the symbol pack follows with 7.1 KiB, the validation of a package with 6.4 KiB and the reader and the writer of the container profile with 5.7 and 5.3 KiB. The price of the texts: the three extra interface catalogues 33.64 KiB, the names and the sentences of the symbols in the four extra languages 11.19 KiB, the English interface catalogue 10.11 KiB and the help texts of the four extra languages 6.35 KiB - 61.29 KiB together, a fifth of the bundle (D-058) |
+| Defects found | None. The measurement needed the module sizes of the bundle, and the build did not name them: the first attempt read the lengths from the module information of the build, which carries no length in the build tool of the project, and the report was empty. The lengths are read from the modules of the built script now |
+| Evidence | The plugin `app/vite-plugin-bundle-report.ts`, the setting `app/vite.config.ts`, the script `app/scripts/measure-bundle-parts.mjs`, the report `app/build/bundle-parts.json`, the decision D-058 |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.

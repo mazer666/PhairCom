@@ -51,6 +51,13 @@ The decision depends on the device facts (1), on the tests with a person (recogn
 | --- | --- | --- | --- |
 | Shall the catalogues for fr, it and es be written, and who reviews them? | LAN-01, EDU-02 | The catalogue mechanism with de-AT and en, the translation report and the print warning for a missing translation | The interface stays German (de-AT) and English; the owner deferred the other catalogues |
 
-## 8. What the team decides alone
+## 8. The space of the bundle (PERF-01, D-058)
+
+| Question | What it blocks | Preparation | While it is missing |
+| --- | --- | --- | --- |
+| Shall the five languages stay in one file and the limit of the bundle be raised, or shall a language be dropped, or shall the texts move into a second file that the offline preparation caches? | Every feature that needs space: the headroom under the limit of 330 KiB is 11.14 KiB | The measurement of 21 December 2026 in [PERFORMANCE-BUDGETS.md](../05-quality/PERFORMANCE-BUDGETS.md), section 12, with the price of every group of texts; the report `app/build/bundle-parts.json` | The bundle stays one file with a headroom of 11.14 KiB; the budget gate fails as soon as a feature needs more, and the wave that needs it names this decision |
+
+The texts of the four extra languages cost 61.29 KiB of the 318.86 KiB of the bundle: the three extra interface catalogues 33.64 KiB, the names and the sentences of the symbols 11.19 KiB, the English interface catalogue 10.11 KiB and the help texts 6.35 KiB. The German base stays in every case, because it is the base of the catalogues.
+## 9. What the team decides alone
 
 The team decides the order of the work, the modules, the tests, the documentation and the evidence. It does not wait for an answer to write the part that does not depend on it: that is why the road map of [ROADMAP.md](ROADMAP.md) continues without a pause (D-036).

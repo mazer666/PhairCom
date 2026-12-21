@@ -151,6 +151,30 @@ The headroom under the limit is now less than one percent. The next feature that
 | `time-to-first-possible-input` | 301 ms | 1500 ms | kept |
 | `visible-feedback-latency` | 35 ms | 300 ms | kept |
 | `local-storage-footprint` | 23.2 KiB | 64 KiB | kept |
+## 12. The space of the bundle, measured by group
+
+The bundle of the wave of 21 December 2026 measures 318.86 KiB (326,517 bytes); the script alone measures 279.72 KiB, the compressed bundle 95.71 kB. The limit of 330 KiB keeps it with a headroom of 11.14 KiB.
+
+The build now writes a report of the modules (`app/build/bundle-report.json`), and `node scripts/measure-bundle-parts.mjs` measures the price of the texts of a group: it builds the application once per group with the texts of that group emptied and compares the size of the built file. The measurement is of the texts; the keys and the structure of the modules stay, so the numbers are the price of the texts and not the price of a whole language (D-058).
+
+| Group | Price in the built file | Share of the bundle |
+| --- | --- | --- |
+| the three extra interface catalogues (fr, it, es) | 33.64 KiB | 10.6 % |
+| the names and the sentences of the symbols in the four extra languages | 11.19 KiB | 3.5 % |
+| the English interface catalogue | 10.11 KiB | 3.2 % |
+| the help texts of the four extra languages | 6.35 KiB | 2.0 % |
+| **the four groups together** | **61.29 KiB** | **19.2 %** |
+
+The largest modules before the minification: the five interface catalogues with 12.8 to 13.1 KiB each, the symbol pack with 7.1 KiB, the validation of a package with 6.4 KiB and the reader and the writer of the container profile with 5.7 and 5.3 KiB.
+
+The decision about the space is with the owner (D-058): keep the five languages and raise the limit, drop a language, or move the texts into a second file that the offline preparation caches. The bundle stays one file until that decision is taken.
+
+### 12.1 What the measurement cannot say
+
+- The ranking of the modules is measured **before** the minification; the price of the groups is measured **after** it. The ranking names the order, the groups name the price.
+- The measurement empties the texts, so it does not price the removal of a whole language with its keys and its structure.
+- The measurement is of one build on the reference machine. The compressed size of a group is not measured, because the compression of the whole file is not the sum of the compressions of its parts.
+- The build of the measurement goes into the build folder and leaves the published bundle alone.
 ## 3. What stays open
 
 The measurement on the two reference devices of D-009 is **NOT RUN**: no device is confirmed, and the operating system version, the browser and the local voice are still missing. The facts are collected in two steps per device: [DEVICE-PROFILE-COLLECTION.md](DEVICE-PROFILE-COLLECTION.md). Until a device run exists, the budgets above describe the browser profile on the reference system only.

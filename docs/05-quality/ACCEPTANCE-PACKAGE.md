@@ -43,6 +43,7 @@ The demo page names the commit it was built from (`Stand: <commit> vom <date>`).
 | The tests with a person (help, texts, new interface) | NOT RUN | They need a person and are written down as moderated tasks. |
 | The language catalogues for French, Italian and Spanish | Deferred | The owner postponed them. |
 | The native shells (PLT-01, PLT-03, REL-08) | M3 | The native work starts when two native shells are approved. |
+| The space of the bundle (PERF-01) | open | The bundle measures 318.86 KiB with a headroom of 11.14 KiB under the limit of 330 KiB. The price of every group of texts is measured, and the choice - five languages in one file with a raised limit, a language less, or a second file for the texts - belongs to the owner ([OWNER-DECISIONS.md](../07-project/OWNER-DECISIONS.md), section 8, D-058). |
 
 ## 5. The three decisions
 

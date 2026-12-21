@@ -2,6 +2,9 @@ import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { bundleReportPlugin } from "./vite-plugin-bundle-report.js";
 
 // The build produces one self-contained file, so the application can be served
 // without a server and works offline (LOC-01, PLT-02).
@@ -42,9 +45,19 @@ function revisionPlugin(revision: string): Plugin {
   };
 }
 
+const appRoot = fileURLToPath(new URL("./", import.meta.url));
+
+// The report of the parts of the bundle goes into the build folder, so that a
+// decision about the space is made with numbers (PERF-01).
+const bundleReport = join(appRoot, "build", "bundle-report.json");
+
 export default defineConfig({
   root: ".",
-  plugins: [revisionPlugin(buildRevision()), viteSingleFile()],
+  plugins: [
+    revisionPlugin(buildRevision()),
+    bundleReportPlugin(bundleReport, appRoot),
+    viteSingleFile(),
+  ],
   build: {
     outDir: "dist-app",
     target: "es2022",
