@@ -10,9 +10,9 @@ The evidence references point to the [evidence records](EVIDENCE-RECORDS.md) and
 | --- | --- | --- |
 | Keyboard | verified | EV-04: focus order, Enter activation and the visible focus of the browser checks in Chrome for Testing 159.0.8154.6; EV-40: the file input, the confirmation bar and the two export buttons of the import and the export of wave 21 are reached and used with the keyboard only |
 | Pointer | verified | EV-04: every check drives the board with the pointer or with the keyboard |
-| Touch | promised | Native buttons of at least 44 CSS pixels (EV-04); no run on a touch device |
+| Touch | promised | Native buttons of at least 44 CSS pixels (EV-04); a run with an emulated finger in Chromium shows that a tap reaches the board, the explanation of the question mark and the way home, and that a device with a finger gets no tooltip (EV-55); no run on a touch device |
 | Screen reader | promised | The board announces its visible cells and the focused cell with its position (EV-04 checks the text); no run with VoiceOver, NVDA, Narrator or Orca; the import and the export of wave 21 are not covered by a run either (EV-40) |
-| Magnification (200 percent root text) | promised | The layout rule is implemented and checked in the code; no browser run at 200 percent root text; the import and the export of wave 21 are not covered by a run either (EV-40) |
+| Magnification (200 percent root text) | promised | A browser run at 200 percent root text shows that the four core cells stay inside a screen of 320 CSS pixels in every design and in both orientations and that the open help stays inside it in every language (EV-51, EV-55); the whole interface, the settings and the import and the export of wave 21 are not covered by such a run (EV-40); no run on a device |
 | Switch and gaze control | not implemented | Outside the scope of M1; no decision taken |
 
 ## Browser profile, mobile (M1)
@@ -39,6 +39,7 @@ No native application exists yet, so no access path is verified. Every path belo
 - A run of the M1 application, not of an experiment; an experiment can support the design, but it does not prove the product.
 - For a screen reader: the spoken output, not only the presence of a label.
 - For a print path: paper, not a preview (EDU-03).
+- A run with an emulated finger, an emulated screen reader or an emulated root text is a run in the browser: it raises the evidence of a path, but the status stays promised until a run on the device (D-057).
 
 ## Related
 

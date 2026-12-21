@@ -114,9 +114,9 @@ The [access paths](../05-quality/ACCESS-PATHS.md) are the source of the status o
 | --- | --- | --- | --- | --- |
 | Keyboard | Browser, desktop | verified | verified | EV-04 |
 | Pointer | Browser, desktop | verified | verified | EV-04 |
-| Touch | Browser, desktop | promised | promised | EV-04 proves the target size of 44 CSS pixels, no run on a touch device |
+| Touch | Browser, desktop | promised | promised | EV-04 proves the target size of 44 CSS pixels; a run with an emulated finger in Chromium shows that a tap reaches the board, the explanation and the way home (EV-55); no run on a touch device |
 | Screen reader | Browser, desktop | promised | promised | No run with VoiceOver, NVDA, Narrator or Orca |
-| Magnification (200 percent root text) | Browser, desktop | promised | promised | The rule is implemented, no browser run at 200 percent root text |
+| Magnification (200 percent root text) | Browser, desktop | promised | promised | A browser run at 200 percent root text covers the four core cells and the open help (EV-51, EV-55); the whole interface is not covered by such a run |
 | Switch and gaze control | Browser, desktop | not implemented | not implemented | Outside the scope of M1, no decision taken |
 | Touch, keyboard, screen reader, magnification | Browser, mobile | promised | promised | No mobile device run exists |
 | Touch, keyboard, VoiceOver, Zoom | macOS | promised | promised | No build, no install and no run |

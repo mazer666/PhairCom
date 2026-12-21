@@ -40,6 +40,7 @@ import { obfExportChecks } from "./checks-obf-export.mjs";
 import { routinePackageChecks } from "./checks-routine-package.mjs";
 import { profileChecks } from "./checks-profiles.mjs";
 import { backupBoundaryChecks } from "./checks-backup-boundary.mjs";
+import { touchChecks } from "./checks-touch.mjs";
 import { keyboardChecks } from "./checks-keyboard.mjs";
 import { conflictChecks } from "./checks-conflict.mjs";
 import { narrowBoardChecks } from "./checks-narrow-board.mjs";
@@ -146,6 +147,7 @@ async function main() {
       ...routinePackageChecks(),
       ...profileChecks(),
       ...backupBoundaryChecks(),
+      ...touchChecks(),
       ...keyboardChecks(),
       ...fileIntakeChecks(),
       ...focusChecks(),

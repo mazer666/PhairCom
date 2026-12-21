@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- The touch path is driven in the browser with an emulated finger: a tap reaches the board, the explanation of the question mark and the way home, and a device with a finger gets no tooltip. The published access paths and the platform matrix no longer claim that there is no browser run at 200 percent root text.
 - The profiles separate: a self-managed profile edits, a shared device refuses the same change with a reason and stays usable, and the protection belongs to the profile and survives a restart. A restore names the board that it would replace, keeps what exists by default, and changes nothing when it is cancelled.
 - A routine leaves the application as a native package that carries its state: the preparation workspace writes the open routine, and the program outside the application reads the package, writes it back and finds no difference.
 - A device that loses its voice in the middle of a session is driven in the browser: nothing is said, the visible utterance stays, the reason is named for the screen reader, and the board stays operable.

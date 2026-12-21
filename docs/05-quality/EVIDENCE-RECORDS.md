@@ -674,6 +674,19 @@ Every record names the commit, the app or system and device, the test case, the 
 | Defects found | The register named three proved things as open (LOC-01, LOC-02, REL-07) and one gap that the browser could close (GEN-02); the audit of 20 December 2026 corrected six rows, among them the claim that the 200 percent root text was untested although the checks drive it for the four core cells and for the open help (D-054, D-056). The first attempt of the restore check imported the same file twice: the file input keeps the file of the last import, so the second import never reached the application and the decision bar stayed hidden. The input is emptied before the file is set, and the check now drives the three decisions |
 | Evidence | The checks `app/e2e/checks-profiles.mjs` and `app/e2e/checks-backup-boundary.mjs`, the protection `app/src/ui/access-policy.ts`, the restore `app/src/ui/restore-preview.ts` and `app/src/ui/file-transfer-backup.ts`, the register `docs/05-quality/REQUIREMENT-COVERAGE.md`, the decision D-056 |
 
+### EV-55 · A tap reaches the board, and the access path list is corrected (ACC-02, ACC-01)
+
+| Field | Value |
+| --- | --- |
+| Commit | the working tree of the wave of 21 December 2026, based on `b67b91a` |
+| System and device | Chromium 159 on Linux, viewport 320 x 680 CSS pixels with an emulated finger (`hasTouch`, `isMobile`); no assistive technology, no device; the reference system of the project |
+| Test case | A tap on a cell of the board; a tap on the question mark; the tooltip on a device with a finger; a tap on the cell that opens another board; a tap on the way home; the size of the target of the finger |
+| Conditions | `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run test:browser` and `node scripts/measure-performance.mjs` in `app/`; `python3 -m unittest discover -s tests` in the root of the repository |
+| Expected result | A tap reaches the sentence bar, the tap on the question mark opens the explanation, a device with a finger gets no tooltip, the way home works with a finger and the target of the finger keeps at least 44 CSS pixels |
+| Observed result | The device of the check knows no hovering pointer ("(hover: hover)" is false) and its pointer is coarse; the tap on the cell K-01 puts "Nein" into the sentence bar; the tap on the question mark opens the explanation of the sentence bar, and the page holds no element with the role tooltip at all, because the interface builds no tooltip without a hovering pointer; the tap on the cell K-14 opens the board that the cell opens and the tap on the way home leads back to the home board with its sixteen fields; the target of the finger measures at least 44 by 44 CSS pixels. The browser suite runs 129 checks, 129 passed, of them one new; the unit suite runs 590 tests, 590 passed; the documentation gate with 81 tests is green. The application code did not change, so the bundle stays at 328.17 KiB and keeps the limit of 330 KiB |
+| Defects found | The published access paths and the platform matrix named "no browser run at 200 percent root text", although the browser checks drive the four core cells of every design and the open help of every language at 200 percent since wave 20 (EV-51). The two documents were corrected, and the rule was written down: a run with an emulated finger raises the evidence of a path, but the status stays promised until a run on the device (D-057). The application itself was correct in every case of this wave |
+| Evidence | The check `app/e2e/checks-touch.mjs`, the tooltip rule `app/src/ui/tooltip.ts`, the access paths `docs/05-quality/ACCESS-PATHS.md`, the platform matrix `docs/02-architecture/PLATFORM-MATRIX.md`, the decision D-057 |
+
 ## Moderated usage tasks
 
 None. No person-related evidence is collected for this repository, and no moderated task has been run. The first moderated task is a pilot question and belongs to #13.
